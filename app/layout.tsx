@@ -6,6 +6,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CommandPalette } from "@/components/terminal/CommandPalette";
 import { MagneticCursor } from "@/components/effects/MagneticCursor";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { BootScreen } from "@/components/terminal/BootScreen";
 import { resume } from "@/content/resume";
 
 // 防止亮/暗主题闪烁：水合前先恢复用户显式选择的暗色主题
@@ -79,6 +80,7 @@ export default function RootLayout({
           <SmoothScroll />
           <MagneticCursor />
           <ThemeToggle />
+          <BootScreen />
           {children}
           <CommandPalette />
         </ReducedMotionProvider>

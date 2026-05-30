@@ -1,6 +1,6 @@
 # 熊阔彪 · 个人技术品牌站
 
-React Three Fiber 驱动的沉浸式 3D 个人技术空间，带真实后端与数据面板。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）。
+面向前端工程师个人品牌展示的滚动式作品站，带真实后端与数据面板。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）。
 
 ## 技术栈
 
@@ -8,7 +8,7 @@ React Three Fiber 驱动的沉浸式 3D 个人技术空间，带真实后端与�
 |---|---|
 | 框架 | Next.js 16（App Router）+ TypeScript（strict） |
 | 样式 | Tailwind CSS v4 |
-| 动画 | React Three Fiber + Drei + Three.js + Motion + GSAP |
+| 动画 | Motion + GSAP + Lenis |
 | 后端 | Next.js API Routes（Node runtime） |
 | 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
 | AI 问答 | DeepSeek（OpenAI 兼容，流式） |
@@ -24,7 +24,7 @@ React Three Fiber 驱动的沉浸式 3D 个人技术空间，带真实后端与�
 
 ## 页面区块
 
-开场 Nexus 初始化序章 → 默认展示个人简介 → 3D 能量核心 → 七个可探索空间站。桌面滚轮与手机上下滑动按顺序切换页面；长内容优先滚动 HUD 正文，到达边界后再切换节点。左侧节点仍可快捷跳转，桌面端支持拖拽轨道观察，移动端保留轻量化完整探索体验。
+终端启动动画 → 首屏介绍 → 关于我 → 技能图谱 → 职业轨迹 → 代表项目 → 实时数据 → AI 问答 → 联系方式。页面使用传统纵向滚动结构，适合快速阅读与移动端浏览。
 彩蛋：按 `~` 唤起命令行终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
 
 ## 本地开发
