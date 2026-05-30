@@ -1,0 +1,125 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { resume } from "@/content/resume";
+
+const { experience } = resume;
+
+export function Timeline() {
+  const reduced = useReducedMotionPref();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (reduced || !rootRef.current) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      // 进度线由上至下填充
+      if (lineRef.current) {
+        gsap.fromTo(
+          lineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: rootRef.current,
+              start: "top 70%",
+              end: "bottom 80%",
+              scrub: 0.5,
+            },
+          },
+        );
+      }
+      // 每条经历逐个点亮
+      gsap.utils.toArray<HTMLElement>(".tl-item").forEach((item) => {
+        gsap.fromTo(
+          item,
+          { opacity: 0, y: 36 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            scrollTrigger: { trigger: item, start: "top 85%" },
+          },
+        );
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [reduced]);
+
+  return (
+    <section
+      id="timeline"
+      className="relative mx-auto w-full max-w-4xl scroll-mt-24 px-6 py-28 md:py-36"
+    >
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+        / 职业轨迹
+      </p>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        五年 · 四段经历
+      </h2>
+
+      <div ref={rootRef} className="relative mt-14 pl-8 sm:pl-10">
+        {/* 轨道底线 */}
+        <div className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px bg-border sm:left-[9px]" />
+        {/* 进度线 */}
+        <div
+          ref={lineRef}
+          className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-gradient-to-b from-accent to-accent-glow sm:left-[9px]"
+          style={{ transform: reduced ? undefined : "scaleY(0)" }}
+        />
+
+        <div className="space-y-12">
+          {experience.map((exp) => (
+            <div
+              key={exp.company + exp.period}
+              className="tl-item relative"
+              style={reduced ? undefined : { opacity: 0 }}
+            >
+              {/* 节点 */}
+              <span
+                className={`absolute -left-8 top-1.5 h-3.5 w-3.5 rounded-full border-2 sm:-left-10 ${
+                  exp.highlight
+                    ? "border-accent bg-accent shadow-[0_0_16px_2px_var(--accent-glow)]"
+                    : "border-fg-muted bg-bg"
+                }`}
+              />
+              <article
+                className={`rounded-2xl border p-6 transition-colors ${
+                  exp.highlight
+                    ? "border-accent/60 bg-accent/[0.06]"
+                    : "border-border bg-bg-elevated/50"
+                }`}
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-lg font-semibold text-fg">
+                    {exp.company}
+                    {exp.highlight && (
+                      <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 align-middle text-[10px] font-medium tracking-wide text-accent-glow">
+                        当前主线
+                      </span>
+                    )}
+                  </h3>
+                  <span className="font-mono text-xs text-fg-muted">
+                    {exp.period}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-accent-glow">{exp.role}</p>
+                <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+                  {exp.focus}
+                </p>
+              </article>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

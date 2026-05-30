@@ -1,0 +1,122 @@
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { CardContainer, CardItem } from "@/components/effects/CardContainer";
+import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { resume } from "@/content/resume";
+
+// 扁平化所有项目，保留公司与是否主线；哈啰（experience[0]）天然置顶。
+const projects = resume.experience.flatMap((exp) =>
+  exp.projects.map((p) => ({
+    ...p,
+    company: exp.company,
+    highlight: exp.highlight,
+  })),
+);
+
+export function Projects() {
+  return (
+    <section
+      id="projects"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
+    >
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+        / 代表项目
+      </p>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        从多端 C 端到 AI 研发提效
+      </h2>
+
+      <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {projects.map((p) => (
+          <ProjectCard key={p.company + p.name} project={p} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+type ProjectCardData = (typeof projects)[number];
+
+function ProjectCard({ project }: { project: ProjectCardData }) {
+  const reduced = useReducedMotionPref();
+  const [open, setOpen] = useState(true);
+
+  return (
+    <CardContainer className="h-full">
+      <div
+        className={`flex h-full flex-col rounded-2xl border p-6 ${
+          project.highlight
+            ? "border-accent/50 bg-accent/[0.05]"
+            : "border-border bg-bg-elevated/60"
+        }`}
+      >
+        <CardItem translateZ={40} className="flex items-center gap-2">
+          <span className="font-mono text-[11px] text-fg-muted">
+            {project.company}
+          </span>
+          {project.highlight && (
+            <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-medium text-accent-glow">
+              主线
+            </span>
+          )}
+        </CardItem>
+
+        <CardItem translateZ={60}>
+          <h3 className="mt-2 text-lg font-semibold text-fg">{project.name}</h3>
+        </CardItem>
+
+        <CardItem translateZ={30}>
+          <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+            {project.summary}
+          </p>
+        </CardItem>
+
+        <CardItem translateZ={20} className="mt-4 flex flex-wrap gap-1.5">
+          {project.stack.map((s) => (
+            <span
+              key={s}
+              className="rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[11px] text-fg-muted"
+            >
+              {s}
+            </span>
+          ))}
+        </CardItem>
+
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.ul
+              initial={reduced ? false : { height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={reduced ? undefined : { height: 0, opacity: 0 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              className="mt-4 space-y-2 overflow-hidden border-t border-border pt-4"
+            >
+              {project.contributions.map((c, i) => (
+                <li
+                  key={i}
+                  className="flex gap-2 text-[13px] leading-relaxed text-fg-muted"
+                >
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+                  {c}
+                </li>
+              ))}
+            </motion.ul>
+          )}
+        </AnimatePresence>
+
+        <CardItem translateZ={20} className="mt-auto pt-5">
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="font-mono text-xs text-accent transition-colors hover:text-accent-glow"
+          >
+            {open ? "收起 ↑" : `展开 ${project.contributions.length} 项贡献 ↓`}
+          </button>
+        </CardItem>
+      </div>
+    </CardContainer>
+  );
+}

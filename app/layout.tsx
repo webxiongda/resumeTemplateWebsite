@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
+import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import { CommandPalette } from "@/components/terminal/CommandPalette";
+import { MagneticCursor } from "@/components/effects/MagneticCursor";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { resume } from "@/content/resume";
+
+// 防止亮/暗主题闪烁：水合前先恢复用户显式选择的暗色主题
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`;
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const { name, titles, summary, location } = resume.profile;
+
+const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${name} · ${titles[0]}`,
+    template: `%s · ${name}`,
+  },
+  description: summary,
+  keywords: [
+    name,
+    "高级前端工程师",
+    "React",
+    "TypeScript",
+    "Taro",
+    "多端合一",
+    "鸿蒙",
+    "AI 研发提效",
+    location,
+  ],
+  authors: [{ name }],
+  openGraph: {
+    type: "website",
+    locale: "zh_CN",
+    url: siteUrl,
+    title: `${name} · ${titles.join(" / ")}`,
+    description: summary,
+    siteName: `${name} 的个人技术品牌站`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${name} · ${titles[0]}`,
+    description: summary,
+  },
+  robots: { index: true, follow: true },
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html
+      lang="zh-CN"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-full bg-bg text-fg">
+        <ReducedMotionProvider>
+          <SmoothScroll />
+          <MagneticCursor />
+          <ThemeToggle />
+          {children}
+          <CommandPalette />
+        </ReducedMotionProvider>
+      </body>
+    </html>
+  );
+}

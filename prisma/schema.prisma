@@ -1,0 +1,25 @@
+// 个人品牌站数据层 —— SQLite + Prisma（ECS 自托管，零额外基础设施）
+generator client {
+  provider = "prisma-client-js"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 留言墙：默认未审核，前端只展示已审核条目，体现完整 CRUD + 审核闭环
+model GuestbookEntry {
+  id        String   @id @default(cuid())
+  name      String
+  message   String
+  approved  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// 访客计数：单行计数器
+model VisitorStat {
+  id    Int @id @default(1)
+  count Int @default(0)
+}
