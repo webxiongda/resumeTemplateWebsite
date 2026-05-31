@@ -6,6 +6,7 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CommandPalette } from "@/components/terminal/CommandPalette";
 import { MagneticCursor } from "@/components/effects/MagneticCursor";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { MusicPlayer } from "@/components/ui/MusicPlayer";
 import { BootScreen } from "@/components/terminal/BootScreen";
 import { resume } from "@/content/resume";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
           <SmoothScroll />
           <MagneticCursor />
           <ThemeToggle />
+          <MusicPlayer />
           <BootScreen />
           {children}
           <CommandPalette />
