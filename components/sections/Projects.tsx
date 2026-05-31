@@ -29,8 +29,8 @@ export function Projects() {
       </h2>
 
       <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
-        {projects.map((p) => (
-          <ProjectCard key={p.company + p.name} project={p} />
+        {projects.map((p, i) => (
+          <ProjectCard key={p.company + p.name} project={p} index={i} />
         ))}
       </div>
     </section>
@@ -39,12 +39,29 @@ export function Projects() {
 
 type ProjectCardData = (typeof projects)[number];
 
-function ProjectCard({ project }: { project: ProjectCardData }) {
+function ProjectCard({
+  project,
+  index,
+}: {
+  project: ProjectCardData;
+  index: number;
+}) {
   const reduced = useReducedMotionPref();
   const [open, setOpen] = useState(true);
 
   return (
-    <CardContainer className="h-full">
+    <motion.div
+      initial={reduced ? false : { opacity: 0, y: 28 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{
+        duration: 0.5,
+        ease: "easeOut",
+        delay: reduced ? 0 : Math.min(index * 0.07, 0.42),
+      }}
+      className="h-full"
+    >
+      <CardContainer className="h-full">
       <div
         className={`flex h-full flex-col rounded-2xl border p-6 ${
           project.highlight
@@ -118,5 +135,6 @@ function ProjectCard({ project }: { project: ProjectCardData }) {
         </CardItem>
       </div>
     </CardContainer>
+    </motion.div>
   );
 }

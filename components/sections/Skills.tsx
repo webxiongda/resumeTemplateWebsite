@@ -38,7 +38,7 @@ export function Skills() {
 
       {/* 统计 ticker */}
       <div className="mt-10 grid grid-cols-3 gap-4">
-        <Stat value={5} suffix=" 年+" label="前端研发经验" />
+        <Stat value={7} suffix=" 年+" label="前端研发经验" />
         <Stat value={projectCount} suffix="" label="代表项目" />
         <Stat value={platformCount} suffix=" 端" label="多端合一覆盖" />
       </div>

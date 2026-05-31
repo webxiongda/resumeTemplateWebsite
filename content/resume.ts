@@ -10,11 +10,11 @@ export const resume = {
     location: "武汉",
     education:
       "武汉大学珞珈学院 · 计算机科学与技术 · 统招全日制本科 · 2016.09–2020.06",
-    yearsOfExperience: "5 年+",
+    yearsOfExperience: "7 年+",
     github: "", // 用于 GitHub 面板，留空则隐藏该面板
     objective: "高级前端 / AI 应用型前端 / 全栈前端工程师",
     summary:
-      "5 年+ 前端研发经验，主栈 React18 / TypeScript / Taro / Vue3。最近在哈啰出行负责小哈换电 C 端多端合一业务，支持微信小程序、支付宝小程序、哈啰 App mPaaS 小程序、H5、鸿蒙 App 多端运行，熟悉支付、跳转、导航栏、TabBar、授权、缓存等多端差异适配。近期重点推动 AI + Agent 辅助研发工作流，将 PRD 分析、技术方案、任务拆解、AI Coding、测试用例补全、CR 报告、发布复盘串成完整研发闭环。",
+      "7 年+ 前端研发经验，主栈 React18 / TypeScript / Taro / Vue3。最近在哈啰出行负责小哈换电 C 端多端合一业务，支持微信小程序、支付宝小程序、哈啰 App mPaaS 小程序、H5、鸿蒙 App 多端运行，熟悉支付、跳转、导航栏、TabBar、授权、缓存等多端差异适配。近期重点推动 AI + Agent 辅助研发工作流，将 PRD 分析、技术方案、任务拆解、AI Coding、测试用例补全、CR 报告、发布复盘串成完整研发闭环。",
   },
   // 技能矩阵：用于 Skills 区的可视化（拓扑/雷达）
   skills: {

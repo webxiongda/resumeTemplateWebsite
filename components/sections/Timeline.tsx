@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { motion } from "motion/react";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { resume } from "@/content/resume";
 
@@ -63,7 +64,7 @@ export function Timeline() {
         / 职业轨迹
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        五年 · 四段经历
+        七年 · 四段经历
       </h2>
 
       <div ref={rootRef} className="relative mt-14 pl-8 sm:pl-10">
@@ -91,8 +92,10 @@ export function Timeline() {
                     : "border-fg-muted bg-bg"
                 }`}
               />
-              <article
-                className={`rounded-2xl border p-6 transition-colors ${
+              <motion.article
+                whileHover={reduced ? undefined : { y: -6 }}
+                transition={{ type: "spring", stiffness: 300, damping: 22 }}
+                className={`rounded-2xl border p-6 transition-shadow hover:shadow-[0_16px_50px_-20px_var(--accent-glow)] ${
                   exp.highlight
                     ? "border-accent/60 bg-accent/[0.06]"
                     : "border-border bg-bg-elevated/50"
@@ -115,7 +118,7 @@ export function Timeline() {
                 <p className="mt-3 text-sm leading-relaxed text-fg-muted">
                   {exp.focus}
                 </p>
-              </article>
+              </motion.article>
             </div>
           ))}
         </div>

@@ -42,7 +42,7 @@ export function Hero() {
           initial={reduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className="mb-6 font-mono text-xs uppercase tracking-[0.3em] text-fg-muted"
+          className="mb-6 font-mono text-sm uppercase tracking-[0.3em] text-fg-muted sm:text-base"
         >
           {location} · {yearsOfExperience}经验
         </motion.p>
