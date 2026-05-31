@@ -56,6 +56,19 @@ export function AnimatedBeam({
     };
   }, [containerRef, fromRef, toRef, curvature]);
 
+  // 仅在容器进入视口时渲染流光：motion 动画会一直跑，离屏就别画也别动
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [containerRef]);
+
   if (!d) return null;
 
   return (
@@ -68,7 +81,7 @@ export function AnimatedBeam({
       aria-hidden="true"
     >
       <path d={d} stroke="var(--border)" strokeWidth={1.5} strokeOpacity={0.7} />
-      {!reduced && (
+      {!reduced && inView && (
         <path
           d={d}
           stroke={`url(#beam-${id})`}
@@ -77,6 +90,7 @@ export function AnimatedBeam({
         />
       )}
       <defs>
+        {!reduced && inView && (
         <motion.linearGradient
           id={`beam-${id}`}
           gradientUnits="userSpaceOnUse"
@@ -100,6 +114,7 @@ export function AnimatedBeam({
           <stop offset="32.5%" stopColor="var(--accent-glow)" />
           <stop offset="100%" stopColor="var(--accent-glow)" stopOpacity="0" />
         </motion.linearGradient>
+        )}
       </defs>
     </svg>
   );

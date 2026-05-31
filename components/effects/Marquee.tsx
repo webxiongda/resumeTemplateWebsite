@@ -35,16 +35,19 @@ export function Marquee({
         transition={{ duration, ease: "linear", repeat: Infinity }}
       >
         {[...items, ...items].map((s, i) => (
-          <Tag key={i} label={s} />
+          <Tag key={i} label={s} duplicate={i >= items.length} />
         ))}
       </motion.div>
     </div>
   );
 }
 
-function Tag({ label }: { label: string }) {
+function Tag({ label, duplicate }: { label: string; duplicate?: boolean }) {
   return (
-    <span className="shrink-0 rounded-full border border-border bg-bg-elevated/60 px-3.5 py-1.5 font-mono text-xs text-fg-muted backdrop-blur">
+    <span
+      aria-hidden={duplicate || undefined}
+      className="shrink-0 rounded-full border border-border bg-bg-elevated/60 px-3.5 py-1.5 font-mono text-xs text-fg-muted backdrop-blur"
+    >
       {label}
     </span>
   );

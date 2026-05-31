@@ -80,8 +80,10 @@ export default function RootLayout({
         <ReducedMotionProvider>
           <SmoothScroll />
           <MagneticCursor />
-          <ThemeToggle />
-          <MusicPlayer />
+          <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
+            <MusicPlayer />
+            <ThemeToggle />
+          </div>
           <BootScreen />
           {children}
           <CommandPalette />

@@ -19,6 +19,7 @@ export function ParticleField() {
     const canvas = canvasRef.current!;
     const ctx = canvas.getContext("2d")!;
     let raf = 0;
+    let visible = true;
     let w = 0,
       h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -34,7 +35,7 @@ export function ParticleField() {
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const target = Math.min(70, Math.floor((w * h) / 16000));
+      const target = Math.min(48, Math.floor((w * h) / 22000));
       particles = Array.from({ length: target }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -95,17 +96,33 @@ export function ParticleField() {
           }
         }
       }
-      raf = requestAnimationFrame(draw);
+      if (visible) raf = requestAnimationFrame(draw);
     };
+
+    // 滚出视口就停掉 rAF：粒子连线是每帧 O(n²)，离屏没必要继续算
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const nowVisible = entry.isIntersecting;
+        if (nowVisible && !visible) {
+          visible = true;
+          raf = requestAnimationFrame(draw);
+        } else if (!nowVisible) {
+          visible = false;
+        }
+      },
+      { threshold: 0 },
+    );
 
     resize();
     draw();
+    io.observe(canvas.parentElement!);
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseout", onLeave);
 
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseout", onLeave);

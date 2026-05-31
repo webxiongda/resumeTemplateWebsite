@@ -33,12 +33,12 @@ export function BootScreen() {
       i += 1;
       setCount(i);
       if (i >= LINES.length) clearInterval(lineTimer);
-    }, 180);
+    }, 110);
 
     const done = setTimeout(() => {
       sessionStorage.setItem("booted", "1");
       setShow(false);
-    }, 1500);
+    }, 900);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -47,6 +47,13 @@ export function BootScreen() {
     };
   }, [reduced]);
 
+  function dismiss() {
+    try {
+      sessionStorage.setItem("booted", "1");
+    } catch {}
+    setShow(false);
+  }
+
   return (
     <AnimatePresence>
       {show && (
@@ -54,7 +61,8 @@ export function BootScreen() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-bg"
+          onClick={dismiss}
+          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-bg"
         >
           <div className="w-[min(90vw,440px)] rounded-xl border border-border bg-bg-elevated p-5 font-mono text-xs leading-relaxed text-fg-muted shadow-2xl">
             <div className="mb-3 flex gap-1.5">
@@ -68,6 +76,7 @@ export function BootScreen() {
               </div>
             ))}
             <span className="inline-block h-3 w-1.5 animate-pulse bg-accent-glow" />
+            <div className="mt-3 text-[10px] text-fg-muted/60">点击任意处跳过 →</div>
           </div>
         </motion.div>
       )}
