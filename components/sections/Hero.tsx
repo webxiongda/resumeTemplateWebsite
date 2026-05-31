@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { Spotlight } from "@/components/effects/Spotlight";
+import { Marquee } from "@/components/effects/Marquee";
+import { BorderBeam } from "@/components/effects/BorderBeam";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { resume } from "@/content/resume";
 
@@ -14,6 +16,8 @@ const ParticleField = dynamic(
 );
 
 const { name, titles, location, yearsOfExperience } = resume.profile;
+// 全部技能拍平，喂给 Hero 的滚动跑马灯
+const allSkills = Object.values(resume.skills).flat();
 
 export function Hero() {
   const reduced = useReducedMotionPref();
@@ -68,19 +72,30 @@ export function Hero() {
         <motion.div
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: reduced ? 0 : 1 }}
-          className="mt-12 flex flex-col items-center gap-4 sm:flex-row"
+          transition={{ duration: 0.6, delay: reduced ? 0 : 0.9 }}
+          className="mt-10 w-full max-w-3xl"
+        >
+          <Marquee items={allSkills} />
+        </motion.div>
+
+        <motion.div
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: reduced ? 0 : 1.05 }}
+          className="mt-10 flex flex-col items-center gap-4 sm:flex-row"
         >
           <a
             href="#contact"
-            className="rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
+            className="relative rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
           >
+            <BorderBeam />
             联系我
           </a>
           <a
             href="#projects"
-            className="rounded-full border border-border px-6 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-accent hover:text-fg"
+            className="relative rounded-full border border-border px-6 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-accent hover:text-fg"
           >
+            <BorderBeam duration={5} />
             看项目
           </a>
         </motion.div>

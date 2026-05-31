@@ -95,3 +95,37 @@ body {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
 }
 
+/* ============================================================
+   Border Beam — 沿边框环绕的发光光束（Hero CTA 用）
+   只露 1.5px 边框 ring，conic 渐变角度靠 @property 动画旋转。
+   ============================================================ */
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes beam-rotate {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+.border-beam {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    #ffffff 30deg,
+    var(--accent-glow) 70deg,
+    transparent 130deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: beam-rotate 4s linear infinite;
+}
+
