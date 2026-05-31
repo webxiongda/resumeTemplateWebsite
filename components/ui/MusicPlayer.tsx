@@ -4,15 +4,37 @@ import { useEffect, useRef, useState } from "react";
 
 const PAUSED_STORAGE_KEY = "site-theme-paused";
 
+function isExplicitlyPaused() {
+  try {
+    return localStorage.getItem(PAUSED_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function rememberPausedPreference() {
+  try {
+    localStorage.setItem(PAUSED_STORAGE_KEY, "1");
+  } catch {}
+}
+
+function clearPausedPreference() {
+  try {
+    localStorage.removeItem(PAUSED_STORAGE_KEY);
+  } catch {}
+}
+
 export function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || localStorage.getItem(PAUSED_STORAGE_KEY) === "1") return;
+    if (!audio) return;
 
-    void audio.play().catch(() => undefined);
+    if (!isExplicitlyPaused()) {
+      void audio.play().catch(() => undefined);
+    }
 
     return () => audio.pause();
   }, []);
@@ -23,13 +45,13 @@ export function MusicPlayer() {
 
     if (!audio.paused) {
       audio.pause();
-      localStorage.setItem(PAUSED_STORAGE_KEY, "1");
+      rememberPausedPreference();
       return;
     }
 
     try {
       await audio.play();
-      localStorage.removeItem(PAUSED_STORAGE_KEY);
+      clearPausedPreference();
     } catch {
       // Browsers may reject playback until a supported user gesture occurs.
     }
