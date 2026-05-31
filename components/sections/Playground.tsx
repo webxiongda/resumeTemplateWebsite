@@ -1,0 +1,510 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { resume } from "@/content/resume";
+
+/**
+ * 游戏化「项目闯关」区。
+ * 桌面端：GSAP 横向滚动 + pin，发光角色沿地面行走，逐关 reveal 项目面板，终点是联系方式。
+ * reduced-motion / 窄屏：回退为竖向堆叠的静态霓虹卡片（同样数据），保证可访问性与移动端可用。
+ * 数据来自 content/resume.ts，关卡按时间倒序（最新公司在前——experience 本身即新→旧，不再 reverse）。
+ * 进入即看到最新公司（哈啰）的项目，终点是联系方式。
+ */
+
+const levels = resume.experience.flatMap((e) =>
+  e.projects.map((p) => ({
+    name: p.name,
+    summary: p.summary,
+    stack: p.stack,
+    contribution: p.contributions[0],
+    company: e.company,
+    period: e.period,
+    highlight: e.highlight,
+  })),
+);
+
+type Level = (typeof levels)[number];
+
+const { phone, email, location } = resume.profile;
+
+// 媒体查询订阅（仿 ReducedMotionProvider 的 useSyncExternalStore 写法，避免 effect 内 setState）。
+// SSR 返回 false → 先渲染静态列表（内容可被抓取），客户端水合后桌面端切到游戏。
+function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener("change", cb);
+      return () => mq.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  );
+}
+
+export function Playground() {
+  const reduced = useReducedMotionPref();
+  const wide = useMediaQuery("(min-width: 768px)");
+  // 仅在桌面 + 非 reduced 时启用横向滚动游戏；否则回退静态列表。
+  const enabled = !reduced && wide;
+
+  return enabled ? <GameStage /> : <StaticList />;
+}
+
+/* ============================================================
+   桌面横向滚动游戏舞台
+   ============================================================ */
+function GameStage() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const groundRef = useRef<HTMLDivElement>(null);
+  const streakRef = useRef<HTMLDivElement>(null);
+  const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!section || !track) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = window.__lenis;
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis?.on("scroll", onLenisScroll);
+
+    const ctx = gsap.context(() => {
+      const distance = () => track.scrollWidth - window.innerWidth;
+      const levelEls = gsap.utils.toArray<HTMLElement>(".pg-level");
+
+      // 主轴：随纵向滚动把轨道左移。
+      // HUD / 关卡判定挂在「tween 的 onUpdate」而非 ScrollTrigger 的——
+      // 后者只在滚动事件触发、会因 scrub 落后读到旧的轨道位置；前者每个 scrub 帧都触发，
+      // 用轨道实际 x 反推进度，HUD 与面板始终同步。
+      const tween = gsap.to(track, {
+        x: () => -distance(),
+        ease: "none",
+        onUpdate: () => {
+          const dist = distance() || 1;
+          const x = Number(gsap.getProperty(track, "x")) || 0;
+          const p = Math.min(1, Math.max(0, -x / dist));
+          // 进度条
+          if (progressRef.current) {
+            progressRef.current.style.transform = `scaleX(${p})`;
+          }
+          // 地面视差
+          if (groundRef.current) {
+            groundRef.current.style.backgroundPositionX = `${-p * 1800}px`;
+          }
+          // 当前关卡：取中心最接近角色（屏幕 20%）的关卡
+          const runnerX = window.innerWidth * 0.2;
+          let active = 0;
+          let best = Infinity;
+          levelEls.forEach((el, i) => {
+            const r = el.getBoundingClientRect();
+            const d = Math.abs(r.left + r.width / 2 - runnerX);
+            if (d < best) {
+              best = d;
+              active = i;
+            }
+          });
+          if (counterRef.current) {
+            counterRef.current.textContent = String(active + 1).padStart(2, "0");
+          }
+          dotRefs.current.forEach((dot, i) =>
+            dot?.setAttribute("data-active", String(i === active)),
+          );
+        },
+      });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () => "+=" + distance(),
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        animation: tween,
+        onUpdate: (self) => {
+          // 速度拖尾（依赖滚动速度，留在 ScrollTrigger 上）
+          if (streakRef.current) {
+            const v = Math.min(1, Math.abs(self.getVelocity()) / 2200);
+            streakRef.current.style.opacity = String(0.15 + v * 0.55);
+          }
+        },
+      });
+
+      // 逐关：面板浮现 + 旗帜升起
+      levelEls.forEach((el) => {
+        const panel = el.querySelector(".pg-panel");
+        const flag = el.querySelector(".pg-flag");
+        if (panel) {
+          gsap.from(panel, {
+            opacity: 0,
+            y: 56,
+            filter: "blur(10px)",
+            duration: 0.6,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: el,
+              containerAnimation: tween,
+              start: "left 72%",
+              toggleActions: "play none none reverse",
+            },
+          });
+        }
+        if (flag) {
+          gsap.from(flag, {
+            scaleY: 0,
+            transformOrigin: "bottom center",
+            duration: 0.4,
+            ease: "back.out(2)",
+            scrollTrigger: {
+              trigger: el,
+              containerAnimation: tween,
+              start: "left 62%",
+              toggleActions: "play none none reverse",
+            },
+          });
+        }
+      });
+
+      ScrollTrigger.refresh();
+    }, section);
+
+    return () => {
+      lenis?.off("scroll", onLenisScroll);
+      ctx.revert();
+    };
+  }, []);
+
+  return (
+    <section
+      ref={sectionRef}
+      id="playground"
+      className="relative h-screen w-full overflow-hidden bg-[#070710] text-white"
+    >
+      {/* 氛围：径向辉光 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(99,102,241,0.18),transparent_60%)]"
+      />
+
+      {/* 地面 */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[20%]">
+        <div className="absolute inset-x-0 top-0 h-px bg-accent shadow-[0_0_22px_3px_var(--accent-glow)]" />
+        <div
+          ref={groundRef}
+          className="absolute inset-0 opacity-25 [background-image:repeating-linear-gradient(90deg,transparent_0,transparent_58px,var(--accent-glow)_58px,var(--accent-glow)_60px)] [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
+        />
+      </div>
+
+      {/* 速度拖尾（角色身后） */}
+      <div
+        ref={streakRef}
+        aria-hidden
+        className="pointer-events-none absolute bottom-[20%] left-0 z-10 h-28 w-[28%] -translate-y-1/2 bg-[linear-gradient(90deg,transparent,var(--accent-glow))] opacity-20 blur-2xl"
+      />
+
+      {/* 顶部 HUD */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-4 px-6 py-5 sm:px-10">
+        <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+          / 项目闯关
+        </span>
+        <div className="ml-auto flex items-center gap-3">
+          <span className="font-mono text-xs text-white/70">
+            闯关 <span ref={counterRef} className="text-accent-glow">01</span> /{" "}
+            {String(levels.length).padStart(2, "0")}
+          </span>
+          <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10 sm:w-40">
+            <div
+              ref={progressRef}
+              className="h-full origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-glow"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 横向轨道 */}
+      <div
+        ref={trackRef}
+        className="absolute left-0 top-0 z-10 flex h-full items-stretch will-change-transform"
+      >
+        {/* 起点 */}
+        <div className="relative flex h-full w-[clamp(320px,40vw,560px)] flex-shrink-0 flex-col items-start justify-center pl-[7vw]">
+          <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+            / 项目闯关
+          </p>
+          <h2 className="mt-4 text-4xl font-semibold leading-tight text-white sm:text-5xl">
+            代表项目
+            <br />
+            闯关地图
+          </h2>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
+            控制角色穿过 {levels.length} 个项目关卡，每关一个真实战场，终点见联系方式。
+          </p>
+          <p className="mt-7 font-mono text-xs text-accent-glow">
+            <span className="animate-pulse">继续向下滚动 →</span>
+          </p>
+        </div>
+
+        {/* 关卡 */}
+        {levels.map((lv, i) => (
+          <div
+            key={lv.company + lv.name}
+            className="pg-level relative h-full w-[clamp(380px,56vw,660px)] flex-shrink-0"
+          >
+            {/* 面板 */}
+            <div className="pg-panel absolute left-1/2 top-1/2 w-[min(88%,400px)] -translate-x-1/2 -translate-y-[62%]">
+              <LevelCard level={lv} index={i} />
+            </div>
+            {/* 连接杆 */}
+            <div className="absolute bottom-[20%] left-1/2 h-[16%] w-px -translate-x-1/2 bg-gradient-to-b from-accent-glow/70 to-transparent" />
+            {/* 旗帜 */}
+            <div className="pg-flag absolute bottom-[20%] left-1/2 z-10 -translate-x-1/2">
+              <div className="relative h-11 w-px bg-accent-glow shadow-[0_0_8px_var(--accent-glow)]">
+                <div className="absolute left-0 top-0 h-4 w-6 bg-accent shadow-[0_0_12px_var(--accent-glow)] [clip-path:polygon(0_0,100%_30%,0_60%)]" />
+              </div>
+            </div>
+            {/* 平台 */}
+            <div className="absolute bottom-[19%] left-1/2 h-2 w-44 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/30 via-accent-glow to-accent/30 shadow-[0_0_26px_2px_var(--accent-glow)]" />
+          </div>
+        ))}
+
+        {/* 终点 */}
+        <div className="relative flex h-full w-[clamp(360px,52vw,620px)] flex-shrink-0 items-center justify-center px-[5vw]">
+          <FinishCard />
+        </div>
+      </div>
+
+      {/* 角色（固定屏幕位置，世界左移 = 角色右行） */}
+      <div className="pointer-events-none absolute bottom-[19%] left-[20%] z-20 -translate-x-1/2">
+        <Runner />
+      </div>
+
+      {/* 底部 minimap */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center gap-2 pb-5">
+        {levels.map((_, i) => (
+          <span
+            key={i}
+            ref={(el) => {
+              dotRefs.current[i] = el;
+            }}
+            data-active={i === 0}
+            className="h-1.5 w-1.5 rounded-full bg-white/20 transition-all duration-300 data-[active=true]:w-5 data-[active=true]:bg-accent-glow data-[active=true]:shadow-[0_0_10px_var(--accent-glow)]"
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   霓虹奔跑角色（纯 SVG + GSAP，无美术资源）
+   ============================================================ */
+function Runner() {
+  const legA = useRef<SVGGElement>(null);
+  const legB = useRef<SVGGElement>(null);
+  const body = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    gsap.set(legA.current, { rotation: -24, svgOrigin: "0 -12" });
+    gsap.set(legB.current, { rotation: 24, svgOrigin: "0 -12" });
+
+    const legs = gsap.timeline({ repeat: -1, yoyo: true });
+    legs
+      .to(legA.current, { rotation: 24, svgOrigin: "0 -12", duration: 0.3, ease: "sine.inOut" }, 0)
+      .to(legB.current, { rotation: -24, svgOrigin: "0 -12", duration: 0.3, ease: "sine.inOut" }, 0);
+
+    const bob = gsap.to(body.current, {
+      y: -2.5,
+      duration: 0.15,
+      ease: "sine.inOut",
+      repeat: -1,
+      yoyo: true,
+    });
+
+    return () => {
+      legs.kill();
+      bob.kill();
+    };
+  }, []);
+
+  return (
+    <svg
+      width="60"
+      height="80"
+      viewBox="-30 -54 60 80"
+      aria-hidden
+      className="overflow-visible drop-shadow-[0_0_14px_var(--accent-glow)]"
+    >
+      <circle cx="0" cy="-24" r="20" fill="var(--accent)" opacity="0.12" />
+      <g
+        ref={body}
+        stroke="var(--accent-glow)"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      >
+        {/* 头 */}
+        <circle cx="0" cy="-40" r="7" fill="var(--accent)" />
+        {/* 躯干 */}
+        <line x1="0" y1="-32" x2="0" y2="-12" />
+        {/* 双臂 */}
+        <line x1="0" y1="-27" x2="12" y2="-19" />
+        <line x1="0" y1="-27" x2="-9" y2="-23" />
+        {/* 双腿（绕髋点 0,-12 摆动） */}
+        <g ref={legA}>
+          <line x1="0" y1="-12" x2="9" y2="7" />
+        </g>
+        <g ref={legB}>
+          <line x1="0" y1="-12" x2="-7" y2="7" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
+/* ============================================================
+   关卡卡片（深色霓虹，桌面面板与静态回退共用）
+   ============================================================ */
+function LevelCard({ level, index }: { level: Level; index: number }) {
+  return (
+    <div
+      className={`rounded-2xl border p-5 ${
+        level.highlight
+          ? "border-accent/60 bg-[#15122b] shadow-[0_0_40px_-10px_var(--accent-glow)]"
+          : "border-white/10 bg-[#101019]"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <span className="font-mono text-xs text-accent-glow">
+          LV.{String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="min-w-0 truncate font-mono text-[11px] text-white/45">
+          {level.company} · {level.period}
+        </span>
+        {level.highlight && (
+          <span className="ml-auto shrink-0 rounded-full bg-accent/25 px-2 py-0.5 text-[10px] font-medium text-accent-glow">
+            主线
+          </span>
+        )}
+      </div>
+
+      <h3 className="mt-2 text-lg font-semibold leading-snug text-white">
+        {level.name}
+      </h3>
+
+      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/65">
+        {level.summary}
+      </p>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {level.stack.slice(0, 6).map((s) => (
+          <span
+            key={s}
+            className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-white/60"
+          >
+            {s}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-3 flex gap-2 border-t border-white/10 pt-3 text-[13px] leading-relaxed text-white/70">
+        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
+        <span className="line-clamp-2">{level.contribution}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   终点 / 通关卡片
+   ============================================================ */
+function FinishCard() {
+  return (
+    <div className="w-[min(90%,400px)] rounded-2xl border border-accent/60 bg-[#15122b] p-6 shadow-[0_0_50px_-8px_var(--accent-glow)]">
+      <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent-glow">
+        FINISH · 通关
+      </span>
+      <h3 className="mt-3 text-2xl font-semibold text-white">恭喜通关 🎮</h3>
+      <p className="mt-2 text-sm leading-relaxed text-white/65">
+        七个真实项目走到这里——比起继续读简历，不如直接聊聊？
+      </p>
+      <div className="mt-5 space-y-2 font-mono text-sm text-white/85">
+        <div className="flex gap-3">
+          <span className="w-12 shrink-0 text-white/40">email</span>
+          <span>{email}</span>
+        </div>
+        <div className="flex gap-3">
+          <span className="w-12 shrink-0 text-white/40">phone</span>
+          <span>{phone}</span>
+        </div>
+        <div className="flex gap-3">
+          <span className="w-12 shrink-0 text-white/40">city</span>
+          <span>{location}</span>
+        </div>
+      </div>
+      <a
+        href="#contact"
+        className="pointer-events-auto mt-6 inline-block rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
+      >
+        前往联系方式 →
+      </a>
+    </div>
+  );
+}
+
+/* ============================================================
+   回退：reduced-motion / 窄屏的竖向静态闯关列表
+   ============================================================ */
+function StaticList() {
+  return (
+    <section
+      id="playground"
+      className="relative mx-auto w-full max-w-2xl scroll-mt-24 px-6 py-28 md:py-36"
+    >
+      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
+        / 项目闯关
+      </p>
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        代表项目 · 闯关地图
+      </h2>
+      <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+        桌面端可横向滚动逐关闯关；这里按时间顺序逐关展示。
+      </p>
+
+      <div className="mt-12 space-y-5">
+        {levels.map((lv, i) => (
+          <div key={lv.company + lv.name} className="flex items-stretch gap-4">
+            {/* 关卡轨道节点 */}
+            <div className="flex shrink-0 flex-col items-center">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/50 bg-accent/10 font-mono text-xs text-accent-glow">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {i < levels.length - 1 && <span className="mt-1 w-px flex-1 bg-border" />}
+            </div>
+            <div className="min-w-0 flex-1 pb-2">
+              <LevelCard level={lv} index={i} />
+            </div>
+          </div>
+        ))}
+
+        {/* 终点 */}
+        <div className="flex items-stretch gap-4">
+          <div className="flex shrink-0 flex-col items-center">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent bg-accent/20 text-sm">
+              🏁
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <FinishCard />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

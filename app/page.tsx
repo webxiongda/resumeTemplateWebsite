@@ -3,6 +3,7 @@ import { Chat } from "@/components/sections/Chat";
 import { Contact } from "@/components/sections/Contact";
 import { DataPanel } from "@/components/sections/DataPanel";
 import { Hero } from "@/components/sections/Hero";
+import { Playground } from "@/components/sections/Playground";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
 import { Timeline } from "@/components/sections/Timeline";
@@ -14,6 +15,7 @@ export default function Home() {
       <About />
       <Skills />
       <Timeline />
+      <Playground />
       <Projects />
       <DataPanel />
       <Chat />
