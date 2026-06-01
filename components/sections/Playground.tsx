@@ -68,6 +68,9 @@ function GameStage() {
   const legsRef = useRef<gsap.core.Timeline | null>(null);
   const wonRef = useRef(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const eraRef = useRef<HTMLDivElement>(null);
+  const runnerGlowRef = useRef<HTMLDivElement>(null);
+  const confettiRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -105,6 +108,15 @@ function GameStage() {
           // 远景视差（更慢，制造纵深）
           if (farRef.current) {
             farRef.current.style.backgroundPositionX = `${-p * 600}px`;
+          }
+          // 职业年代氛围：随进度从冷到暖渐显
+          if (eraRef.current) {
+            eraRef.current.style.opacity = String(p * 0.55);
+          }
+          // 角色随通关进度「成长」：辉光增强放大
+          if (runnerGlowRef.current) {
+            runnerGlowRef.current.style.opacity = String(0.2 + p * 0.6);
+            runnerGlowRef.current.style.transform = `translate(-50%, -50%) scale(${1 + p * 0.9})`;
           }
           // 当前关卡：取中心最接近角色（屏幕 20%）的关卡
           const runnerX = window.innerWidth * 0.2;
@@ -148,6 +160,7 @@ function GameStage() {
           if (self.progress > 0.985 && !wonRef.current) {
             wonRef.current = true;
             playWinChime(audioCtxRef);
+            if (confettiRef.current) burstConfetti(confettiRef.current);
           } else if (self.progress < 0.9) {
             wonRef.current = false;
           }
@@ -228,6 +241,13 @@ function GameStage() {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(99,102,241,0.18),transparent_60%)]"
+      />
+
+      {/* 职业年代氛围层：随滚动进度从冷到暖渐显 */}
+      <div
+        ref={eraRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 opacity-0 [background:linear-gradient(120deg,rgba(20,30,80,0.5),rgba(70,25,90,0.55))]"
       />
 
       {/* 远景视差层：缓慢飘移的星点，制造纵深 */}
@@ -326,8 +346,21 @@ function GameStage() {
 
       {/* 角色（固定屏幕位置，世界左移 = 角色右行） */}
       <div className="pointer-events-none absolute bottom-[19%] left-[20%] z-20 -translate-x-1/2">
+        {/* 随通关进度成长的辉光 */}
+        <div
+          ref={runnerGlowRef}
+          aria-hidden
+          className="absolute left-1/2 top-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-glow/40 opacity-20 blur-2xl"
+        />
         <Runner legsRef={legsRef} />
       </div>
+
+      {/* 通关彩带容器 */}
+      <div
+        ref={confettiRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+      />
 
       {/* 底部 minimap */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center gap-2 pb-5">
@@ -344,6 +377,25 @@ function GameStage() {
       </div>
     </section>
   );
+}
+
+// 通关彩带：纯 DOM + GSAP，从中心迸发后自清理（滚动到终点触发）
+function burstConfetti(host: HTMLElement) {
+  const colors = ["#6366f1", "#818cf8", "#ffffff", "#a5b4fc"];
+  for (let i = 0; i < 28; i++) {
+    const d = document.createElement("div");
+    d.style.cssText = `position:absolute;left:50%;top:42%;width:8px;height:8px;border-radius:2px;background:${colors[i % colors.length]};`;
+    host.appendChild(d);
+    gsap.to(d, {
+      x: (Math.random() - 0.5) * 700,
+      y: 260 + Math.random() * 220,
+      rotation: Math.random() * 720,
+      opacity: 0,
+      duration: 1.3 + Math.random() * 0.8,
+      ease: "power2.out",
+      onComplete: () => d.remove(),
+    });
+  }
 }
 
 // 通关音效：Web Audio 合成一段上行琶音（无需音频文件）。浏览器无手势时静默。

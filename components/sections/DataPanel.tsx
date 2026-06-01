@@ -1,10 +1,9 @@
+import { Suspense } from "react";
 import { GitHubPanel } from "@/components/sections/GitHubPanel";
 import { Guestbook } from "@/components/sections/Guestbook";
 
-/** 数据面板：访客计数 + 留言墙 + GitHub 活跃（用户名为空则自动隐藏 GitHub 块）。 */
-export async function DataPanel() {
-  const github = await GitHubPanel();
-
+/** 数据面板：访客计数 + 留言墙 + GitHub 活跃（GitHub 用 Suspense 流式，慢/未配置不阻塞整段）。 */
+export function DataPanel() {
   return (
     <section
       id="panel"
@@ -22,8 +21,23 @@ export async function DataPanel() {
 
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         <Guestbook />
-        {github}
+        <Suspense fallback={<GitHubSkeleton />}>
+          <GitHubPanel />
+        </Suspense>
       </div>
     </section>
+  );
+}
+
+function GitHubSkeleton() {
+  return (
+    <div className="rounded-2xl border border-border bg-bg-elevated/50 p-6">
+      <div className="h-5 w-24 animate-pulse rounded bg-bg" />
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-16 animate-pulse rounded-xl bg-bg" />
+        ))}
+      </div>
+    </div>
   );
 }

@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prisma 生成的 client（非手写代码，不参与 lint）
     "app/generated/**",
+    // git worktree 副本（含生成物），不参与 lint
+    ".worktrees/**",
   ]),
 ]);
 

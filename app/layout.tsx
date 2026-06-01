@@ -28,6 +28,25 @@ const { name, titles, summary, location } = resume.profile;
 
 const siteUrl = process.env.SITE_URL || "http://localhost:3000";
 
+// JSON-LD 结构化数据（Person）——利于搜索引擎富结果
+const personJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name,
+  jobTitle: titles[0],
+  description: summary,
+  email: `mailto:${resume.profile.email}`,
+  telephone: resume.profile.phone,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: location,
+    addressCountry: "CN",
+  },
+  url: siteUrl,
+  knowsAbout: Object.values(resume.skills).flat(),
+  worksFor: { "@type": "Organization", name: resume.experience[0].company },
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
@@ -76,6 +95,10 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: personJsonLd }}
+        />
       </head>
       <body className="min-h-full bg-bg text-fg">
         <ReducedMotionProvider>

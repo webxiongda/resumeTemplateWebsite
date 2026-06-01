@@ -58,7 +58,7 @@ export function Hero() {
                 delay: reduced ? 0 : 0.15 + i * 0.08,
                 ease: "easeOut",
               }}
-              className="bg-gradient-to-b from-fg to-fg-muted bg-clip-text text-transparent"
+              className="bg-gradient-to-r from-fg via-accent-glow to-fg bg-[length:200%_auto] bg-clip-text text-transparent [animation:name-sheen_6s_linear_infinite]"
             >
               {ch}
             </motion.span>
