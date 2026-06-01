@@ -38,12 +38,23 @@ npm run dev                 # http://localhost:3000
 
 ## 部署（阿里云 ECS + PM2）
 
+执行一键部署脚本时，通过环境变量传入 ECS 密码：
+
+```bash
+SERVER_PW='<服务器密码>' bash deploy/ecs-deploy.sh
+```
+
+服务端构建和 PM2 启动步骤如下：
+
 ```bash
 npm ci
 npx prisma migrate deploy   # 应用迁移
 npm run build               # 产出 .next/standalone
+cp -r public .next/standalone/
+mkdir -p .next/standalone/.next
+cp -r .next/static .next/standalone/.next/
 # PM2 守护（端口 8083，避开公司官网后端 8082）
-PORT=8083 pm2 start "node .next/standalone/apps/portfolio/server.js" --name portfolio
+PORT=8083 pm2 start "node .next/standalone/server.js" --name portfolio
 ```
 
 ## 环境变量

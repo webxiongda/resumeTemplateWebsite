@@ -2,16 +2,16 @@
 # ─────────────────────────────────────────────────────────────────────
 # 个人品牌站 → 阿里云 ECS 一键部署（Next.js SSR + PM2 + Nginx 反代）
 #
-# 用法：在 apps/portfolio 目录下，于你本机（SSH 能连上服务器的网络）执行：
+# 用法：在项目根目录下，于你本机（SSH 能连上服务器的网络）执行：
 #     bash deploy/ecs-deploy.sh
 #
 # 设计：源码上传到服务器后【在服务器上构建】，确保 Prisma 引擎与
-# Next 产物匹配 Linux。Next 跑在内网 3003，Nginx 反代到外网 8083。
+# Next 产物匹配 Linux。Next 跑在内网 3003，Nginx 反代到外网 8085。
 # ─────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
 SERVER_IP="47.93.15.207"
-SERVER_PW='***REMOVED***'
+SERVER_PW="${SERVER_PW:?请通过环境变量传入 ECS 密码}"
 SG_ID="sg-2ze8ijticaqziqoj5fmr"
 REGION="cn-beijing"
 
@@ -26,11 +26,12 @@ SSH="sshpass -p ${SERVER_PW} ssh -o StrictHostKeyChecking=no root@${SERVER_IP}"
 SCP="sshpass -p ${SERVER_PW} scp -o StrictHostKeyChecking=no"
 
 echo "==> [1/8] 本地打包源码"
-tar \
+COPYFILE_DISABLE=1 tar \
   --exclude='./node_modules' \
   --exclude='./.next' \
   --exclude='./app/generated' \
   --exclude='./.git' \
+  --exclude='./.env' \
   --exclude='*.db' \
   --exclude='*.db-journal' \
   --exclude='./.DS_Store' \
@@ -41,15 +42,18 @@ ${SCP} "/tmp/${APP}-deploy.tar.gz" "root@${SERVER_IP}:/tmp/"
 
 echo "==> [3/8] 备份旧版 + 解压（保留 data/ 数据库）"
 ${SSH} "
-  set -e
+  set -eo pipefail
   mkdir -p ${DATA_DIR}
-  # 保留旧 data 目录
+  # 保留旧 data 目录和服务端环境变量
   if [ -d ${SITE_DIR} ]; then
     tmpdata=\$(mktemp -d)
-    cp -a ${DATA_DIR}/. \$tmpdata/ 2>/dev/null || true
+    mkdir -p \$tmpdata/data
+    cp -a ${DATA_DIR}/. \$tmpdata/data/ 2>/dev/null || true
+    cp -a ${SITE_DIR}/.env \$tmpdata/.env 2>/dev/null || true
     rm -rf ${SITE_DIR}-bak && mv ${SITE_DIR} ${SITE_DIR}-bak
     mkdir -p ${SITE_DIR} ${DATA_DIR}
-    cp -a \$tmpdata/. ${DATA_DIR}/ 2>/dev/null || true
+    cp -a \$tmpdata/data/. ${DATA_DIR}/ 2>/dev/null || true
+    cp -a \$tmpdata/.env ${SITE_DIR}/.env 2>/dev/null || true
   fi
   mkdir -p ${SITE_DIR}
   cd ${SITE_DIR}
@@ -59,7 +63,8 @@ ${SSH} "
 
 echo "==> [4/8] 写 .env（DATABASE_URL 绝对路径 + SITE_URL）"
 ${SSH} "
-  cat > ${SITE_DIR}/.env <<EOF
+  if [ ! -f ${SITE_DIR}/.env ]; then
+    cat > ${SITE_DIR}/.env <<EOF
 DATABASE_URL=\"file:${DATA_DIR}/prod.db\"
 SITE_URL=\"http://${SERVER_IP}:${PUBLIC_PORT}\"
 # 如需启用以下能力，填入对应 key 后 pm2 restart ${PM2_NAME}
@@ -69,31 +74,36 @@ GITHUB_TOKEN=
 RESEND_API_KEY=
 ADMIN_API_KEY=\$(openssl rand -hex 16)
 EOF
-  echo '.env written'
+  fi
+  echo '.env ready'
 "
 
 echo "==> [5/8] 服务器构建（npm ci → prisma generate/migrate → build）"
 ${SSH} "
-  set -e
+  set -eo pipefail
   cd ${SITE_DIR}
   export PATH=\$PATH:/usr/local/bin
   npm ci 2>&1 | tail -4
   npx prisma generate 2>&1 | tail -3
   npx prisma migrate deploy 2>&1 | tail -5
   npm run build 2>&1 | tail -8
+  cp -r public .next/standalone/
+  mkdir -p .next/standalone/.next
+  cp -r .next/static .next/standalone/.next/
+  cp -rn ${SITE_DIR}-bak/.next/static/. .next/standalone/.next/static/ 2>/dev/null || true
   echo 'build done'
 "
 
-echo "==> [6/8] PM2 启动 next start（内网 ${INTERNAL_PORT}）"
+echo "==> [6/8] PM2 启动 standalone server（内网 ${INTERNAL_PORT}）"
 ${SSH} "
   set -e
   cd ${SITE_DIR}
   pm2 delete ${PM2_NAME} 2>/dev/null || true
-  PORT=${INTERNAL_PORT} pm2 start 'npm run start' --name ${PM2_NAME} --cwd ${SITE_DIR}
+  PORT=${INTERNAL_PORT} HOSTNAME=127.0.0.1 pm2 start 'node .next/standalone/server.js' --name ${PM2_NAME} --cwd ${SITE_DIR}
   pm2 save --force
   sleep 2
   pm2 list | grep ${PM2_NAME} || true
-  curl -s -o /dev/null -w 'internal HTTP %{http_code}\n' http://127.0.0.1:${INTERNAL_PORT}/ || true
+  curl -fsS -o /dev/null -w 'internal HTTP %{http_code}\n' http://127.0.0.1:${INTERNAL_PORT}/
 "
 
 echo "==> [7/8] Nginx 反向代理（外网 ${PUBLIC_PORT} → 内网 ${INTERNAL_PORT}）"
