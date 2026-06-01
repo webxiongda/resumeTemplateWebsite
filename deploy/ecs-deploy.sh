@@ -21,6 +21,8 @@ DATA_DIR="${SITE_DIR}/data"            # SQLite 持久化目录（重新部署�
 INTERNAL_PORT="3003"                   # Next 内网端口
 PUBLIC_PORT="8085"                     # 对外端口（8082 公司官网 / 8083-8084 已占用）
 PM2_NAME="portfolio"
+SWAP_FILE="/swapfile-deploy"           # 低内存机器构建期临时 swap（防 OOM）
+SWAP_SIZE="4G"
 
 SSH="sshpass -p ${SERVER_PW} ssh -o StrictHostKeyChecking=no root@${SERVER_IP}"
 SCP="sshpass -p ${SERVER_PW} scp -o StrictHostKeyChecking=no"
@@ -78,12 +80,23 @@ EOF
   echo '.env ready'
 "
 
-echo "==> [5/8] 服务器构建（npm ci → prisma generate/migrate → build）"
+echo "==> [5/8] 服务器构建（低内存机器自动加 swap + 防 OOM）"
 ${SSH} "
   set -eo pipefail
   cd ${SITE_DIR}
   export PATH=\$PATH:/usr/local/bin
-  npm ci 2>&1 | tail -4
+  # 低内存机器（<2.5G）在 npm install / next build 时易被 OOM kill：
+  # 临时挂一块 swap 并提高 swappiness，逼内核用 swap 而非杀进程。
+  mem_mb=\$(free -m | awk '/^Mem:/{print \$2}')
+  if [ \"\$mem_mb\" -lt 2560 ] && ! swapon --show 2>/dev/null | grep -q ${SWAP_FILE}; then
+    echo \"低内存 \${mem_mb}MB，挂载 ${SWAP_SIZE} 临时 swap\"
+    fallocate -l ${SWAP_SIZE} ${SWAP_FILE} 2>/dev/null || dd if=/dev/zero of=${SWAP_FILE} bs=1M count=4096 status=none
+    chmod 600 ${SWAP_FILE}; mkswap ${SWAP_FILE} >/dev/null; swapon ${SWAP_FILE}
+  fi
+  sysctl -w vm.swappiness=100 >/dev/null 2>&1 || true
+  export NODE_OPTIONS=--max-old-space-size=1280
+  # --ignore-scripts 跳过 postinstall(prisma generate) 的内存尖峰；prisma 随后单独跑
+  npm ci --ignore-scripts --no-audit --no-fund 2>&1 | tail -4
   npx prisma generate 2>&1 | tail -3
   npx prisma migrate deploy 2>&1 | tail -5
   npm run build 2>&1 | tail -8
