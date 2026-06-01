@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Theme = "dark" | "light";
 
@@ -12,6 +13,7 @@ function apply(theme: Theme) {
 }
 
 export function ThemeToggle() {
+  const { t } = useLanguage();
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
@@ -57,7 +59,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={theme === "dark" ? "切换到亮色" : "切换到暗色"}
+      aria-label={
+        theme === "dark"
+          ? t("切换到亮色", "Switch to light theme")
+          : t("切换到暗色", "Switch to dark theme")
+      }
       className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-elevated/80 text-fg-muted backdrop-blur transition-colors hover:border-accent hover:text-fg"
     >
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}

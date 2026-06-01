@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react"
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
-import { resume } from "@/content/resume";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { Resume } from "@/content/resume";
 
 /**
  * 游戏化「项目闯关」区。
@@ -14,7 +15,8 @@ import { resume } from "@/content/resume";
  * 进入即看到最新公司（哈啰）的项目，终点是联系方式。
  */
 
-const levels = resume.experience.flatMap((e) =>
+function buildLevels(resume: Resume) {
+  return resume.experience.flatMap((e) =>
   e.projects.map((p) => ({
     name: p.name,
     summary: p.summary,
@@ -24,11 +26,10 @@ const levels = resume.experience.flatMap((e) =>
     period: e.period,
     highlight: e.highlight,
   })),
-);
+  );
+}
 
-type Level = (typeof levels)[number];
-
-const { phone, email, location } = resume.profile;
+type Level = ReturnType<typeof buildLevels>[number];
 
 // 媒体查询订阅（仿 ReducedMotionProvider 的 useSyncExternalStore 写法，避免 effect 内 setState）。
 // SSR 返回 false → 先渲染静态列表（内容可被抓取），客户端水合后桌面端切到游戏。
@@ -57,6 +58,8 @@ export function Playground() {
    桌面横向滚动游戏舞台
    ============================================================ */
 function GameStage() {
+  const { resume, t } = useLanguage();
+  const levels = buildLevels(resume);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -276,11 +279,11 @@ function GameStage() {
       {/* 顶部 HUD */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-4 px-6 py-5 sm:px-10">
         <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-          / 项目闯关
+          / {t("项目闯关", "Project journey")}
         </span>
         <div className="ml-auto flex items-center gap-3">
           <span className="font-mono text-xs text-white/70">
-            闯关 <span ref={counterRef} className="text-accent-glow">01</span> /{" "}
+            {t("闯关", "Level")} <span ref={counterRef} className="text-accent-glow">01</span> /{" "}
             {String(levels.length).padStart(2, "0")}
           </span>
           <div className="h-1 w-28 overflow-hidden rounded-full bg-white/10 sm:w-40">
@@ -300,18 +303,23 @@ function GameStage() {
         {/* 起点 */}
         <div className="relative flex h-full w-[clamp(320px,40vw,560px)] flex-shrink-0 flex-col items-start justify-center pl-[7vw]">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-            / 项目闯关
+            / {t("项目闯关", "Project journey")}
           </p>
           <h2 className="mt-4 text-4xl font-semibold leading-tight text-white sm:text-5xl">
-            代表项目
+            {t("代表项目", "Project")}
             <br />
-            闯关地图
+            {t("闯关地图", "Journey Map")}
           </h2>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/60">
-            控制角色穿过 {levels.length} 个项目关卡，每关一个真实战场，终点见联系方式。
+            {t(
+              `控制角色穿过 ${levels.length} 个项目关卡，每关一个真实战场，终点见联系方式。`,
+              `Guide the runner through ${levels.length} real project levels and reach the contact finish line.`,
+            )}
           </p>
           <p className="mt-7 font-mono text-xs text-accent-glow">
-            <span className="animate-pulse">继续向下滚动 →</span>
+            <span className="animate-pulse">
+              {t("继续向下滚动 →", "Keep scrolling →")}
+            </span>
           </p>
         </div>
 
@@ -499,6 +507,7 @@ function Runner({
    关卡卡片（深色霓虹，桌面面板与静态回退共用）
    ============================================================ */
 function LevelCard({ level, index }: { level: Level; index: number }) {
+  const { t } = useLanguage();
   return (
     <div
       className={`rounded-2xl border p-5 ${
@@ -516,7 +525,7 @@ function LevelCard({ level, index }: { level: Level; index: number }) {
         </span>
         {level.highlight && (
           <span className="ml-auto shrink-0 rounded-full bg-accent/25 px-2 py-0.5 text-[10px] font-medium text-accent-glow">
-            主线
+            {t("主线", "Featured")}
           </span>
         )}
       </div>
@@ -552,14 +561,22 @@ function LevelCard({ level, index }: { level: Level; index: number }) {
    终点 / 通关卡片
    ============================================================ */
 function FinishCard() {
+  const { resume, t } = useLanguage();
+  const { phone, email, location } = resume.profile;
+
   return (
     <div className="w-[min(90%,400px)] rounded-2xl border border-accent/60 bg-[#15122b] p-6 shadow-[0_0_50px_-8px_var(--accent-glow)]">
       <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent-glow">
-        FINISH · 通关
+        FINISH · {t("通关", "COMPLETE")}
       </span>
-      <h3 className="mt-3 text-2xl font-semibold text-white">恭喜通关 🎮</h3>
+      <h3 className="mt-3 text-2xl font-semibold text-white">
+        {t("恭喜通关 🎮", "Journey complete 🎮")}
+      </h3>
       <p className="mt-2 text-sm leading-relaxed text-white/65">
-        七个真实项目走到这里——比起继续读简历，不如直接聊聊？
+        {t(
+          "七个真实项目走到这里——比起继续读简历，不如直接聊聊？",
+          "You made it through seven real projects. Instead of reading more, let's talk.",
+        )}
       </p>
       <div className="mt-5 space-y-2 font-mono text-sm text-white/85">
         <div className="flex gap-3">
@@ -579,7 +596,7 @@ function FinishCard() {
         href="#contact"
         className="pointer-events-auto mt-6 inline-block rounded-full bg-accent px-5 py-2 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
       >
-        前往联系方式 →
+        {t("前往联系方式 →", "Go to contact →")}
       </a>
     </div>
   );
@@ -589,19 +606,25 @@ function FinishCard() {
    回退：reduced-motion / 窄屏的竖向静态闯关列表
    ============================================================ */
 function StaticList() {
+  const { resume, t } = useLanguage();
+  const levels = buildLevels(resume);
+
   return (
     <section
       id="playground"
       className="relative mx-auto w-full max-w-2xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 项目闯关
+        / {t("项目闯关", "Project journey")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        代表项目 · 闯关地图
+        {t("代表项目 · 闯关地图", "Projects · Journey map")}
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-        桌面端可横向滚动逐关闯关；这里按时间顺序逐关展示。
+        {t(
+          "桌面端可横向滚动逐关闯关；这里按时间顺序逐关展示。",
+          "On desktop, scroll horizontally through each level. Here, projects are listed chronologically.",
+        )}
       </p>
 
       <div className="mt-12 space-y-5">

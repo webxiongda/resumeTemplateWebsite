@@ -3,20 +3,16 @@
 import { useRef, useState } from "react";
 import { AnimatedBeam } from "@/components/effects/AnimatedBeam";
 import { NumberTicker } from "@/components/effects/NumberTicker";
-import { resume } from "@/content/resume";
-
-const categories = Object.entries(resume.skills) as [string, readonly string[]][];
-
-// 派生统计
-const projectCount = resume.experience.reduce(
-  (n, e) => n + e.projects.length,
-  0,
-);
-const platformCount = resume.skills.多端移动端.filter((s) =>
-  /小程序|H5|鸿蒙/.test(s),
-).length;
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function Skills() {
+  const { resume, t } = useLanguage();
+  const categories = Object.entries(resume.skills) as [string, readonly string[]][];
+  const projectCount = resume.experience.reduce(
+    (count, experience) => count + experience.projects.length,
+    0,
+  );
+  const platformCount = resume.skills.多端移动端.length - 2;
   const containerRef = useRef<HTMLDivElement>(null);
   const hubRef = useRef<HTMLDivElement>(null);
   // 稳定的 RefObject 数组（只创建一次），供 AnimatedBeam 依赖
@@ -31,17 +27,17 @@ export function Skills() {
       className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 技能栈
+        / {t("技能栈", "Skills")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        一张连成网络的能力图
+        {t("一张连成网络的能力图", "A connected map of capabilities")}
       </h2>
 
       {/* 统计 ticker */}
       <div className="mt-10 grid grid-cols-3 gap-4">
-        <Stat value={7} suffix=" 年+" label="前端研发经验" />
-        <Stat value={projectCount} suffix="" label="代表项目" />
-        <Stat value={platformCount} suffix=" 端" label="多端合一覆盖" />
+        <Stat value={7} suffix={t(" 年+", "+ yrs")} label={t("前端研发经验", "Frontend experience")} />
+        <Stat value={projectCount} suffix="" label={t("代表项目", "Projects")} />
+        <Stat value={platformCount} suffix={t(" 端", " platforms")} label={t("多端合一覆盖", "Multi-platform coverage")} />
       </div>
 
       {/* 拓扑图 */}
@@ -55,7 +51,7 @@ export function Skills() {
             <CategoryNode
               key={cat}
               nodeRef={nodeRefs[i]!}
-              cat={cat}
+              cat={translateCategory(cat, t)}
               skills={skills}
               align="end"
               index={i}
@@ -78,9 +74,9 @@ export function Skills() {
             core
           </span>
           <span className="mt-1 text-center text-sm font-semibold leading-tight text-fg">
-            技能
+            {t("技能", "Skill")}
             <br />
-            中枢
+            {t("中枢", "Hub")}
           </span>
         </div>
 
@@ -90,7 +86,7 @@ export function Skills() {
             <CategoryNode
               key={cat}
               nodeRef={nodeRefs[i + 3]!}
-              cat={cat}
+              cat={translateCategory(cat, t)}
               skills={skills}
               align="start"
               index={i + 3}
@@ -115,6 +111,17 @@ export function Skills() {
       </div>
     </section>
   );
+}
+
+function translateCategory(cat: string, t: (zh: string, en: string) => string) {
+  const labels: Record<string, string> = {
+    前端: "Frontend",
+    多端移动端: "Multi-platform Mobile",
+    工程化: "Engineering",
+    AI提效: "AI Efficiency",
+    后端基础: "Backend Fundamentals",
+  };
+  return t(cat, labels[cat] ?? cat);
 }
 
 function Stat({

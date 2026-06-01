@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const LINES = [
   "$ booting xiongkuobiao.dev ...",
@@ -19,6 +20,7 @@ const LINES = [
  */
 export function BootScreen() {
   const reduced = useReducedMotionPref();
+  const { t } = useLanguage();
   const [show, setShow] = useState(false);
   const [count, setCount] = useState(0);
 
@@ -76,7 +78,9 @@ export function BootScreen() {
               </div>
             ))}
             <span className="inline-block h-3 w-1.5 animate-pulse bg-accent-glow" />
-            <div className="mt-3 text-[10px] text-fg-muted/60">点击任意处跳过 →</div>
+            <div className="mt-3 text-[10px] text-fg-muted/60">
+              {t("点击任意处跳过 →", "Click anywhere to skip →")}
+            </div>
           </div>
         </motion.div>
       )}

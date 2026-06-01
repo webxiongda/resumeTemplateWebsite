@@ -7,7 +7,7 @@ import { Spotlight } from "@/components/effects/Spotlight";
 import { Marquee } from "@/components/effects/Marquee";
 import { BorderBeam } from "@/components/effects/BorderBeam";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
-import { resume } from "@/content/resume";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 // 粒子背景仅客户端按需加载，不进首屏关键路径
 const ParticleField = dynamic(
@@ -15,12 +15,12 @@ const ParticleField = dynamic(
   { ssr: false },
 );
 
-const { name, titles, location, yearsOfExperience } = resume.profile;
-// 全部技能拍平，喂给 Hero 的滚动跑马灯
-const allSkills = Object.values(resume.skills).flat();
-
 export function Hero() {
   const reduced = useReducedMotionPref();
+  const { resume, t } = useLanguage();
+  const { name, titles, location, yearsOfExperience } = resume.profile;
+  // 全部技能拍平，喂给 Hero 的滚动跑马灯
+  const allSkills = Object.values(resume.skills).flat();
   const chars = Array.from(name);
 
   return (
@@ -44,7 +44,10 @@ export function Hero() {
           transition={{ duration: 0.5, ease: "easeOut" }}
           className="mb-6 font-mono text-sm uppercase tracking-[0.3em] text-fg-muted sm:text-base"
         >
-          {location} · {yearsOfExperience}经验
+          {t(
+            `${location} · ${yearsOfExperience}经验`,
+            `${location} · ${yearsOfExperience}`,
+          )}
         </motion.p>
 
         <h1 className="flex flex-wrap justify-center text-6xl font-semibold tracking-tight sm:text-7xl md:text-8xl">
@@ -66,7 +69,7 @@ export function Hero() {
         </h1>
 
         <div className="mt-8 h-8 sm:h-10">
-          <RotatingTitle reduced={reduced} />
+          <RotatingTitle reduced={reduced} titles={titles} />
         </div>
 
         <motion.div
@@ -89,14 +92,14 @@ export function Hero() {
             className="relative rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
           >
             <BorderBeam />
-            联系我
+            {t("联系我", "Contact me")}
           </a>
           <a
             href="#projects"
             className="relative rounded-full border border-border px-6 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-accent hover:text-fg"
           >
             <BorderBeam duration={5} />
-            看项目
+            {t("看项目", "View projects")}
           </a>
         </motion.div>
       </div>
@@ -115,14 +118,20 @@ export function Hero() {
 }
 
 /** 在多个 title 之间平滑上下翻动；reduced-motion 时只显示第一个，无动画。 */
-function RotatingTitle({ reduced }: { reduced: boolean }) {
+function RotatingTitle({
+  reduced,
+  titles,
+}: {
+  reduced: boolean;
+  titles: readonly string[];
+}) {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
     if (reduced) return;
     const t = setInterval(() => setIndex((p) => (p + 1) % titles.length), 2600);
     return () => clearInterval(t);
-  }, [reduced]);
+  }, [reduced, titles.length]);
 
   if (reduced) {
     return (

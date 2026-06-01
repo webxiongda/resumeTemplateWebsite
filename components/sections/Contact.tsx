@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { resume } from "@/content/resume";
-
-const { name, email, phone, location } = resume.profile;
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
 export function Contact() {
+  const { resume, t } = useLanguage();
+  const { name, email, phone, location } = resume.profile;
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -25,12 +25,12 @@ export function Contact() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error || "提交失败");
+      if (!res.ok || !json.ok) throw new Error(json.error || t("提交失败", "Submission failed"));
       setStatus("success");
       form.reset();
     } catch (err) {
       setStatus("error");
-      setErrorMsg(err instanceof Error ? err.message : "提交失败，请稍后再试");
+      setErrorMsg(err instanceof Error ? err.message : t("提交失败，请稍后再试", "Submission failed. Please try again later."));
     }
   }
 
@@ -40,27 +40,27 @@ export function Contact() {
       className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 联系我
+        / {t("联系我", "Contact")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        一起做点有意思的东西
+        {t("一起做点有意思的东西", "Let's build something interesting")}
       </h2>
 
       <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2">
         {/* 左：联系方式 */}
         <ul className="space-y-5">
-          <ContactRow label="邮箱" value={email} href={`mailto:${email}`} />
-          <ContactRow label="电话" value={phone} href={`tel:${phone}`} />
-          <ContactRow label="城市" value={location} />
-          <ContactRow label="姓名" value={name} />
+          <ContactRow label={t("邮箱", "Email")} value={email} href={`mailto:${email}`} />
+          <ContactRow label={t("电话", "Phone")} value={phone} href={`tel:${phone}`} />
+          <ContactRow label={t("城市", "City")} value={location} />
+          <ContactRow label={t("姓名", "Name")} value={name} />
         </ul>
 
         {/* 右：留言表单 */}
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Field name="name" label="你的称呼" placeholder="如何称呼你" />
+          <Field name="name" label={t("你的称呼", "Your name")} placeholder={t("如何称呼你", "How should I address you?")} />
           <Field
             name="email"
-            label="联系邮箱"
+            label={t("联系邮箱", "Email")}
             type="email"
             placeholder="you@example.com"
           />
@@ -69,14 +69,14 @@ export function Contact() {
               htmlFor="message"
               className="mb-1.5 block font-mono text-xs text-fg-muted"
             >
-              留言
+              {t("留言", "Message")}
             </label>
             <textarea
               id="message"
               name="message"
               rows={4}
               required
-              placeholder="想聊聊什么？"
+              placeholder={t("想聊聊什么？", "What would you like to discuss?")}
               className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/60 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
             />
           </div>
@@ -86,7 +86,7 @@ export function Contact() {
             disabled={status === "submitting"}
             className="w-full rounded-xl bg-accent px-6 py-3 text-sm font-medium text-white shadow-[0_0_30px_-8px_var(--accent-glow)] transition-all hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {status === "submitting" ? "发送中…" : "发送留言"}
+            {status === "submitting" ? t("发送中…", "Sending…") : t("发送留言", "Send message")}
           </button>
 
           <div aria-live="polite" className="min-h-[1.5rem] text-xs">
@@ -107,7 +107,7 @@ export function Contact() {
                   >
                     ✓
                   </motion.span>
-                  已收到，谢谢你的留言！我会尽快回复。
+                  {t("已收到，谢谢你的留言！我会尽快回复。", "Thanks for your message. I will reply soon.")}
                 </motion.p>
               )}
               {status === "error" && (

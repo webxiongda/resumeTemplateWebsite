@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ReducedMotionProvider } from "@/components/providers/ReducedMotionProvider";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CommandPalette } from "@/components/terminal/CommandPalette";
 import { MagneticCursor } from "@/components/effects/MagneticCursor";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { MusicPlayer } from "@/components/ui/MusicPlayer";
+import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { SectionNav } from "@/components/ui/SectionNav";
 import { BootScreen } from "@/components/terminal/BootScreen";
 import { resume } from "@/content/resume";
@@ -102,16 +104,19 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-bg text-fg">
         <ReducedMotionProvider>
-          <SmoothScroll />
-          <MagneticCursor />
-          <SectionNav />
-          <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
-            <MusicPlayer />
-            <ThemeToggle />
-          </div>
-          <BootScreen />
-          {children}
-          <CommandPalette />
+          <LanguageProvider>
+            <SmoothScroll />
+            <MagneticCursor />
+            <SectionNav />
+            <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
+              <MusicPlayer />
+              <ThemeToggle />
+              <LanguageToggle />
+            </div>
+            <BootScreen />
+            {children}
+            <CommandPalette />
+          </LanguageProvider>
         </ReducedMotionProvider>
       </body>
     </html>

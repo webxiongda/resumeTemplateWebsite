@@ -246,7 +246,19 @@ export const resume = {
   ],
 } as const;
 
-export type Resume = typeof resume;
-export type Experience = (typeof resume.experience)[number];
+type Widen<T> = T extends string
+  ? string
+  : T extends number
+    ? number
+    : T extends boolean
+      ? boolean
+      : T extends readonly (infer U)[]
+        ? readonly Widen<U>[]
+        : T extends object
+          ? { readonly [K in keyof T]: Widen<T[K]> }
+          : T;
+
+export type Resume = Widen<typeof resume>;
+export type Experience = Resume["experience"][number];
 export type Project = Experience["projects"][number];
-export type Strength = (typeof resume.strengths)[number];
+export type Strength = Resume["strengths"][number];

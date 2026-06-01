@@ -1,10 +1,13 @@
-import { BlurFade } from "@/components/effects/BlurFade";
-import { resume } from "@/content/resume";
+"use client";
 
-const { summary } = resume.profile;
-const { strengths } = resume;
+import { BlurFade } from "@/components/effects/BlurFade";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function About() {
+  const { resume, t } = useLanguage();
+  const { summary } = resume.profile;
+  const { strengths } = resume;
+
   return (
     <section
       id="about"
@@ -12,7 +15,7 @@ export function About() {
     >
       <BlurFade>
         <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-          / 关于我
+          / {t("关于我", "About")}
         </p>
       </BlurFade>
 

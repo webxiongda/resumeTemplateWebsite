@@ -5,12 +5,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "motion/react";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
-import { resume } from "@/content/resume";
-
-const { experience } = resume;
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function Timeline() {
   const reduced = useReducedMotionPref();
+  const { language, resume, t } = useLanguage();
+  const { experience } = resume;
   const rootRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<HTMLDivElement>(null);
 
@@ -40,9 +40,8 @@ export function Timeline() {
       gsap.utils.toArray<HTMLElement>(".tl-item").forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0, y: 36 },
+          { y: 36 },
           {
-            opacity: 1,
             y: 0,
             duration: 0.6,
             ease: "power2.out",
@@ -67,7 +66,7 @@ export function Timeline() {
     }, rootRef);
 
     return () => ctx.revert();
-  }, [reduced]);
+  }, [language, reduced]);
 
   return (
     <section
@@ -75,10 +74,10 @@ export function Timeline() {
       className="relative mx-auto w-full max-w-4xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 职业轨迹
+        / {t("职业轨迹", "Career")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        七年 · 四段经历
+        {t("七年 · 四段经历", "Seven years · Four chapters")}
       </h2>
 
       <div ref={rootRef} className="relative mt-14 pl-8 sm:pl-10">
@@ -96,7 +95,6 @@ export function Timeline() {
             <div
               key={exp.company + exp.period}
               className="tl-item relative"
-              style={reduced ? undefined : { opacity: 0 }}
             >
               {/* 节点 */}
               <span
@@ -120,7 +118,7 @@ export function Timeline() {
                     {exp.company}
                     {exp.highlight && (
                       <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 align-middle text-[10px] font-medium tracking-wide text-accent-glow">
-                        当前主线
+                        {t("当前主线", "Current")}
                       </span>
                     )}
                   </h3>

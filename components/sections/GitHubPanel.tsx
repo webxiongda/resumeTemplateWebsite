@@ -1,4 +1,5 @@
 import { getGitHubStats } from "@/lib/github";
+import { LocalizedText } from "@/components/providers/LanguageProvider";
 
 /** GITHUB_USERNAME 未配置或拉取失败时返回 null，整块面板自动隐藏。 */
 export async function GitHubPanel() {
@@ -10,7 +11,9 @@ export async function GitHubPanel() {
   return (
     <div className="rounded-2xl border border-border bg-bg-elevated/50 p-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-fg">GitHub 活跃</h3>
+        <h3 className="text-base font-semibold text-fg">
+          <LocalizedText zh="GitHub 活跃" en="GitHub Activity" />
+        </h3>
         <a
           href={`https://github.com/${stats.username}`}
           target="_blank"
@@ -22,14 +25,16 @@ export async function GitHubPanel() {
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-        <Metric label="仓库" value={stats.publicRepos} />
+        <Metric label={<LocalizedText zh="仓库" en="Repos" />} value={stats.publicRepos} />
         <Metric label="Stars" value={stats.totalStars} />
         <Metric label="Followers" value={stats.followers} />
       </div>
 
       {stats.topLanguages.length > 0 && (
         <div className="mt-5 space-y-2">
-          <p className="text-xs text-fg-muted">主要语言</p>
+          <p className="text-xs text-fg-muted">
+            <LocalizedText zh="主要语言" en="Top languages" />
+          </p>
           {stats.topLanguages.map((l) => (
             <div key={l.name} className="flex items-center gap-3">
               <span className="w-24 shrink-0 text-xs text-fg">{l.name}</span>
@@ -47,7 +52,7 @@ export async function GitHubPanel() {
   );
 }
 
-function Metric({ label, value }: { label: string; value: number }) {
+function Metric({ label, value }: { label: React.ReactNode; value: number }) {
   return (
     <div className="rounded-xl bg-bg p-3">
       <div className="font-mono text-xl font-semibold text-accent-glow">

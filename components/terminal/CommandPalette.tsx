@@ -2,30 +2,49 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { resume } from "@/content/resume";
+import {
+  useLanguage,
+  type Language,
+} from "@/components/providers/LanguageProvider";
+import type { Resume } from "@/content/resume";
 
-type Line = { type: "in" | "out"; text: string };
+type Line = { type: "in" | "out" | "ready"; text: string };
 
-const HELP = [
-  "可用命令：",
-  "  whoami    — 一句话自我介绍",
-  "  skills    — 技能栈概览",
-  "  resume    — 经历摘要",
-  "  contact   — 联系方式",
-  "  goto <区> — 跳转区块（about/skills/timeline/playground/projects/panel/ask/contact）",
-  "  clear     — 清屏",
-  "  help      — 显示本帮助",
-  "  exit      — 关闭终端（或按 Esc）",
-];
+function getReadyLine(language: Language) {
+  return language === "zh"
+    ? "终端就绪。输入 help 查看命令，Esc 关闭。"
+    : "Terminal ready. Type help for commands, Esc to close.";
+}
 
-function run(cmd: string): { out: string[]; clear?: boolean; close?: boolean; goto?: string } {
+function getHelp(t: (zh: string, en: string) => string) {
+  return [
+    t("可用命令：", "Available commands:"),
+    t("  whoami    — 一句话自我介绍", "  whoami    — short profile"),
+    t("  skills    — 技能栈概览", "  skills    — skill overview"),
+    t("  resume    — 经历摘要", "  resume    — experience summary"),
+    t("  contact   — 联系方式", "  contact   — contact details"),
+    t(
+      "  goto <区> — 跳转区块（about/skills/timeline/playground/projects/panel/ask/contact）",
+      "  goto <id> — jump to section (about/skills/timeline/playground/projects/panel/ask/contact)",
+    ),
+    t("  clear     — 清屏", "  clear     — clear terminal"),
+    t("  help      — 显示本帮助", "  help      — show this help"),
+    t("  exit      — 关闭终端（或按 Esc）", "  exit      — close terminal (or press Esc)"),
+  ];
+}
+
+function run(
+  cmd: string,
+  resume: Resume,
+  t: (zh: string, en: string) => string,
+): { out: string[]; clear?: boolean; close?: boolean; goto?: string } {
   const [name, ...args] = cmd.trim().split(/\s+/);
   const p = resume.profile;
   switch (name) {
     case "":
       return { out: [] };
     case "help":
-      return { out: HELP };
+      return { out: getHelp(t) };
     case "whoami":
       return { out: [`${p.name} · ${p.titles.join(" / ")}`, p.objective] };
     case "skills":
@@ -61,23 +80,42 @@ function run(cmd: string): { out: string[]; clear?: boolean; close?: boolean; go
         "contact",
       ];
       if (!valid.includes(target)) {
-        return { out: [`未知区块：${target}。可选：${valid.join("/")}`] };
+        return {
+          out: [
+            t(
+              `未知区块：${target}。可选：${valid.join("/")}`,
+              `Unknown section: ${target}. Options: ${valid.join("/")}`,
+            ),
+          ],
+        };
       }
-      return { out: [`→ 跳转到 #${target}`], goto: target, close: true };
+      return {
+        out: [t(`→ 跳转到 #${target}`, `→ Jumping to #${target}`)],
+        goto: target,
+        close: true,
+      };
     }
     case "clear":
       return { out: [], clear: true };
     case "exit":
       return { out: [], close: true };
     default:
-      return { out: [`command not found: ${name}（输入 help 查看可用命令）`] };
+      return {
+        out: [
+          t(
+            `command not found: ${name}（输入 help 查看可用命令）`,
+            `command not found: ${name} (type help to list commands)`,
+          ),
+        ],
+      };
   }
 }
 
 export function CommandPalette() {
+  const { language, resume, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [lines, setLines] = useState<Line[]>([
-    { type: "out", text: "终端就绪。输入 help 查看命令，Esc 关闭。" },
+    { type: "ready", text: "" },
   ]);
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -110,7 +148,7 @@ export function CommandPalette() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const cmd = value;
-    const res = run(cmd);
+    const res = run(cmd, resume, t);
     setValue("");
     if (res.clear) {
       setLines([]);
@@ -134,7 +172,7 @@ export function CommandPalette() {
         type="button"
         onClick={() => setOpen(true)}
         className="fixed bottom-4 left-4 z-40 hidden rounded-md border border-border bg-bg-elevated/80 px-2.5 py-1 font-mono text-[10px] text-fg-muted backdrop-blur transition-colors hover:border-accent hover:text-fg md:block"
-        aria-label="打开命令行终端"
+        aria-label={t("打开命令行终端", "Open command terminal")}
       >
         press ~ for terminal
       </button>
@@ -173,7 +211,7 @@ export function CommandPalette() {
                     key={i}
                     className={l.type === "in" ? "text-accent-glow" : "text-fg-muted"}
                   >
-                    {l.text}
+                    {l.type === "ready" ? getReadyLine(language) : l.text}
                   </div>
                 ))}
                 <form onSubmit={submit} className="flex items-center gap-2 pt-1">

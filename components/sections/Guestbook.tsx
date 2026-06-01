@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { NumberTicker } from "@/components/effects/NumberTicker";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Entry = { id: string; name: string; message: string; createdAt: string };
 
 export function Guestbook() {
+  const { t } = useLanguage();
   const [count, setCount] = useState<number | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
@@ -39,23 +41,23 @@ export function Guestbook() {
         body: JSON.stringify(data),
       });
       const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error || "提交失败");
+      if (!res.ok || !json.ok) throw new Error(json.error || t("提交失败", "Submission failed"));
       setStatus("done");
-      setMsg("留言已提交，审核通过后会显示在这里，谢谢！");
+      setMsg(t("留言已提交，审核通过后会显示在这里，谢谢！", "Thanks! Your message will appear after moderation."));
       form.reset();
     } catch (err) {
       setStatus("error");
-      setMsg(err instanceof Error ? err.message : "提交失败");
+      setMsg(err instanceof Error ? err.message : t("提交失败", "Submission failed"));
     }
   }
 
   return (
     <div className="rounded-2xl border border-border bg-bg-elevated/50 p-6">
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-fg">留言墙</h3>
+        <h3 className="text-base font-semibold text-fg">{t("留言墙", "Guestbook")}</h3>
         {count !== null && (
           <span className="font-mono text-xs text-fg-muted">
-            访客{" "}
+            {t("访客", "Visitors")}{" "}
             <NumberTicker
               value={count}
               className="text-accent-glow"
@@ -70,7 +72,7 @@ export function Guestbook() {
           name="name"
           required
           maxLength={40}
-          placeholder="昵称"
+          placeholder={t("昵称", "Name")}
           className="w-full rounded-lg bg-bg px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-muted/60 focus:ring-1 focus:ring-accent"
         />
         <textarea
@@ -78,7 +80,7 @@ export function Guestbook() {
           required
           maxLength={500}
           rows={2}
-          placeholder="留句话…（审核后展示）"
+          placeholder={t("留句话…（审核后展示）", "Leave a note… (shown after moderation)")}
           className="w-full resize-none rounded-lg bg-bg px-3 py-2 text-sm text-fg outline-none placeholder:text-fg-muted/60 focus:ring-1 focus:ring-accent"
         />
         <button
@@ -86,7 +88,7 @@ export function Guestbook() {
           disabled={status === "sending"}
           className="w-full rounded-lg bg-accent/90 px-4 py-2 text-sm font-medium text-white transition-opacity hover:bg-accent disabled:opacity-50"
         >
-          {status === "sending" ? "提交中…" : "签名留言"}
+          {status === "sending" ? t("提交中…", "Submitting…") : t("签名留言", "Sign guestbook")}
         </button>
         {msg && (
           <p
@@ -99,7 +101,9 @@ export function Guestbook() {
 
       <ul className="mt-5 space-y-3 border-t border-border pt-4">
         {entries.length === 0 ? (
-          <li className="text-xs text-fg-muted">还没有已审核的留言，来当第一个？</li>
+          <li className="text-xs text-fg-muted">
+            {t("还没有已审核的留言，来当第一个？", "No approved messages yet. Be the first?")}
+          </li>
         ) : (
           entries.map((e) => (
             <li key={e.id} className="text-sm">

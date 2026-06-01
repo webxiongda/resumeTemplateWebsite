@@ -1,18 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 
 // 与 app/page.tsx 的 section id 一一对应（按滚动顺序）
 const SECTIONS = [
-  { id: "hero", label: "首页" },
-  { id: "about", label: "关于" },
-  { id: "skills", label: "技能" },
-  { id: "timeline", label: "轨迹" },
-  { id: "playground", label: "闯关" },
-  { id: "projects", label: "项目" },
-  { id: "panel", label: "数据" },
-  { id: "ask", label: "问 AI" },
-  { id: "contact", label: "联系" },
+  { id: "hero", zh: "首页", en: "Home" },
+  { id: "about", zh: "关于", en: "About" },
+  { id: "skills", zh: "技能", en: "Skills" },
+  { id: "timeline", zh: "轨迹", en: "Career" },
+  { id: "playground", zh: "闯关", en: "Journey" },
+  { id: "projects", zh: "项目", en: "Projects" },
+  { id: "panel", zh: "数据", en: "Data" },
+  { id: "ask", zh: "问 AI", en: "Ask AI" },
+  { id: "contact", zh: "联系", en: "Contact" },
 ];
 
 /**
@@ -20,6 +21,7 @@ const SECTIONS = [
  * 进度条用 transform 直写 ref（不触发 re-render）；高亮用 IntersectionObserver 取跨过视口中线的 section。
  */
 export function SectionNav() {
+  const { t } = useLanguage();
   const barRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(SECTIONS[0]!.id);
 
@@ -71,7 +73,7 @@ export function SectionNav() {
         className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-glow"
       />
       <nav
-        aria-label="章节导航"
+        aria-label={t("章节导航", "Section navigation")}
         className="fixed right-5 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-3 md:flex"
       >
         {SECTIONS.map((s) => {
@@ -81,7 +83,7 @@ export function SectionNav() {
               key={s.id}
               type="button"
               onClick={() => go(s.id)}
-              aria-label={s.label}
+              aria-label={t(s.zh, s.en)}
               aria-current={on ? "true" : undefined}
               className="group flex items-center gap-2"
             >
@@ -92,7 +94,7 @@ export function SectionNav() {
                     : "text-fg-muted opacity-0 group-hover:opacity-100"
                 }`}
               >
-                {s.label}
+                {t(s.zh, s.en)}
               </span>
               <span
                 className={`h-2 w-2 rounded-full border transition-all ${

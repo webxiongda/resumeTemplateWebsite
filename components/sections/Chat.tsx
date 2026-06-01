@@ -4,6 +4,13 @@ import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { SUGGESTED_QUESTIONS } from "@/lib/ai-context";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+
+const EN_SUGGESTED_QUESTIONS = [
+  "Can he build HarmonyOS apps?",
+  "What AI engineering practices has he implemented?",
+  "What multi-platform projects has he worked on?",
+];
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -13,6 +20,9 @@ export function Chat() {
   const [streaming, setStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionPref();
+  const { language, t } = useLanguage();
+  const suggestedQuestions =
+    language === "zh" ? SUGGESTED_QUESTIONS : EN_SUGGESTED_QUESTIONS;
 
   async function ask(question: string) {
     const q = question.trim();
@@ -58,7 +68,7 @@ export function Chat() {
           content:
             err instanceof Error && err.message
               ? err.message
-              : "暂时无法回答，请稍后再试。",
+              : t("暂时无法回答，请稍后再试。", "Unable to answer right now. Please try again later."),
         };
         return next;
       });
@@ -73,22 +83,27 @@ export function Chat() {
       className="relative mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 问问 AI
+        / {t("问问 AI", "Ask AI")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        关于我的一切，直接问
+        {t("关于我的一切，直接问", "Ask anything about my experience")}
       </h2>
       <p className="mt-3 text-sm text-fg-muted">
-        基于真实简历回答（如「他会不会鸿蒙开发」）。未配置 AI 服务时进入演示模式。
+        {t(
+          "基于真实简历回答（如「他会不会鸿蒙开发」）。未配置 AI 服务时进入演示模式。",
+          "Answers are grounded in my resume. If the AI service is unavailable, the site falls back to demo mode.",
+        )}
       </p>
 
       <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-bg-elevated/50">
         <div ref={scrollRef} className="max-h-80 space-y-4 overflow-y-auto p-5">
           {messages.length === 0 ? (
             <div className="space-y-3">
-              <p className="text-xs text-fg-muted">试试这些问题：</p>
+              <p className="text-xs text-fg-muted">
+                {t("试试这些问题：", "Try one of these questions:")}
+              </p>
               <div className="flex flex-wrap gap-2">
-                {SUGGESTED_QUESTIONS.map((q) => (
+                {suggestedQuestions.map((q) => (
                   <button
                     key={q}
                     type="button"
@@ -137,7 +152,7 @@ export function Chat() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="输入你的问题…"
+            placeholder={t("输入你的问题…", "Type your question…")}
             className="flex-1 rounded-xl bg-bg px-4 py-2.5 text-sm text-fg outline-none placeholder:text-fg-muted/60"
           />
           <button
@@ -145,7 +160,7 @@ export function Chat() {
             disabled={streaming || !input.trim()}
             className="rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity disabled:opacity-50"
           >
-            {streaming ? "…" : "发送"}
+            {streaming ? "…" : t("发送", "Send")}
           </button>
         </form>
       </div>
