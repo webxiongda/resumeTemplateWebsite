@@ -65,6 +65,9 @@ function GameStage() {
   const farRef = useRef<HTMLDivElement>(null);
   const streakRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const legsRef = useRef<gsap.core.Timeline | null>(null);
+  const wonRef = useRef(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -134,10 +137,19 @@ function GameStage() {
         invalidateOnRefresh: true,
         animation: tween,
         onUpdate: (self) => {
-          // 速度拖尾（依赖滚动速度，留在 ScrollTrigger 上）
+          const v = Math.min(1, Math.abs(self.getVelocity()) / 2200);
+          // 速度拖尾
           if (streakRef.current) {
-            const v = Math.min(1, Math.abs(self.getVelocity()) / 2200);
             streakRef.current.style.opacity = String(0.15 + v * 0.55);
+          }
+          // 角色步频随滚动速度变化：停下慢走，狂滚快跑
+          legsRef.current?.timeScale(0.5 + v * 3);
+          // 通关音效：接近终点触发一次（退回再来可重触发）
+          if (self.progress > 0.985 && !wonRef.current) {
+            wonRef.current = true;
+            playWinChime(audioCtxRef);
+          } else if (self.progress < 0.9) {
+            wonRef.current = false;
           }
         },
       });
@@ -314,7 +326,7 @@ function GameStage() {
 
       {/* 角色（固定屏幕位置，世界左移 = 角色右行） */}
       <div className="pointer-events-none absolute bottom-[19%] left-[20%] z-20 -translate-x-1/2">
-        <Runner />
+        <Runner legsRef={legsRef} />
       </div>
 
       {/* 底部 minimap */}
@@ -334,10 +346,39 @@ function GameStage() {
   );
 }
 
+// 通关音效：Web Audio 合成一段上行琶音（无需音频文件）。浏览器无手势时静默。
+function playWinChime(ctxRef: { current: AudioContext | null }) {
+  try {
+    if (typeof window === "undefined" || !window.AudioContext) return;
+    const ctx = (ctxRef.current ??= new AudioContext());
+    if (ctx.state === "suspended") void ctx.resume();
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = f;
+      const t = now + i * 0.09;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.07, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    });
+  } catch {
+    // 忽略：浏览器可能在无用户手势时拒绝音频
+  }
+}
+
 /* ============================================================
    霓虹奔跑角色（纯 SVG + GSAP，无美术资源）
    ============================================================ */
-function Runner() {
+function Runner({
+  legsRef,
+}: {
+  legsRef?: { current: gsap.core.Timeline | null };
+}) {
   const legA = useRef<SVGGElement>(null);
   const legB = useRef<SVGGElement>(null);
   const body = useRef<SVGGElement>(null);
@@ -350,6 +391,7 @@ function Runner() {
     legs
       .to(legA.current, { rotation: 24, svgOrigin: "0 -12", duration: 0.3, ease: "sine.inOut" }, 0)
       .to(legB.current, { rotation: -24, svgOrigin: "0 -12", duration: 0.3, ease: "sine.inOut" }, 0);
+    if (legsRef) legsRef.current = legs;
 
     const bob = gsap.to(body.current, {
       y: -2.5,
@@ -362,8 +404,9 @@ function Runner() {
     return () => {
       legs.kill();
       bob.kill();
+      if (legsRef) legsRef.current = null;
     };
-  }, []);
+  }, [legsRef]);
 
   return (
     <svg
