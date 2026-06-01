@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { motion } from "motion/react";
 import { SUGGESTED_QUESTIONS } from "@/lib/ai-context";
+import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -10,6 +12,7 @@ export function Chat() {
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotionPref();
 
   async function ask(question: string) {
     const q = question.trim();
@@ -99,8 +102,11 @@ export function Chat() {
             </div>
           ) : (
             messages.map((m, i) => (
-              <div
+              <motion.div
                 key={i}
+                initial={reduced ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
                 className={m.role === "user" ? "text-right" : "text-left"}
               >
                 <span
@@ -116,7 +122,7 @@ export function Chat() {
                     </span>
                   )}
                 </span>
-              </div>
+              </motion.div>
             ))
           )}
         </div>

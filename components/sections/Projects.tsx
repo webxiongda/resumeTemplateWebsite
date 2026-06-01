@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CardContainer, CardItem } from "@/components/effects/CardContainer";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
@@ -48,6 +48,7 @@ function ProjectCard({
 }) {
   const reduced = useReducedMotionPref();
   const [open, setOpen] = useState(true);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   return (
     <motion.div
@@ -63,12 +64,25 @@ function ProjectCard({
     >
       <CardContainer className="h-full">
       <div
-        className={`flex h-full flex-col rounded-2xl border p-6 ${
+        ref={cardRef}
+        onMouseMove={(e) => {
+          if (reduced || !cardRef.current) return;
+          const r = cardRef.current.getBoundingClientRect();
+          cardRef.current.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+          cardRef.current.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+        }}
+        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 ${
           project.highlight
             ? "border-accent/50 bg-accent/[0.05]"
             : "border-border bg-bg-elevated/60"
         }`}
       >
+        {!reduced && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(240px_circle_at_var(--spot-x,50%)_var(--spot-y,50%),color-mix(in_oklab,var(--accent)_16%,transparent),transparent_72%)]"
+          />
+        )}
         <CardItem translateZ={40} className="flex items-center gap-2">
           <span className="font-mono text-[11px] text-fg-muted">
             {project.company}

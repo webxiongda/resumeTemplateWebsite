@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import dynamic from "next/dynamic";
 import { Spotlight } from "@/components/effects/Spotlight";
 import { Marquee } from "@/components/effects/Marquee";
@@ -114,54 +114,38 @@ export function Hero() {
   );
 }
 
-/** 在多个 title 之间打字机轮播；reduced-motion 时只显示第一个，无动画。 */
+/** 在多个 title 之间平滑上下翻动；reduced-motion 时只显示第一个，无动画。 */
 function RotatingTitle({ reduced }: { reduced: boolean }) {
   const [index, setIndex] = useState(0);
-  const [typed, setTyped] = useState("");
 
   useEffect(() => {
     if (reduced) return;
-    const setText = setTyped;
-    const full = titles[index];
-    let charIndex = 0;
-    let deleting = false;
-    let timer: ReturnType<typeof setTimeout>;
+    const t = setInterval(() => setIndex((p) => (p + 1) % titles.length), 2600);
+    return () => clearInterval(t);
+  }, [reduced]);
 
-    const tick = () => {
-      if (!deleting) {
-        charIndex++;
-        setText(full.slice(0, charIndex));
-        if (charIndex === full.length) {
-          timer = setTimeout(() => {
-            deleting = true;
-            tick();
-          }, 1600);
-          return;
-        }
-        timer = setTimeout(tick, 90);
-      } else {
-        charIndex--;
-        setText(full.slice(0, charIndex));
-        if (charIndex === 0) {
-          setIndex((p) => (p + 1) % titles.length);
-          return;
-        }
-        timer = setTimeout(tick, 45);
-      }
-    };
-
-    timer = setTimeout(tick, 120);
-    return () => clearTimeout(timer);
-  }, [index, reduced]);
+  if (reduced) {
+    return (
+      <p className="text-lg font-medium text-accent-glow sm:text-xl">
+        {titles[0]}
+      </p>
+    );
+  }
 
   return (
-    <p className="text-lg font-medium text-accent-glow sm:text-xl">
-      {reduced ? titles[0] : typed}
-      {!reduced && (
-        <span className="ml-0.5 inline-block w-[2px] animate-pulse bg-accent-glow align-middle">
-          &nbsp;
-        </span>
-      )}
-    </p>
+    <div className="relative h-full">
+      <AnimatePresence>
+        <motion.p
+          key={index}
+          initial={{ x: "-50%", y: "120%", opacity: 0 }}
+          animate={{ x: "-50%", y: "0%", opacity: 1 }}
+          exit={{ x: "-50%", y: "-120%", opacity: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute left-1/2 whitespace-nowrap text-lg font-medium text-accent-glow sm:text-xl"
+        >
+          {titles[index]}
+        </motion.p>
+      </AnimatePresence>
+    </div>
   );
 }

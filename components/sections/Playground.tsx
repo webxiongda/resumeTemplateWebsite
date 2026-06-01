@@ -62,6 +62,7 @@ function GameStage() {
   const progressRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const groundRef = useRef<HTMLDivElement>(null);
+  const farRef = useRef<HTMLDivElement>(null);
   const streakRef = useRef<HTMLDivElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -97,6 +98,10 @@ function GameStage() {
           // 地面视差
           if (groundRef.current) {
             groundRef.current.style.backgroundPositionX = `${-p * 1800}px`;
+          }
+          // 远景视差（更慢，制造纵深）
+          if (farRef.current) {
+            farRef.current.style.backgroundPositionX = `${-p * 600}px`;
           }
           // 当前关卡：取中心最接近角色（屏幕 20%）的关卡
           const runnerX = window.innerWidth * 0.2;
@@ -170,6 +175,26 @@ function GameStage() {
             },
           });
         }
+        // 到达时平台「落地」展开
+        const platform = el.querySelector(".pg-platform");
+        if (platform) {
+          gsap.fromTo(
+            platform,
+            { scaleX: 0.4, opacity: 0.4 },
+            {
+              scaleX: 1,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                containerAnimation: tween,
+                start: "left 65%",
+                toggleActions: "play none none reverse",
+              },
+            },
+          );
+        }
       });
 
       ScrollTrigger.refresh();
@@ -191,6 +216,13 @@ function GameStage() {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_40%,rgba(99,102,241,0.18),transparent_60%)]"
+      />
+
+      {/* 远景视差层：缓慢飘移的星点，制造纵深 */}
+      <div
+        ref={farRef}
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-0 opacity-40 [background-image:radial-gradient(1px_1px_at_20px_30px,var(--accent-glow),transparent),radial-gradient(1px_1px_at_120px_80px,var(--accent-glow),transparent),radial-gradient(1.5px_1.5px_at_200px_160px,#fff,transparent)] [background-size:240px_200px] [mask-image:linear-gradient(to_bottom,black,transparent_72%)]"
       />
 
       {/* 地面 */}
@@ -270,7 +302,7 @@ function GameStage() {
               </div>
             </div>
             {/* 平台 */}
-            <div className="absolute bottom-[19%] left-1/2 h-2 w-44 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/30 via-accent-glow to-accent/30 shadow-[0_0_26px_2px_var(--accent-glow)]" />
+            <div className="pg-platform absolute bottom-[19%] left-1/2 h-2 w-44 -translate-x-1/2 rounded-full bg-gradient-to-r from-accent/30 via-accent-glow to-accent/30 shadow-[0_0_26px_2px_var(--accent-glow)]" />
           </div>
         ))}
 

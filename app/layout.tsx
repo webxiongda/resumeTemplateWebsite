@@ -7,6 +7,7 @@ import { CommandPalette } from "@/components/terminal/CommandPalette";
 import { MagneticCursor } from "@/components/effects/MagneticCursor";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { MusicPlayer } from "@/components/ui/MusicPlayer";
+import { SectionNav } from "@/components/ui/SectionNav";
 import { BootScreen } from "@/components/terminal/BootScreen";
 import { resume } from "@/content/resume";
 
@@ -80,6 +81,7 @@ export default function RootLayout({
         <ReducedMotionProvider>
           <SmoothScroll />
           <MagneticCursor />
+          <SectionNav />
           <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
             <MusicPlayer />
             <ThemeToggle />

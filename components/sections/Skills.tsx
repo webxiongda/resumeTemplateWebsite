@@ -23,6 +23,7 @@ export function Skills() {
   const [nodeRefs] = useState(() =>
     categories.map(() => ({ current: null as HTMLDivElement | null })),
   );
+  const [hovered, setHovered] = useState<number | null>(null);
 
   return (
     <section
@@ -57,6 +58,9 @@ export function Skills() {
               cat={cat}
               skills={skills}
               align="end"
+              index={i}
+              hovered={hovered}
+              setHovered={setHovered}
             />
           ))}
         </div>
@@ -64,7 +68,11 @@ export function Skills() {
         {/* 中心 hub */}
         <div
           ref={hubRef}
-          className="z-10 mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-2xl border border-accent/60 bg-accent/10 shadow-[0_0_40px_-8px_var(--accent-glow)]"
+          className={`z-10 mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-2xl border bg-accent/10 transition-all duration-300 ${
+            hovered !== null
+              ? "scale-110 border-accent bg-accent/20 shadow-[0_0_60px_-6px_var(--accent-glow)]"
+              : "border-accent/60 shadow-[0_0_40px_-8px_var(--accent-glow)]"
+          }`}
         >
           <span className="font-mono text-[10px] uppercase tracking-widest text-accent-glow">
             core
@@ -85,6 +93,9 @@ export function Skills() {
               cat={cat}
               skills={skills}
               align="start"
+              index={i + 3}
+              hovered={hovered}
+              setHovered={setHovered}
             />
           ))}
         </div>
@@ -98,6 +109,7 @@ export function Skills() {
             toRef={nodeRefs[i]!}
             delay={i * 0.4}
             curvature={i < 3 ? 18 : -18}
+            highlighted={hovered === i}
           />
         ))}
       </div>
@@ -129,18 +141,29 @@ function CategoryNode({
   cat,
   skills,
   align,
+  index,
+  hovered,
+  setHovered,
 }: {
   nodeRef: { current: HTMLDivElement | null };
   cat: string;
   skills: readonly string[];
   align: "start" | "end";
+  index: number;
+  hovered: number | null;
+  setHovered: (i: number | null) => void;
 }) {
+  const active = hovered === index;
   return (
     <div
       ref={nodeRef}
-      className={`w-full max-w-xs rounded-xl border border-border bg-bg-elevated/70 p-4 ${
-        align === "end" ? "md:text-right" : "md:text-left"
-      }`}
+      onMouseEnter={() => setHovered(index)}
+      onMouseLeave={() => setHovered(null)}
+      className={`w-full max-w-xs rounded-xl border bg-bg-elevated/70 p-4 transition-all duration-300 ${
+        active
+          ? "-translate-y-0.5 border-accent/70 shadow-[0_0_30px_-10px_var(--accent-glow)]"
+          : "border-border"
+      } ${align === "end" ? "md:text-right" : "md:text-left"}`}
     >
       <p className="text-sm font-semibold text-fg">{cat}</p>
       <div

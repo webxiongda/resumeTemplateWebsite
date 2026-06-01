@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { resume } from "@/content/resume";
 
 const { name, email, phone, location } = resume.profile;
@@ -76,7 +77,7 @@ export function Contact() {
               rows={4}
               required
               placeholder="想聊聊什么？"
-              className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted/60 focus:border-accent"
+              className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/60 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
             />
           </div>
 
@@ -88,15 +89,39 @@ export function Contact() {
             {status === "submitting" ? "发送中…" : "发送留言"}
           </button>
 
-          <p
-            aria-live="polite"
-            className={`min-h-[1.25rem] text-xs ${
-              status === "error" ? "text-red-400" : "text-accent-glow"
-            }`}
-          >
-            {status === "success" && "已收到，谢谢你的留言！我会尽快回复。"}
-            {status === "error" && errorMsg}
-          </p>
+          <div aria-live="polite" className="min-h-[1.5rem] text-xs">
+            <AnimatePresence mode="wait">
+              {status === "success" && (
+                <motion.p
+                  key="ok"
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="flex items-center gap-1.5 text-accent-glow"
+                >
+                  <motion.span
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 14 }}
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white"
+                  >
+                    ✓
+                  </motion.span>
+                  已收到，谢谢你的留言！我会尽快回复。
+                </motion.p>
+              )}
+              {status === "error" && (
+                <motion.p
+                  key="err"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-red-400"
+                >
+                  {errorMsg}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </form>
       </div>
 
@@ -160,7 +185,7 @@ function Field({
         type={type}
         required
         placeholder={placeholder}
-        className="w-full rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted/60 focus:border-accent"
+        className="w-full rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/60 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
       />
     </div>
   );

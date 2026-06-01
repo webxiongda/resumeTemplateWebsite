@@ -15,6 +15,7 @@ export function AnimatedBeam({
   curvature = 0,
   delay = 0,
   duration = 3,
+  highlighted = false,
 }: {
   containerRef: RefObject<HTMLElement | null>;
   fromRef: RefObject<HTMLElement | null>;
@@ -22,6 +23,7 @@ export function AnimatedBeam({
   curvature?: number;
   delay?: number;
   duration?: number;
+  highlighted?: boolean;
 }) {
   const id = useId();
   const reduced = useReducedMotionPref();
@@ -80,7 +82,13 @@ export function AnimatedBeam({
       viewBox={`0 0 ${box.w} ${box.h}`}
       aria-hidden="true"
     >
-      <path d={d} stroke="var(--border)" strokeWidth={1.5} strokeOpacity={0.7} />
+      <path
+        d={d}
+        stroke={highlighted ? "var(--accent-glow)" : "var(--border)"}
+        strokeWidth={highlighted ? 2.5 : 1.5}
+        strokeOpacity={highlighted ? 1 : 0.7}
+        className="transition-[stroke,stroke-width] duration-300"
+      />
       {!reduced && inView && (
         <path
           d={d}

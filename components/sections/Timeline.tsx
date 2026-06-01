@@ -49,6 +49,20 @@ export function Timeline() {
             scrollTrigger: { trigger: item, start: "top 85%" },
           },
         );
+        // 进度线到达时节点「点亮」弹一下
+        const node = item.querySelector(".tl-node");
+        if (node) {
+          gsap.fromTo(
+            node,
+            { scale: 0.3 },
+            {
+              scale: 1,
+              duration: 0.5,
+              ease: "back.out(3)",
+              scrollTrigger: { trigger: item, start: "top 85%" },
+            },
+          );
+        }
       });
     }, rootRef);
 
@@ -86,9 +100,9 @@ export function Timeline() {
             >
               {/* 节点 */}
               <span
-                className={`absolute -left-8 top-1.5 h-3.5 w-3.5 rounded-full border-2 sm:-left-10 ${
+                className={`tl-node absolute -left-8 top-1.5 h-3.5 w-3.5 rounded-full border-2 sm:-left-10 ${
                   exp.highlight
-                    ? "border-accent bg-accent shadow-[0_0_16px_2px_var(--accent-glow)]"
+                    ? "animate-pulse border-accent bg-accent shadow-[0_0_16px_2px_var(--accent-glow)]"
                     : "border-fg-muted bg-bg"
                 }`}
               />
