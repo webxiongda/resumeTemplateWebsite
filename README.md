@@ -11,7 +11,7 @@
 | 动画 | Motion + GSAP + Lenis |
 | 后端 | Next.js API Routes（Node runtime） |
 | 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
-| AI 问答 | DeepSeek（OpenAI 兼容，流式） |
+| AI 问答 | DeepSeek V4-Pro（思考模式，OpenAI 兼容，流式） |
 | 部署 | 阿里云 ECS + PM2（`output: standalone`） |
 
 ## 架构决策

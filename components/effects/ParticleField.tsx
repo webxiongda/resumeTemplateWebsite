@@ -99,19 +99,28 @@ export function ParticleField() {
       if (visible) raf = requestAnimationFrame(draw);
     };
 
-    // 滚出视口就停掉 rAF：粒子连线是每帧 O(n²)，离屏没必要继续算
+    // 同时满足「在视口内」且「标签页可见」才跑动画：粒子连线每帧 O(n²)，
+    // 滚出视口或切到后台标签页都没必要继续算（省 CPU、省电）。
+    let inViewport = true;
+    const sync = () => {
+      const shouldRun = inViewport && !document.hidden;
+      if (shouldRun && !visible) {
+        visible = true;
+        raf = requestAnimationFrame(draw);
+      } else if (!shouldRun && visible) {
+        visible = false;
+        cancelAnimationFrame(raf);
+      }
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
-        const nowVisible = entry.isIntersecting;
-        if (nowVisible && !visible) {
-          visible = true;
-          raf = requestAnimationFrame(draw);
-        } else if (!nowVisible) {
-          visible = false;
-        }
+        inViewport = entry.isIntersecting;
+        sync();
       },
       { threshold: 0 },
     );
+    const onVisibility = () => sync();
 
     resize();
     draw();
@@ -119,6 +128,7 @@ export function ParticleField() {
     window.addEventListener("resize", resize);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseout", onLeave);
+    document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -126,6 +136,7 @@ export function ParticleField() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseout", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [reduced]);
 

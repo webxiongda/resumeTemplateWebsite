@@ -17,6 +17,9 @@ export function SmoothScroll() {
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // 站内 #锚点点击也走平滑滚动（Lenis 会自动尊重各 section 的 scroll-mt 留白），
+      // 与滚轮手感保持一致，避免「滚轮顺滑、点链接瞬移」的割裂感。
+      anchors: true,
     });
 
     let rafId = 0;

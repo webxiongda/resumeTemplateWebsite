@@ -10,7 +10,6 @@ const SECTIONS = [
   { id: "skills", zh: "技能", en: "Skills" },
   { id: "timeline", zh: "轨迹", en: "Career" },
   { id: "playground", zh: "闯关", en: "Journey" },
-  { id: "projects", zh: "项目", en: "Projects" },
   { id: "panel", zh: "数据", en: "Data" },
   { id: "ask", zh: "问 AI", en: "Ask AI" },
   { id: "contact", zh: "联系", en: "Contact" },

@@ -62,13 +62,14 @@ export const resume = {
   experience: [
     {
       company: "哈啰出行",
-      role: "高级前端开发工程师",
+      role: "资深前端开发工程师",
       period: "2025.06 – 至今",
       focus: "小哈换电 C 端业务 / 多端合一 / AI 研发提效",
       highlight: true, // 标记为主线，UI 上重点突出
       projects: [
         {
           name: "小哈换电 C 端多端合一业务",
+          flow: ["扫码换电", "下单支付", "订单管理", "站点查询", "套餐权益", "异常反馈"],
           stack: [
             "React18",
             "TypeScript",
@@ -96,6 +97,7 @@ export const resume = {
         },
         {
           name: "AI + Agent 前端研发工作流落地",
+          flow: ["PRD 分析", "技术方案", "任务拆解", "AI Coding", "测试补全", "CR 报告", "发布复盘"],
           stack: [
             "Claude Code",
             "Codex",
@@ -128,6 +130,7 @@ export const resume = {
       projects: [
         {
           name: "武汉市民热线后台管理系统",
+          flow: ["工单创建", "流转", "派发", "处理", "反馈", "评价", "考核"],
           stack: [
             "React18",
             "Hooks",
@@ -150,6 +153,7 @@ export const resume = {
         },
         {
           name: "武汉市民热线移动端",
+          flow: ["工单列表", "工单详情", "状态流转", "处理反馈", "数据查询"],
           stack: ["React18", "Hooks", "Redux Toolkit", "Ant Design Mobile", "H5"],
           summary: "工单系统移动端改造，实现移动办公能力。",
           contributions: [
@@ -161,6 +165,7 @@ export const resume = {
         },
         {
           name: "武汉市民热线微信小程序",
+          flow: ["实名授权", "诉求上报", "办件追踪", "评价反馈", "政务资讯"],
           stack: ["Taro", "React", "微信小程序", "JWT", "CDN"],
           summary:
             "市民端小程序：诉求上报、办件追踪、评价反馈、政务资讯、知识库。",
@@ -183,6 +188,7 @@ export const resume = {
       projects: [
         {
           name: "水利开发后台与年报系统",
+          flow: ["数据采集", "数据监控", "审核上报", "年报统计", "异常预警", "可视化分析"],
           stack: ["Vue3", "Pinia", "Vite", "iframe", "postMessage", "Element Plus"],
           summary:
             "水资源数据监控、年报统计、采集、审核上报、异常预警、可视化分析。",
@@ -206,6 +212,7 @@ export const resume = {
       projects: [
         {
           name: "内部安全平台与管理系统",
+          flow: ["页面还原", "浏览器兼容", "接口联调", "异常提示", "Bug 修复"],
           stack: ["JavaScript", "HTML", "CSS"],
           summary: "基础页面/表单/列表/弹窗开发，UI 还原，接口联调，Bug 修复。",
           contributions: [

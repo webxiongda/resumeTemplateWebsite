@@ -1,10 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { EASE } from "@/lib/motion";
 import type { Resume } from "@/content/resume";
 
 /**
@@ -21,15 +31,24 @@ function buildLevels(resume: Resume) {
     name: p.name,
     summary: p.summary,
     stack: p.stack,
-    contribution: p.contributions[0],
+    contribution: p.contributions[0], // 精简卡：仅首条贡献
+    contributions: p.contributions, // 详情弹窗：全部贡献
+    flow: p.flow, // 详情弹窗：项目整体链路
     company: e.company,
+    role: e.role,
     period: e.period,
+    focus: e.focus,
     highlight: e.highlight,
   })),
   );
 }
 
 type Level = ReturnType<typeof buildLevels>[number];
+
+// 角色横向行进：随通关进度从屏幕左侧跑到右侧，抵达后向下退场
+const RUN_START = 0.16; // 起点（屏幕宽度占比）
+const RUN_END = 0.82; // 终点（屏幕宽度占比）
+const DROP_FROM = 0.92; // 进度到此，角色已抵达最右，开始向下退场
 
 // 媒体查询订阅（仿 ReducedMotionProvider 的 useSyncExternalStore 写法，避免 effect 内 setState）。
 // SSR 返回 false → 先渲染静态列表（内容可被抓取），客户端水合后桌面端切到游戏。
@@ -60,6 +79,19 @@ export function Playground() {
 function GameStage() {
   const { resume, t } = useLanguage();
   const levels = buildLevels(resume);
+  const [detail, setDetail] = useState<Level | null>(null);
+  const [pinned, setPinned] = useState(false); // true = 用户点击锁定阅读（冻结滚动）
+  // onUpdate 在布局副作用里只建一次，读状态走 ref
+  const pinnedRef = useRef(false);
+  const autoIndexRef = useRef<number | null>(null); // 当前自动展开的关卡序号
+  const lastArrivedRef = useRef<number | null>(null);
+  const levelsRef = useRef(levels);
+  useEffect(() => {
+    pinnedRef.current = pinned;
+  }, [pinned]);
+  useEffect(() => {
+    levelsRef.current = levels;
+  });
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -73,6 +105,7 @@ function GameStage() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const eraRef = useRef<HTMLDivElement>(null);
   const runnerGlowRef = useRef<HTMLDivElement>(null);
+  const runnerRef = useRef<HTMLDivElement>(null);
   const confettiRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -88,6 +121,26 @@ function GameStage() {
     const ctx = gsap.context(() => {
       const distance = () => track.scrollWidth - window.innerWidth;
       const levelEls = gsap.utils.toArray<HTMLElement>(".pg-level");
+
+      // 角色随进度从左跑到右；抵达右侧（DROP_FROM 之后）整体向下淡出退场。
+      // 返回角色实时屏幕 X，供下方「当前关卡」判定复用。
+      const positionRunner = (p: number) => {
+        const w = window.innerWidth;
+        const travel =
+          RUN_START + (RUN_END - RUN_START) * Math.min(1, p / DROP_FROM);
+        const x = w * travel;
+        const dropP = p > DROP_FROM ? (p - DROP_FROM) / (1 - DROP_FROM) : 0;
+        const dropY = dropP * window.innerHeight * 0.3;
+        if (runnerRef.current) {
+          runnerRef.current.style.transform = `translate(calc(${x}px - 50%), ${dropY}px)`;
+          runnerRef.current.style.opacity = String(1 - dropP);
+        }
+        // 速度拖尾亮端跟随角色身后
+        if (streakRef.current) {
+          streakRef.current.style.transform = `translateX(${x - w * 0.28}px)`;
+        }
+        return x;
+      };
 
       // 主轴：随纵向滚动把轨道左移。
       // HUD / 关卡判定挂在「tween 的 onUpdate」而非 ScrollTrigger 的——
@@ -121,8 +174,9 @@ function GameStage() {
             runnerGlowRef.current.style.opacity = String(0.2 + p * 0.6);
             runnerGlowRef.current.style.transform = `translate(-50%, -50%) scale(${1 + p * 0.9})`;
           }
-          // 当前关卡：取中心最接近角色（屏幕 20%）的关卡
-          const runnerX = window.innerWidth * 0.2;
+          // 角色位移 + 抵达右侧后向下退场，并取回其实时屏幕 X
+          const runnerX = positionRunner(p);
+          // 当前关卡：取中心最接近角色实时位置的关卡
           let active = 0;
           let best = Infinity;
           levelEls.forEach((el, i) => {
@@ -139,6 +193,18 @@ function GameStage() {
           dotRefs.current.forEach((dot, i) =>
             dot?.setAttribute("data-active", String(i === active)),
           );
+
+          // 自动详情：角色「站」到关卡竖线上 → 自动展开该项目链路；离开 → 自动收起。
+          // 带滞回（进入 0.07、离开 0.16）避免边界抖动；锁定阅读(pinned)时交给用户手动控制。
+          const vw = window.innerWidth;
+          let next = autoIndexRef.current;
+          if (best <= vw * 0.07) next = active;
+          else if (best >= vw * 0.16) next = null;
+          lastArrivedRef.current = next;
+          if (!pinnedRef.current && next !== autoIndexRef.current) {
+            autoIndexRef.current = next;
+            setDetail(next === null ? null : levelsRef.current[next]!);
+          }
         },
       });
 
@@ -225,6 +291,8 @@ function GameStage() {
         }
       });
 
+      // 初始定位（绘制前执行）避免角色首帧闪现在屏幕左缘
+      positionRunner(0);
       ScrollTrigger.refresh();
     }, section);
 
@@ -316,6 +384,13 @@ function GameStage() {
               `Guide the runner through ${levels.length} real project levels and reach the contact finish line.`,
             )}
           </p>
+          <p className="mt-3 flex max-w-xs items-start gap-2 text-sm leading-relaxed text-accent-glow/90">
+            <span aria-hidden>✨</span>
+            {t(
+              "向下滚动闯关，每到一关自动展开该项目链路；点击可锁定细看",
+              "Scroll the journey — each level auto-expands its flow; click to lock and read",
+            )}
+          </p>
           <p className="mt-7 font-mono text-xs text-accent-glow">
             <span className="animate-pulse">
               {t("继续向下滚动 →", "Keep scrolling →")}
@@ -331,7 +406,14 @@ function GameStage() {
           >
             {/* 面板 */}
             <div className="pg-panel absolute left-1/2 top-1/2 w-[min(88%,400px)] -translate-x-1/2 -translate-y-[62%]">
-              <LevelCard level={lv} index={i} />
+              <LevelCard
+                level={lv}
+                index={i}
+                onOpen={() => {
+                  setDetail(lv);
+                  setPinned(true);
+                }}
+              />
             </div>
             {/* 连接杆 */}
             <div className="absolute bottom-[20%] left-1/2 h-[16%] w-px -translate-x-1/2 bg-gradient-to-b from-accent-glow/70 to-transparent" />
@@ -352,8 +434,11 @@ function GameStage() {
         </div>
       </div>
 
-      {/* 角色（固定屏幕位置，世界左移 = 角色右行） */}
-      <div className="pointer-events-none absolute bottom-[19%] left-[20%] z-20 -translate-x-1/2">
+      {/* 角色：随进度从左跑到右，抵达右侧后向下退场（位置在 tween.onUpdate 实时驱动） */}
+      <div
+        ref={runnerRef}
+        className="pointer-events-none absolute bottom-[19%] left-0 z-20 will-change-transform"
+      >
         {/* 随通关进度成长的辉光 */}
         <div
           ref={runnerGlowRef}
@@ -383,6 +468,18 @@ function GameStage() {
           />
         ))}
       </div>
+
+      {/* 项目详情：随滚动自动预览（不冻结），点击锁定细看（冻结） */}
+      <ProjectDetail
+        level={detail}
+        freeze={pinned}
+        onPin={() => setPinned(true)}
+        onClose={() => {
+          setDetail(null);
+          setPinned(false);
+          autoIndexRef.current = lastArrivedRef.current;
+        }}
+      />
     </section>
   );
 }
@@ -506,11 +603,37 @@ function Runner({
 /* ============================================================
    关卡卡片（深色霓虹，桌面面板与静态回退共用）
    ============================================================ */
-function LevelCard({ level, index }: { level: Level; index: number }) {
+function LevelCard({
+  level,
+  index,
+  onOpen,
+}: {
+  level: Level;
+  index: number;
+  onOpen?: () => void;
+}) {
   const { t } = useLanguage();
+  const clickable = !!onOpen;
   return (
     <div
-      className={`rounded-2xl border p-5 ${
+      role={clickable ? "button" : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      onClick={onOpen}
+      onKeyDown={
+        clickable
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onOpen?.();
+              }
+            }
+          : undefined
+      }
+      className={`group/card rounded-2xl border p-5 ${
+        clickable
+          ? "cursor-pointer transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-[0_0_46px_-8px_var(--accent-glow)]"
+          : ""
+      } ${
         level.highlight
           ? "border-accent/60 bg-[#15122b] shadow-[0_0_40px_-10px_var(--accent-glow)]"
           : "border-white/10 bg-[#101019]"
@@ -553,7 +676,263 @@ function LevelCard({ level, index }: { level: Level; index: number }) {
         <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent" />
         <span className="line-clamp-2">{level.contribution}</span>
       </div>
+
+      {clickable && (
+        <div className="mt-4 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/50 bg-accent/10 px-2.5 py-1 font-mono text-[11px] font-medium text-accent-glow">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-glow opacity-75" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-glow" />
+            </span>
+            {t("点击查看项目链路", "View project flow")}
+          </span>
+          <span className="text-accent-glow transition-transform duration-300 group-hover/card:translate-x-1">
+            →
+          </span>
+        </div>
+      )}
     </div>
+  );
+}
+
+/* ============================================================
+   项目整体链路：把项目的端到端阶段画成一条逐级「流入」的流程图。
+   节点 + 连接线依次入场，营造「链路点亮」的流动感。
+   ============================================================ */
+function ProjectFlow({
+  flow,
+  reduced,
+}: {
+  flow: readonly string[];
+  reduced: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2.5">
+      {flow.map((step, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <motion.span
+              aria-hidden
+              initial={reduced ? false : { opacity: 0, scaleX: 0 }}
+              animate={{ opacity: 1, scaleX: 1 }}
+              transition={{
+                duration: 0.25,
+                delay: reduced ? 0 : 0.1 + i * 0.12,
+              }}
+              className="h-px w-5 origin-left rounded bg-gradient-to-r from-accent-glow to-accent-glow/30 sm:w-7"
+            />
+          )}
+          <motion.span
+            initial={reduced ? false : { opacity: 0, y: 8, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{
+              duration: 0.32,
+              delay: reduced ? 0 : 0.04 + i * 0.12,
+              ease: EASE.outExpo,
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs text-white/90 shadow-[0_0_18px_-7px_var(--accent-glow)]"
+          >
+            <span className="font-mono text-[10px] text-accent-glow">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {step}
+          </motion.span>
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/* ============================================================
+   项目详情弹窗：点击关卡卡片放大弹出，展示完整链路 + 技术栈 + 全部贡献。
+   用 portal 渲染到 body，避开 pinned section 的 transform/overflow 裁剪。
+   ============================================================ */
+function ProjectDetail({
+  level,
+  onClose,
+  freeze = true,
+  onPin,
+}: {
+  level: Level | null;
+  onClose: () => void;
+  freeze?: boolean; // true=锁定阅读（冻结滚动）；false=随滚动自动预览
+  onPin?: () => void; // 自动预览模式下点击卡片 → 锁定
+}) {
+  const reduced = useReducedMotionPref();
+  const { t } = useLanguage();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  // 仅「锁定阅读」(freeze) 时冻结 Lenis 滚动 + Esc 关闭 + 聚焦；
+  // 自动预览模式跟随滚动、不冻结、不抢焦点。
+  useEffect(() => {
+    if (!level || !freeze) return;
+    const lenis = window.__lenis;
+    lenis?.stop();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    const raf = requestAnimationFrame(() => cardRef.current?.focus());
+    return () => {
+      lenis?.start();
+      window.removeEventListener("keydown", onKey);
+      cancelAnimationFrame(raf);
+    };
+  }, [level, freeze]);
+
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {level && (
+        <motion.div
+          className={`fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 ${
+            freeze ? "" : "pointer-events-none"
+          }`}
+          initial={reduced ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reduced ? undefined : { opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          {/* 锁定阅读时才有暗色遮罩（点击关闭）；自动预览不挡视线、不拦滚动 */}
+          {freeze && (
+            <button
+              type="button"
+              aria-label={t("关闭详情", "Close details")}
+              onClick={onClose}
+              className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+            />
+          )}
+
+          {/* 详情卡：放大入场 */}
+          <motion.div
+            ref={cardRef}
+            role="dialog"
+            aria-modal={freeze ? "true" : undefined}
+            aria-label={level.name}
+            tabIndex={-1}
+            onClick={freeze ? undefined : onPin}
+            onMouseMove={(e) => {
+              if (reduced || !cardRef.current) return;
+              const r = cardRef.current.getBoundingClientRect();
+              cardRef.current.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+              cardRef.current.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+            }}
+            initial={reduced ? false : { opacity: 0, scale: 0.9, y: 24 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.34, ease: EASE.outExpo }}
+            className={`group pointer-events-auto relative z-10 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-accent/45 bg-[#0d0d16] text-white shadow-[0_0_70px_-12px_var(--accent-glow)] outline-none ${
+              freeze ? "" : "cursor-pointer"
+            }`}
+          >
+            {!reduced && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(380px_circle_at_var(--spot-x,50%)_var(--spot-y,50%),rgba(99,102,241,0.16),transparent_70%)]"
+              />
+            )}
+
+            {/* 关闭按钮仅锁定模式显示；自动预览模式靠滚动切换、点击锁定 */}
+            {freeze && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={t("关闭详情", "Close details")}
+                className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-accent hover:text-white"
+              >
+                ✕
+              </button>
+            )}
+
+            {/* 头部 */}
+            <div className="relative z-10 shrink-0 border-b border-white/10 px-6 pb-5 pr-14 pt-6">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-white/45">
+                <span className="text-accent-glow">{level.company}</span>
+                <span>· {level.role}</span>
+                <span>· {level.period}</span>
+                {level.highlight && (
+                  <span className="rounded-full bg-accent/25 px-2 py-0.5 text-[10px] font-medium text-accent-glow">
+                    {t("主线", "Featured")}
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-2 text-2xl font-semibold leading-snug">
+                {level.name}
+              </h3>
+              <p className="mt-1 font-mono text-xs text-white/40">{level.focus}</p>
+            </div>
+
+            {/* 主体：锁定模式可滚动；自动预览不抢滚轮（滚轮用于推进闯关） */}
+            <div
+              className={`relative z-10 min-h-0 flex-1 px-6 py-5 ${
+                freeze ? "overflow-y-auto" : "overflow-hidden"
+              }`}
+            >
+              {/* 项目整体链路（加分项：端到端流程一目了然） */}
+              {level.flow.length > 0 && (
+                <div className="mb-6">
+                  <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                    {t("项目整体链路", "Project flow")}
+                  </p>
+                  <ProjectFlow flow={level.flow} reduced={reduced} />
+                </div>
+              )}
+
+              <p className="text-sm leading-relaxed text-white/70">
+                {level.summary}
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-1.5">
+                {level.stack.map((s) => (
+                  <span
+                    key={s}
+                    className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-white/60"
+                  >
+                    {s}
+                  </span>
+                ))}
+              </div>
+
+              <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-accent">
+                {t(
+                  `核心贡献 · ${level.contributions.length} 项`,
+                  `Key contributions · ${level.contributions.length}`,
+                )}
+              </p>
+              <ul className="mt-3 space-y-2.5">
+                {level.contributions.map((c, i) => (
+                  <li
+                    key={i}
+                    className="flex gap-3 text-[13.5px] leading-relaxed text-white/80"
+                  >
+                    <span className="mt-px shrink-0 font-mono text-xs text-accent-glow">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* 自动预览页脚提示 */}
+            {!freeze && (
+              <div className="shrink-0 border-t border-white/10 px-6 py-2.5 text-center font-mono text-[10px] tracking-wide text-accent-glow/80">
+                {t(
+                  "点击锁定阅读 · 继续滚动切换下一项目",
+                  "Click to lock · scroll for the next project",
+                )}
+              </div>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -608,6 +987,7 @@ function FinishCard() {
 function StaticList() {
   const { resume, t } = useLanguage();
   const levels = buildLevels(resume);
+  const [detail, setDetail] = useState<Level | null>(null);
 
   return (
     <section
@@ -638,7 +1018,7 @@ function StaticList() {
               {i < levels.length - 1 && <span className="mt-1 w-px flex-1 bg-border" />}
             </div>
             <div className="min-w-0 flex-1 pb-2">
-              <LevelCard level={lv} index={i} />
+              <LevelCard level={lv} index={i} onOpen={() => setDetail(lv)} />
             </div>
           </div>
         ))}
@@ -655,6 +1035,9 @@ function StaticList() {
           </div>
         </div>
       </div>
+
+      {/* 点击关卡卡片弹出的项目详情 */}
+      <ProjectDetail level={detail} onClose={() => setDetail(null)} />
     </section>
   );
 }

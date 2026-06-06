@@ -78,6 +78,7 @@ export const resumeEn: Resume = {
       projects: [
         {
           name: "Xiaoha Battery Swap Multi-platform Consumer Product",
+          flow: ["Scan & Swap", "Pay", "Orders", "Stations", "Plans & Benefits", "Issue Report"],
           stack: [
             "React18",
             "TypeScript",
@@ -105,6 +106,7 @@ export const resumeEn: Resume = {
         },
         {
           name: "AI + Agent Frontend Engineering Workflow",
+          flow: ["PRD Analysis", "Tech Design", "Task Breakdown", "AI Coding", "Test Gen", "CR Report", "Retro"],
           stack: [
             "Claude Code",
             "Codex",
@@ -137,6 +139,7 @@ export const resumeEn: Resume = {
       projects: [
         {
           name: "Wuhan Citizen Hotline Admin System",
+          flow: ["Create", "Route", "Dispatch", "Handle", "Feedback", "Evaluate", "Assess"],
           stack: [
             "React18",
             "Hooks",
@@ -159,6 +162,7 @@ export const resumeEn: Resume = {
         },
         {
           name: "Wuhan Citizen Hotline Mobile Web",
+          flow: ["Ticket List", "Detail", "State Flow", "Feedback", "Query"],
           stack: ["React18", "Hooks", "Redux Toolkit", "Ant Design Mobile", "H5"],
           summary:
             "Adapted the ticket-management system for mobile office workflows.",
@@ -171,6 +175,7 @@ export const resumeEn: Resume = {
         },
         {
           name: "Wuhan Citizen Hotline WeChat Mini Program",
+          flow: ["Verify", "Report", "Track", "Feedback", "Info"],
           stack: ["Taro", "React", "WeChat Mini Program", "JWT", "CDN"],
           summary:
             "A citizen-facing Mini Program for issue reporting, case tracking, feedback, public information, and a knowledge base.",
@@ -193,6 +198,7 @@ export const resumeEn: Resume = {
       projects: [
         {
           name: "Water Resources Admin and Annual Reporting System",
+          flow: ["Collect", "Monitor", "Audit & Report", "Stats", "Alerts", "Visualize"],
           stack: ["Vue3", "Pinia", "Vite", "iframe", "postMessage", "Element Plus"],
           summary:
             "Water-resource monitoring, annual statistics, collection, audits, reporting, anomaly alerts, and visual analysis.",
@@ -216,6 +222,7 @@ export const resumeEn: Resume = {
       projects: [
         {
           name: "Internal Security Platform and Admin System",
+          flow: ["UI Build", "Compatibility", "API Integration", "Error Handling", "Bug Fix"],
           stack: ["JavaScript", "HTML", "CSS"],
           summary:
             "Built pages, forms, lists, dialogs, UI reproductions, API integrations, and bug fixes.",

@@ -64,9 +64,10 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "deepseek-chat",
+        model: "deepseek-v4-pro",
+        thinking: { type: "enabled" },
+        reasoning_effort: "high",
         stream: true,
-        temperature: 0.4,
         messages: [
           { role: "system", content: buildSystemPrompt() },
           { role: "user", content: message },
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
       throw new Error(`deepseek ${upstream.status}`);
     }
 
-    // 解析上游 SSE，提取 delta.content 转成纯文本流推给前端
+    // 解析上游 SSE，仅将最终答案 delta.content 推给前端，不暴露 reasoning_content。
     const stream = new ReadableStream({
       async start(controller) {
         const reader = upstream.body!.getReader();

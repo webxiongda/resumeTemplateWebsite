@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { motion, useInView } from "motion/react";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
+import { DURATION, EASE } from "@/lib/motion";
 
 /**
  * Magic UI 风格 Blur Fade：进入视口时淡入 + 去模糊 + 位移。
@@ -49,7 +50,7 @@ export function BlurFade({
           ? { opacity: 1, y: 0, filter: "blur(0px)" }
           : { opacity: 0, y: yOffset, filter: "blur(8px)" }
       }
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
+      transition={{ duration: DURATION.base, delay, ease: EASE.out }}
     >
       {children}
     </MotionTag>
