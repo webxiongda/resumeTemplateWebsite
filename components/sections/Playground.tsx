@@ -80,18 +80,23 @@ function GameStage() {
   const { resume, t } = useLanguage();
   const levels = buildLevels(resume);
   const [detail, setDetail] = useState<Level | null>(null);
-  const [pinned, setPinned] = useState(false); // true = 用户点击锁定阅读（冻结滚动）
-  // onUpdate 在布局副作用里只建一次，读状态走 ref
-  const pinnedRef = useRef(false);
-  const autoIndexRef = useRef<number | null>(null); // 当前自动展开的关卡序号
-  const lastArrivedRef = useRef<number | null>(null);
-  const levelsRef = useRef(levels);
-  useEffect(() => {
-    pinnedRef.current = pinned;
-  }, [pinned]);
-  useEffect(() => {
-    levelsRef.current = levels;
-  });
+  const closeTimerRef = useRef<number | null>(null);
+
+  const cancelClose = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimerRef.current = window.setTimeout(() => setDetail(null), 180);
+  };
+  const openDetail = (lv: Level) => {
+    cancelClose();
+    setDetail(lv);
+  };
+  useEffect(() => () => cancelClose(), []);
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -193,18 +198,6 @@ function GameStage() {
           dotRefs.current.forEach((dot, i) =>
             dot?.setAttribute("data-active", String(i === active)),
           );
-
-          // 自动详情：角色「站」到关卡竖线上 → 自动展开该项目链路；离开 → 自动收起。
-          // 带滞回（进入 0.07、离开 0.16）避免边界抖动；锁定阅读(pinned)时交给用户手动控制。
-          const vw = window.innerWidth;
-          let next = autoIndexRef.current;
-          if (best <= vw * 0.07) next = active;
-          else if (best >= vw * 0.16) next = null;
-          lastArrivedRef.current = next;
-          if (!pinnedRef.current && next !== autoIndexRef.current) {
-            autoIndexRef.current = next;
-            setDetail(next === null ? null : levelsRef.current[next]!);
-          }
         },
       });
 
@@ -387,8 +380,8 @@ function GameStage() {
           <p className="mt-3 flex max-w-xs items-start gap-2 text-sm leading-relaxed text-accent-glow/90">
             <span aria-hidden>✨</span>
             {t(
-              "向下滚动闯关，每到一关自动展开该项目链路；点击可锁定细看",
-              "Scroll the journey — each level auto-expands its flow; click to lock and read",
+              "向下滚动闯关，悬停关卡卡片查看该项目链路",
+              "Scroll the journey — hover any level card to view its flow",
             )}
           </p>
           <p className="mt-7 font-mono text-xs text-accent-glow">
@@ -409,10 +402,9 @@ function GameStage() {
               <LevelCard
                 level={lv}
                 index={i}
-                onOpen={() => {
-                  setDetail(lv);
-                  setPinned(true);
-                }}
+                onOpen={() => openDetail(lv)}
+                onHoverEnter={() => openDetail(lv)}
+                onHoverLeave={scheduleClose}
               />
             </div>
             {/* 连接杆 */}
@@ -469,16 +461,13 @@ function GameStage() {
         ))}
       </div>
 
-      {/* 项目详情：随滚动自动预览（不冻结），点击锁定细看（冻结） */}
+      {/* 项目详情：hover 关卡卡片展开，移出详情卡自动关闭 */}
       <ProjectDetail
         level={detail}
-        freeze={pinned}
-        onPin={() => setPinned(true)}
-        onClose={() => {
-          setDetail(null);
-          setPinned(false);
-          autoIndexRef.current = lastArrivedRef.current;
-        }}
+        freeze={false}
+        onHoverEnter={cancelClose}
+        onHoverLeave={scheduleClose}
+        onClose={() => setDetail(null)}
       />
     </section>
   );
@@ -607,10 +596,14 @@ function LevelCard({
   level,
   index,
   onOpen,
+  onHoverEnter,
+  onHoverLeave,
 }: {
   level: Level;
   index: number;
   onOpen?: () => void;
+  onHoverEnter?: () => void;
+  onHoverLeave?: () => void;
 }) {
   const { t } = useLanguage();
   const clickable = !!onOpen;
@@ -619,6 +612,10 @@ function LevelCard({
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
       onClick={onOpen}
+      onMouseEnter={onHoverEnter}
+      onMouseLeave={onHoverLeave}
+      onFocus={onHoverEnter}
+      onBlur={onHoverLeave}
       onKeyDown={
         clickable
           ? (e) => {
@@ -684,7 +681,7 @@ function LevelCard({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-glow opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-glow" />
             </span>
-            {t("点击查看项目链路", "View project flow")}
+            {t("悬停查看项目链路", "Hover to view project flow")}
           </span>
           <span className="text-accent-glow transition-transform duration-300 group-hover/card:translate-x-1">
             →
@@ -744,19 +741,21 @@ function ProjectFlow({
 }
 
 /* ============================================================
-   项目详情弹窗：点击关卡卡片放大弹出，展示完整链路 + 技术栈 + 全部贡献。
+   项目详情弹窗：hover 关卡卡片或点击触发放大弹出，展示完整链路 + 技术栈 + 全部贡献。
    用 portal 渲染到 body，避开 pinned section 的 transform/overflow 裁剪。
    ============================================================ */
 function ProjectDetail({
   level,
   onClose,
   freeze = true,
-  onPin,
+  onHoverEnter,
+  onHoverLeave,
 }: {
   level: Level | null;
   onClose: () => void;
-  freeze?: boolean; // true=锁定阅读（冻结滚动）；false=随滚动自动预览
-  onPin?: () => void; // 自动预览模式下点击卡片 → 锁定
+  freeze?: boolean; // true=点击触发的模态阅读（冻结滚动）；false=hover 预览（不冻结）
+  onHoverEnter?: () => void;
+  onHoverLeave?: () => void;
 }) {
   const reduced = useReducedMotionPref();
   const { t } = useLanguage();
@@ -815,7 +814,8 @@ function ProjectDetail({
             aria-modal={freeze ? "true" : undefined}
             aria-label={level.name}
             tabIndex={-1}
-            onClick={freeze ? undefined : onPin}
+            onMouseEnter={onHoverEnter}
+            onMouseLeave={onHoverLeave}
             onMouseMove={(e) => {
               if (reduced || !cardRef.current) return;
               const r = cardRef.current.getBoundingClientRect();
@@ -826,9 +826,7 @@ function ProjectDetail({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={reduced ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.34, ease: EASE.outExpo }}
-            className={`group pointer-events-auto relative z-10 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-accent/45 bg-[#0d0d16] text-white shadow-[0_0_70px_-12px_var(--accent-glow)] outline-none ${
-              freeze ? "" : "cursor-pointer"
-            }`}
+            className="group pointer-events-auto relative z-10 flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-accent/45 bg-[#0d0d16] text-white shadow-[0_0_70px_-12px_var(--accent-glow)] outline-none"
           >
             {!reduced && (
               <div
@@ -919,15 +917,6 @@ function ProjectDetail({
               </ul>
             </div>
 
-            {/* 自动预览页脚提示 */}
-            {!freeze && (
-              <div className="shrink-0 border-t border-white/10 px-6 py-2.5 text-center font-mono text-[10px] tracking-wide text-accent-glow/80">
-                {t(
-                  "点击锁定阅读 · 继续滚动切换下一项目",
-                  "Click to lock · scroll for the next project",
-                )}
-              </div>
-            )}
           </motion.div>
         </motion.div>
       )}
