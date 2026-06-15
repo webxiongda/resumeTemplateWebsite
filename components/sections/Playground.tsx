@@ -80,23 +80,10 @@ function GameStage() {
   const { resume, t } = useLanguage();
   const levels = buildLevels(resume);
   const [detail, setDetail] = useState<Level | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
-
-  const cancelClose = () => {
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  };
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimerRef.current = window.setTimeout(() => setDetail(null), 180);
-  };
-  const openDetail = (lv: Level) => {
-    cancelClose();
-    setDetail(lv);
-  };
-  useEffect(() => () => cancelClose(), []);
+  const levelsRef = useRef(levels);
+  useEffect(() => {
+    levelsRef.current = levels;
+  });
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -198,6 +185,7 @@ function GameStage() {
           dotRefs.current.forEach((dot, i) =>
             dot?.setAttribute("data-active", String(i === active)),
           );
+
         },
       });
 
@@ -380,8 +368,8 @@ function GameStage() {
           <p className="mt-3 flex max-w-xs items-start gap-2 text-sm leading-relaxed text-accent-glow/90">
             <span aria-hidden>✨</span>
             {t(
-              "向下滚动闯关，悬停关卡卡片查看该项目链路",
-              "Scroll the journey — hover any level card to view its flow",
+              "向下滚动闯关，点击关卡卡片查看项目链路详情",
+              "Scroll the journey — click a level card to view project details",
             )}
           </p>
           <p className="mt-7 font-mono text-xs text-accent-glow">
@@ -402,9 +390,7 @@ function GameStage() {
               <LevelCard
                 level={lv}
                 index={i}
-                onOpen={() => openDetail(lv)}
-                onHoverEnter={() => openDetail(lv)}
-                onHoverLeave={scheduleClose}
+                onOpen={() => setDetail(lv)}
               />
             </div>
             {/* 连接杆 */}
@@ -461,12 +447,9 @@ function GameStage() {
         ))}
       </div>
 
-      {/* 项目详情：hover 关卡卡片展开，移出详情卡自动关闭 */}
+      {/* 项目详情：点击关卡卡片放大查看 */}
       <ProjectDetail
         level={detail}
-        freeze={false}
-        onHoverEnter={cancelClose}
-        onHoverLeave={scheduleClose}
         onClose={() => setDetail(null)}
       />
     </section>
@@ -596,14 +579,10 @@ function LevelCard({
   level,
   index,
   onOpen,
-  onHoverEnter,
-  onHoverLeave,
 }: {
   level: Level;
   index: number;
   onOpen?: () => void;
-  onHoverEnter?: () => void;
-  onHoverLeave?: () => void;
 }) {
   const { t } = useLanguage();
   const clickable = !!onOpen;
@@ -612,10 +591,6 @@ function LevelCard({
       role={clickable ? "button" : undefined}
       tabIndex={clickable ? 0 : undefined}
       onClick={onOpen}
-      onMouseEnter={onHoverEnter}
-      onMouseLeave={onHoverLeave}
-      onFocus={onHoverEnter}
-      onBlur={onHoverLeave}
       onKeyDown={
         clickable
           ? (e) => {
@@ -681,7 +656,7 @@ function LevelCard({
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-glow opacity-75" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent-glow" />
             </span>
-            {t("悬停查看项目链路", "Hover to view project flow")}
+            {t("点击查看项目链路", "View project flow")}
           </span>
           <span className="text-accent-glow transition-transform duration-300 group-hover/card:translate-x-1">
             →
@@ -741,21 +716,15 @@ function ProjectFlow({
 }
 
 /* ============================================================
-   项目详情弹窗：hover 关卡卡片或点击触发放大弹出，展示完整链路 + 技术栈 + 全部贡献。
+   项目详情弹窗：点击关卡卡片放大弹出，展示完整链路 + 技术栈 + 全部贡献。
    用 portal 渲染到 body，避开 pinned section 的 transform/overflow 裁剪。
    ============================================================ */
 function ProjectDetail({
   level,
   onClose,
-  freeze = true,
-  onHoverEnter,
-  onHoverLeave,
 }: {
   level: Level | null;
   onClose: () => void;
-  freeze?: boolean; // true=点击触发的模态阅读（冻结滚动）；false=hover 预览（不冻结）
-  onHoverEnter?: () => void;
-  onHoverLeave?: () => void;
 }) {
   const reduced = useReducedMotionPref();
   const { t } = useLanguage();
@@ -765,10 +734,9 @@ function ProjectDetail({
     onCloseRef.current = onClose;
   }, [onClose]);
 
-  // 仅「锁定阅读」(freeze) 时冻结 Lenis 滚动 + Esc 关闭 + 聚焦；
-  // 自动预览模式跟随滚动、不冻结、不抢焦点。
+  // 点击打开后冻结 Lenis 滚动 + Esc 关闭 + 聚焦
   useEffect(() => {
-    if (!level || !freeze) return;
+    if (!level) return;
     const lenis = window.__lenis;
     lenis?.stop();
     const onKey = (e: KeyboardEvent) => {
@@ -781,7 +749,7 @@ function ProjectDetail({
       window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(raf);
     };
-  }, [level, freeze]);
+  }, [level]);
 
   if (typeof document === "undefined") return null;
 
@@ -789,33 +757,26 @@ function ProjectDetail({
     <AnimatePresence>
       {level && (
         <motion.div
-          className={`fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 ${
-            freeze ? "" : "pointer-events-none"
-          }`}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6"
           initial={reduced ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={reduced ? undefined : { opacity: 0 }}
           transition={{ duration: 0.25 }}
         >
-          {/* 锁定阅读时才有暗色遮罩（点击关闭）；自动预览不挡视线、不拦滚动 */}
-          {freeze && (
-            <button
-              type="button"
-              aria-label={t("关闭详情", "Close details")}
-              onClick={onClose}
-              className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
-            />
-          )}
+          <button
+            type="button"
+            aria-label={t("关闭详情", "Close details")}
+            onClick={onClose}
+            className="absolute inset-0 cursor-default bg-black/70 backdrop-blur-sm"
+          />
 
           {/* 详情卡：放大入场 */}
           <motion.div
             ref={cardRef}
             role="dialog"
-            aria-modal={freeze ? "true" : undefined}
+            aria-modal="true"
             aria-label={level.name}
             tabIndex={-1}
-            onMouseEnter={onHoverEnter}
-            onMouseLeave={onHoverLeave}
             onMouseMove={(e) => {
               if (reduced || !cardRef.current) return;
               const r = cardRef.current.getBoundingClientRect();
@@ -835,17 +796,15 @@ function ProjectDetail({
               />
             )}
 
-            {/* 关闭按钮仅锁定模式显示；自动预览模式靠滚动切换、点击锁定 */}
-            {freeze && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t("关闭详情", "Close details")}
-                className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-accent hover:text-white"
-              >
-                ✕
-              </button>
-            )}
+            {/* 关闭按钮 */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t("关闭详情", "Close details")}
+              className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-accent hover:text-white"
+            >
+              ✕
+            </button>
 
             {/* 头部 */}
             <div className="relative z-10 shrink-0 border-b border-white/10 px-6 pb-5 pr-14 pt-6">
@@ -865,12 +824,8 @@ function ProjectDetail({
               <p className="mt-1 font-mono text-xs text-white/40">{level.focus}</p>
             </div>
 
-            {/* 主体：锁定模式可滚动；自动预览不抢滚轮（滚轮用于推进闯关） */}
-            <div
-              className={`relative z-10 min-h-0 flex-1 px-6 py-5 ${
-                freeze ? "overflow-y-auto" : "overflow-hidden"
-              }`}
-            >
+            {/* 主体 */}
+            <div className="relative z-10 min-h-0 flex-1 overflow-y-auto px-6 py-5">
               {/* 项目整体链路（加分项：端到端流程一目了然） */}
               {level.flow.length > 0 && (
                 <div className="mb-6">
