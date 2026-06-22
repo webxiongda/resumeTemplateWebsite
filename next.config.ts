@@ -9,4 +9,21 @@ const nextConfig: NextConfig = {
   },
 };
 
+// ─── Java Backend Proxy ───────────────────────────────────────────
+// Set USE_JAVA_BACKEND=true to proxy /api/* to the Java Spring Boot backend.
+const useJavaBackend = process.env.USE_JAVA_BACKEND === "true";
+const javaBackendUrl = process.env.JAVA_BACKEND_URL || "http://localhost:8080";
+
+if (useJavaBackend) {
+  // @ts-expect-error - rewrites is valid in NextConfig but type may not include it
+  nextConfig.rewrites = async () => ({
+    beforeFiles: [
+      {
+        source: "/api/:path*",
+        destination: `${javaBackendUrl}/api/:path*`,
+      },
+    ],
+  });
+}
+
 export default nextConfig;

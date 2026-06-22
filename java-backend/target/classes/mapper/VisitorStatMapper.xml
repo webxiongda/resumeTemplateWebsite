@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.portfolio.mapper.VisitorStatMapper">
+
+    <resultMap id="visitorStatResultMap" type="VisitorStat">
+        <id property="id" column="id"/>
+        <result property="count" column="count"/>
+    </resultMap>
+
+    <!-- ── 查询单行 ─────────────────────────────────────────── -->
+    <select id="findById" resultMap="visitorStatResultMap">
+        SELECT id, count FROM visitor_stat WHERE id = #{id}
+    </select>
+
+    <!-- ── 原子加一 ──────────────────────────────────────────
+         这是整个后端最关键的 SQL 语句之一。
+         用 count = count + 1 代替先读后写，
+         避免了并发场景下的竞态条件（Race Condition）。
+         ────────────────────────────────────────────────────── -->
+    <update id="incrementCount">
+        UPDATE visitor_stat SET count = count + 1 WHERE id = #{id}
+    </update>
+
+    <!-- ── 初始化行 ──────────────────────────────────────────
+         INSERT OR IGNORE 是 MySQL 的方言：
+         - 如果 id=1 的行不存在，插入 (1, 0)
+         - 如果已存在，什么都不做（不会报错）
+         这保证了幂等性（执行多少次结果都一样）。
+         ────────────────────────────────────────────────────── -->
+    <insert id="initRow" parameterType="VisitorStat">
+        INSERT IGNORE INTO visitor_stat (id, count) VALUES (#{id}, #{count})
+    </insert>
+
+</mapper>

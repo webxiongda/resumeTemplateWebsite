@@ -142,7 +142,7 @@ body {
   animation: none;
 }
 ::view-transition-new(root) {
-  animation: vt-theme-reveal 0.5s ease-in-out;
+  animation: vt-theme-reveal 0.35s ease-out;
 }
 @keyframes vt-theme-reveal {
   from {

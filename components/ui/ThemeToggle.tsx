@@ -33,26 +33,8 @@ export function ThemeToggle() {
         localStorage.setItem("theme", next);
       } catch {}
     };
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => void;
-    };
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reduced || !doc.startViewTransition) {
-      run();
-      return;
-    }
-    // 从点击点做圆形扩散切换主题
-    const root = document.documentElement;
-    const r = Math.hypot(
-      Math.max(e.clientX, window.innerWidth - e.clientX),
-      Math.max(e.clientY, window.innerHeight - e.clientY),
-    );
-    root.style.setProperty("--vt-x", `${e.clientX}px`);
-    root.style.setProperty("--vt-y", `${e.clientY}px`);
-    root.style.setProperty("--vt-r", `${r}px`);
-    doc.startViewTransition(run);
+    // 直接切换，无动画
+    run();
   }
 
   return (

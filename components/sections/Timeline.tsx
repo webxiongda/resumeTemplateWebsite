@@ -77,7 +77,7 @@ export function Timeline() {
         / {t("职业轨迹", "Career")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t("七年 · 四段经历", "Seven years · Four chapters")}
+        {t("七年 · 三段经历", "Seven years · Three chapters")}
       </h2>
 
       <div ref={rootRef} className="relative mt-14 pl-8 sm:pl-10">

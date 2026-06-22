@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ============================================================
+         Spring Boot 父工程（Parent POM）
+         所有 Spring Boot 项目的"祖宗配置"，统一管理依赖版本。
+         只要指定了 parent = spring-boot-starter-parent，就不用写
+         Spring 相关依赖的 version 了，它自动帮你管好。
+         ============================================================ -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.3</version>
+        <relativePath/>
+    </parent>
+
+    <!-- ============================================================
+         项目基本信息
+         groupId   = 公司/组织的域名倒写（com.xxx）
+         artifactId = 项目名（通常就是 jar 包名）
+         version    = 版本号
+         ============================================================ -->
+    <groupId>com.portfolio</groupId>
+    <artifactId>portfolio-backend</artifactId>
+    <version>1.0.0</version>
+    <name>portfolio-backend</name>
+    <description>个人简历站后端 API — Spring Boot 3.4 + MyBatis + MySQL</description>
+
+    <properties>
+        <!-- 编译目标：Java 21（LTS 长期支持版，企业标配） -->
+        <java.version>21</java.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- ── Spring Boot Web ────────────────────────────────────
+             这是 Spring Boot 最核心的起步依赖。
+             包含了：
+               - Spring MVC（REST API 开发框架）
+               - 内嵌 Tomcat（Web 服务器，不需要额外安装）
+               - Jackson（JSON 序列化/反序列化）
+             一句话：有了它，你就能写 REST 接口了。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ── Validation 参数校验 ───────────────────────────────
+             提供了 @NotBlank、@Email、@Size 等注解，
+             让你在 Controller 里一行代码都不用写就能校验请求参数。
+             比如：如果用户没传 name 字段，自动返回 400 错误。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ── MyBatis Spring Boot Starter ───────────────────────
+             MyBatis 的 Spring Boot 集成包。
+             功能：
+               - 自动扫描 @Mapper 接口
+               - 自动管理 SqlSession
+               - 自动加载 Mapper XML 文件
+             最流行的国产 ORM 框架，SQL 写在 XML 里，
+             比 JPA/Hibernate 更灵活，方便 DBA review SQL。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter</artifactId>
+            <version>3.0.4</version>
+        </dependency>
+
+        <!-- ── MySQL JDBC 驱动 ──────────────────────────────────
+             MySQL 官方提供的 JDBC 驱动，让 Java 能连上 MySQL。
+             scope = runtime 表示只在运行时需要，编译时不需要。
+             注意：这是 MySQL 8.x 的驱动，类名是 com.mysql.cj.jdbc.Driver。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ── HikariCP 连接池 ──────────────────────────────────
+             数据库连接池，用于复用数据库连接。
+             Spring Boot 默认就用 HikariCP，它是业内最快的连接池。
+             不用任何配置就能跑，但我们可以调优连接数等参数。
+             这里显式声明是为了方便以后升级版本。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+        </dependency>
+
+        <!-- ── Lombok ───────────────────────────────────────────
+             神器！通过注解自动生成 getter/setter/toString/构造方法。
+             比如在类上写 @Data，就等于写了十几个方法。
+             但注意：需要 IDE 安装 Lombok 插件才能识别。
+             optional = true 表示其他项目引用本项目时不会传递。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ── 单元测试 ─────────────────────────────────────────
+             Spring Boot Test：JUnit 5 + Mockito + AssertJ
+             每个 Java 项目必备，测试是专业开发的标志。
+             ──────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- MyBatis 测试支持 -->
+        <dependency>
+            <groupId>org.mybatis.spring.boot</groupId>
+            <artifactId>mybatis-spring-boot-starter-test</artifactId>
+            <version>3.0.4</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- ── Maven 编译插件 ────────────────────────────────
+                 配置 Java 版本和 Lombok 注解处理器。
+                 注解处理器（annotation processor）在编译时生成代码，
+                 Lombok 就是用它生成 getter/setter 的。
+                 ──────────────────────────────────────────────── -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+
+            <!-- ── Spring Boot Maven 打包插件 ───────────────────
+                 作用：
+                   1. 把项目打包成可执行的 fat JAR（内含 Tomcat）
+                   2. 自动配置 MANIFEST.MF 的 Main-Class
+                   3. 支持 mvn spring-boot:run 直接启动
+                 产出的 JAR 可以直接 java -jar 运行，不需要额外部署。
+                 ──────────────────────────────────────────────── -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Lombok 只在编译时需要，打包时排除 -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
