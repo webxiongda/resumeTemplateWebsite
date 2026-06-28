@@ -45,3 +45,9 @@ next-env.d.ts
 *.db
 *.db-journal
 /app/generated/
+
+# java build output
+/java-backend/target/
+
+# IDE
+.vscode/
