@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 // 与 app/page.tsx 的 section id 一一对应（按滚动顺序）
 const SECTIONS = [
@@ -10,6 +11,7 @@ const SECTIONS = [
   { id: "skills", zh: "技能", en: "Skills" },
   { id: "timeline", zh: "轨迹", en: "Career" },
   { id: "playground", zh: "闯关", en: "Journey" },
+  { id: "projects", zh: "项目", en: "Projects" },
   { id: "panel", zh: "数据", en: "Data" },
   { id: "ask", zh: "问 AI", en: "Ask AI" },
   { id: "contact", zh: "联系", en: "Contact" },
@@ -77,32 +79,30 @@ export function SectionNav() {
       >
         {SECTIONS.map((s) => {
           const on = active === s.id;
+          const label = t(s.zh, s.en);
           return (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => go(s.id)}
-              aria-label={t(s.zh, s.en)}
-              aria-current={on ? "true" : undefined}
-              className="group flex items-center gap-2"
-            >
-              <span
-                className={`font-mono text-[10px] tracking-wide transition-opacity ${
-                  on
-                    ? "text-accent-glow opacity-100"
-                    : "text-fg-muted opacity-0 group-hover:opacity-100"
-                }`}
-              >
-                {t(s.zh, s.en)}
-              </span>
-              <span
-                className={`h-2 w-2 rounded-full border transition-all ${
-                  on
-                    ? "scale-125 border-accent bg-accent shadow-[0_0_10px_var(--accent-glow)]"
-                    : "border-fg-muted/50 group-hover:border-accent"
-                }`}
-              />
-            </button>
+            <Tooltip key={s.id}>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={() => go(s.id)}
+                  aria-label={label}
+                  aria-current={on ? "true" : undefined}
+                  className="group flex h-6 w-6 items-center justify-center"
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full border transition-all ${
+                      on
+                        ? "scale-125 border-accent bg-accent shadow-[0_0_10px_var(--accent-glow)]"
+                        : "border-fg-muted/50 group-hover:border-accent"
+                    }`}
+                  />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="left" align="center">
+                {label}
+              </TooltipContent>
+            </Tooltip>
           );
         })}
       </nav>

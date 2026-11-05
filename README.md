@@ -7,8 +7,11 @@
 | 层 | 选型 |
 |---|---|
 | 框架 | Next.js 16（App Router）+ TypeScript（strict） |
-| 样式 | Tailwind CSS v4 |
+| 样式 | Tailwind CSS v4（自定义 token 单一来源） |
+| UI 组件 | shadcn/ui 风格源码内联（`components/ui/`：Button / Dialog / Popover / Tooltip / Slider） |
+| 图标 | Lucide |
 | 动画 | Motion + GSAP + Lenis |
+| 状态 | zustand（主题 / 背景音乐 / 终端开关）+ React Context（语言内容层） |
 | 后端 | Next.js API Routes（Node runtime） |
 | 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
 | AI 问答 | DeepSeek V4-Pro（思考模式，OpenAI 兼容，流式） |
@@ -17,6 +20,9 @@
 ## 架构决策
 
 - **内容唯一数据源**：所有文案来自 [`content/resume.ts`](content/resume.ts)，组件不硬编码文案；AI system prompt 也由它序列化（`lib/ai-context.ts`）。
+- **设计 token 单一来源**：`app/globals.css` 的 `--bg/--fg/--accent` 是唯一配色来源；shadcn 语义变量（`--primary/--card/--popover/--muted/--ring`）全部指向它们，组件源码不写死颜色。`dark:` 变体通过 `@custom-variant` 绑定 `[data-theme="dark"]`。
+- **组件源码可控**：`components/ui/` 里的 Button / Dialog / Popover / Tooltip / Slider 是内联的 shadcn 风格源码，可直接改；`components.json` 指向 `@/components/ui`，后续可用 `npx shadcn add` 增量添加。
+- **不引入无场景依赖**：`react-resizable-panels`（本站无分栏工作区）与 `dnd-kit`（简历内容无拖拽语义）暂不安装，避免空壳依赖。
 - **优雅降级是一等公民**：缺 `DEEPSEEK_API_KEY` → AI 演示模式；缺 `GITHUB_USERNAME` → 隐藏 GitHub 面板；缺 `RESEND_API_KEY` → 联系/邮件静默降级；DB 不可用 → 返回空数据而非崩溃。
 - **可访问性**：全局 `prefers-reduced-motion` context（`useSyncExternalStore`），每个特效组件据此关闭/简化动画；另有全局 CSS 兜底。
 - **性能**：动画只用 transform/opacity；粒子背景用 2D canvas 而非 three.js 以保 Lighthouse；重特效按需挂载。
@@ -34,6 +40,26 @@ cp .env.example .env        # 按需填写 DEEPSEEK_API_KEY / GITHUB_USERNAME �
 npm install                 # postinstall 自动 prisma generate
 npx prisma migrate dev      # 初始化 SQLite
 npm run dev                 # http://localhost:3000
+```
+
+## 测试
+
+```bash
+npm test        # 端到端：真实构建 + 起两个服务实例（演示模式 / 全量配置）+ mock 上游
+npm run lint    # ESLint
+npx tsc --noEmit
+```
+
+`tests/e2e.test.mjs` 会先用 `NEXT_DIST_DIR=.next-e2e` 做一次生产构建，再用不同环境变量起两个 `next start` 实例，并用本地 mock 顶替 Resend / DeepSeek：
+
+- 覆盖页面 SSR、元信息、sitemap/robots、OG 图片、404；
+- 覆盖 `/api/visitors`、`/api/guestbook`（提交 → 审核 → 展示 + 鉴权 + 限流）、`/api/contact`（发信 / demo / fallback）、`/api/chat`（真实流式 / 演示 / 限流）；
+- 全程不依赖真实密钥与外网。
+
+Java 后端（可选，`USE_JAVA_BACKEND=true` 时启用）另有一套契约测试：
+
+```bash
+cd java-backend && mvn test     # 需要 JDK 21
 ```
 
 ## 部署（阿里云 ECS + PM2）
@@ -59,4 +85,6 @@ PORT=8083 pm2 start "node .next/standalone/server.js" --name portfolio
 
 ## 环境变量
 
-见 [`.env.example`](.env.example)。`DATABASE_URL` / `SITE_URL` / `DEEPSEEK_API_KEY` / `GITHUB_USERNAME` / `GITHUB_TOKEN` / `RESEND_API_KEY` / `ADMIN_API_KEY`。
+见 [`.env.example`](.env.example)。`DATABASE_URL` / `SITE_URL` / `DEEPSEEK_API_KEY` / `GITHUB_USERNAME` / `GITHUB_TOKEN` / `ADMIN_API_KEY`。
+
+联系表单发信需要 **`RESEND_API_KEY` + `CONTACT_TO_EMAIL` 同时配置**，否则接口走演示模式（访客仍看到成功，内容只进服务端日志）。`CONTACT_FROM_EMAIL` 默认 `onboarding@resend.dev`——Resend 的测试发件人只能投递给注册账号本人邮箱，正式对外发信必须先验证自有域名。`RESEND_API_URL` 可指向本地 mock，便于端到端测试。

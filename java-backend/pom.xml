@@ -96,18 +96,6 @@
             <artifactId>HikariCP</artifactId>
         </dependency>
 
-        <!-- ── Lombok ───────────────────────────────────────────
-             神器！通过注解自动生成 getter/setter/toString/构造方法。
-             比如在类上写 @Data，就等于写了十几个方法。
-             但注意：需要 IDE 安装 Lombok 插件才能识别。
-             optional = true 表示其他项目引用本项目时不会传递。
-             ──────────────────────────────────────────────────── -->
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
-
         <!-- ── 单元测试 ─────────────────────────────────────────
              Spring Boot Test：JUnit 5 + Mockito + AssertJ
              每个 Java 项目必备，测试是专业开发的标志。
@@ -131,9 +119,8 @@
     <build>
         <plugins>
             <!-- ── Maven 编译插件 ────────────────────────────────
-                 配置 Java 版本和 Lombok 注解处理器。
-                 注解处理器（annotation processor）在编译时生成代码，
-                 Lombok 就是用它生成 getter/setter 的。
+                 只声明 Java 版本。本项目 DTO/Entity 全部手写 getter/setter，
+                 不引入 Lombok，避免注解处理器与 JDK 21 版本漂移导致编译失败。
                  ──────────────────────────────────────────────── -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -141,12 +128,6 @@
                 <configuration>
                     <source>${java.version}</source>
                     <target>${java.version}</target>
-                    <annotationProcessorPaths>
-                        <path>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </path>
-                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 
@@ -160,15 +141,7 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <configuration>
-                    <!-- Lombok 只在编译时需要，打包时排除 -->
-                    <excludes>
-                        <exclude>
-                            <groupId>org.projectlombok</groupId>
-                            <artifactId>lombok</artifactId>
-                        </exclude>
-                    </excludes>
-                </configuration>
+
             </plugin>
         </plugins>
     </build>

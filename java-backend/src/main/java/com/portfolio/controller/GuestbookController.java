@@ -59,9 +59,10 @@ public class GuestbookController {
      * @return 留言列表（JSON 数组）
      */
     @GetMapping
-    public ResponseEntity<List<GuestbookEntryDTO>> getEntries() {
+    public ResponseEntity<Map<String, Object>> getEntries() {
         List<GuestbookEntryDTO> entries = guestbookService.getApprovedEntries();
-        return ResponseEntity.ok(entries);
+        // 与前端（及 Next.js 实现）保持一致：{ ok, entries }
+        return ResponseEntity.ok(Map.of("ok", true, "entries", entries));
     }
 
     /**
@@ -81,12 +82,12 @@ public class GuestbookController {
     @PostMapping
     public ResponseEntity<Map<String, Object>> createEntry(@Valid @RequestBody GuestbookRequest request) {
         GuestbookEntryDTO entry = guestbookService.createEntry(request);
+        // 前端只读 ok/pending：新留言默认待审核，不直接公开
         return ResponseEntity.status(HttpStatus.CREATED)  // 201 Created
                 .body(Map.of(
-                        "id", entry.getId(),
-                        "name", entry.getName(),
-                        "message", entry.getMessage(),
-                        "createdAt", entry.getCreatedAt()
+                        "ok", true,
+                        "pending", true,
+                        "id", entry.getId()
                 ));
     }
 
@@ -106,33 +107,31 @@ public class GuestbookController {
     @PatchMapping
     public ResponseEntity<Map<String, Object>> approveEntry(
             @RequestBody Map<String, String> body,
-            @RequestHeader("x-admin-key") String adminKey) {
+            @RequestHeader(value = "x-admin-key", required = false) String adminKey) {
 
         // 1. 校验管理员密钥
         if (adminApiKey == null || adminApiKey.isBlank() || !adminApiKey.equals(adminKey)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)  // 403
-                    .body(Map.of("error", "管理员密钥无效"));
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)  // 401
+                    .body(Map.of("ok", false, "error", "无权限"));
         }
 
         // 2. 获取要审核的留言 ID
         String id = body.get("id");
         if (id == null || id.isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("error", "缺少留言 ID"));
+                    .body(Map.of("ok", false, "error", "缺少 id"));
         }
 
         // 3. 执行审核
         try {
             GuestbookEntryDTO entry = guestbookService.approveEntry(id);
             return ResponseEntity.ok(Map.of(
-                    "id", entry.getId(),
-                    "name", entry.getName(),
-                    "message", entry.getMessage(),
-                    "approved", true
+                    "ok", true,
+                    "entry", entry
             ));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)  // 404
-                    .body(Map.of("error", e.getMessage()));
+                    .body(Map.of("ok", false, "error", "更新失败（id 可能不存在）"));
         }
     }
 }

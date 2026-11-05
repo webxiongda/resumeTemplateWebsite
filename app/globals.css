@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 /* ============================================================
    Design Tokens — 工程师审美 "clean but alive"
@@ -15,6 +16,25 @@
 
   --background: var(--bg);
   --foreground: var(--fg);
+
+  /* ── shadcn 语义层：全部复用上面的自定义 token，不引入第二套配色 ── */
+  --card: var(--bg-elevated);
+  --card-foreground: var(--fg);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--fg);
+  --primary: var(--accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--bg-elevated);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg-elevated);
+  --muted-foreground: var(--fg-muted);
+  /* shadcn 的 accent 是 hover 底色，和本项目的强调色同名冲突，改叫 surface-hover */
+  --surface-hover: rgba(99, 102, 241, 0.08);
+  --surface-hover-foreground: var(--fg);
+  --destructive: #ef4444;
+  --input: var(--border);
+  --ring: var(--accent);
+  --radius: 0.75rem;
 }
 
 /* 用户手动切换后的暗色模式 */
@@ -26,7 +46,15 @@
   --fg-muted: #8a8a9a; /* 次要文字 */
   --background: var(--bg);
   --foreground: var(--fg);
+
+  --surface-hover: rgba(129, 140, 248, 0.12);
+  --muted: #1b1b25;
+  --secondary: #1b1b25;
+  --input: rgba(255, 255, 255, 0.14);
 }
+
+/* shadcn 组件的 dark: 变体跟随项目的 data-theme，而不是 tailwind 默认的 .dark 类 */
+@custom-variant dark ([data-theme="dark"] &);
 
 @theme inline {
   --color-bg: var(--bg);
@@ -39,6 +67,23 @@
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-hover-foreground: var(--surface-hover-foreground);
+  --color-destructive: var(--destructive);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

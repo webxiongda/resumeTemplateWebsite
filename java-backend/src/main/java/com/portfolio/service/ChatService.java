@@ -1,17 +1,23 @@
 package com.portfolio.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.portfolio.dto.ChatRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * ================================================================
@@ -40,8 +46,9 @@ public class ChatService {
 
     private static final Logger log = LoggerFactory.getLogger(ChatService.class);
 
-    /** DeepSeek API 地址 */
-    private static final String DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions";
+    /** DeepSeek API 地址（可用 DEEPSEEK_API_URL 覆盖为本地 mock） */
+    @Value("${deepseek.api-url:https://api.deepseek.com/chat/completions}")
+    private String deepseekApiUrl;
 
     /**
      * API 密钥，从环境变量读取
@@ -50,42 +57,37 @@ public class ChatService {
     @Value("${deepseek.api-key}")
     private String deepseekApiKey;
 
+    /** 简历快照解析器与缓存（内容来自 content/resume.ts 的导出） */
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private volatile JsonNode resumeCache;
+
     /**
-     * 流式返回 AI 回答
-     *
-     * 这个方法在独立的线程中执行（见 ChatController），
-     * 所以不会阻塞 Tomcat 的工作线程。
+     * 流式返回 AI 回答（纯文本增量，与 Next.js 版 /api/chat 契约一致）
      *
      * 工作流程：
-     *   1. 有 API Key → 调用 DeepSeek API，流式转发响应
-     *   2. 无 API Key → 发送预设的演示回答
+     *   1. 有 API Key → 调用 DeepSeek API，流式转发最终答案
+     *   2. 无 API Key → 推送预设的演示回答
+     *   3. 上游失败 → 推送一句提示，HTTP 仍为 200
      *
      * @param request 用户发送的消息
-     * @param emitter SSE 发射器（用于向客户端推送数据）
+     * @return 由 Spring MVC 异步写出的响应体
      */
-    public void streamResponse(ChatRequest request, SseEmitter emitter) {
-        String apiKey = deepseekApiKey;
-
-        if (apiKey == null || apiKey.isBlank()) {
-            // ── 演示模式 ────────────────────────────────────
-            sendDemoResponse(request, emitter);
-            return;
-        }
-
-        // ── 真实模式：调用 DeepSeek API ────────────────────
-        try {
-            callDeepSeekApi(request.getMessage(), apiKey, emitter);
-        } catch (Exception e) {
-            log.error("DeepSeek API 调用失败", e);
-            try {
-                emitter.send(SseEmitter.event()
-                        .name("error")
-                        .data("{\"error\":\"AI 服务暂时不可用，请稍后重试。\"}"));
-            } catch (Exception ex) {
-                // 如果发送错误消息也失败了，就算了
+    public StreamingResponseBody streamResponse(ChatRequest request) {
+        return output -> {
+            String apiKey = deepseekApiKey;
+            if (apiKey == null || apiKey.isBlank()) {
+                output.write(demoAnswerFor(request.getMessage()).getBytes(StandardCharsets.UTF_8));
+                output.flush();
+                return;
             }
-            emitter.complete();
-        }
+            try {
+                callDeepSeekApi(request.getMessage(), apiKey, output);
+            } catch (Exception e) {
+                log.error("DeepSeek API 调用失败", e);
+                output.write("AI 服务暂时不可用，请稍后重试。".getBytes(StandardCharsets.UTF_8));
+                output.flush();
+            }
+        };
     }
 
     /**
@@ -100,28 +102,29 @@ public class ChatService {
      *
      * @param message  用户消息
      * @param apiKey   API 密钥
-     * @param emitter  SSE 发射器
+     * @param output   响应输出流（逐块写出纯文本增量）
      */
-    private void callDeepSeekApi(String message, String apiKey, SseEmitter emitter) throws Exception {
+    private void callDeepSeekApi(String message, String apiKey, OutputStream output) throws Exception {
         // 1. 构建系统提示词
         String systemPrompt = buildSystemPrompt();
 
         // 2. 构建请求体（JSON 格式）
         String requestBody = String.format("""
                 {
-                    "model": "deepseek-chat",
+                    "model": "deepseek-flash",
                     "messages": [
                         {"role": "system", "content": "%s"},
                         {"role": "user", "content": "%s"}
                     ],
                     "stream": true,
-                    "temperature": 0.7,
+                    "thinking": {"type": "enabled"},
+                    "reasoning_effort": "high",
                     "max_tokens": 2048
                 }
                 """, escapeJson(systemPrompt), escapeJson(message));
 
         // 3. 建立 HTTP 连接
-        URI uri = URI.create(DEEPSEEK_API_URL);
+        URI uri = URI.create(deepseekApiUrl);
         HttpURLConnection connection = (HttpURLConnection) uri.toURL().openConnection();
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Authorization", "Bearer " + apiKey);
@@ -143,10 +146,9 @@ public class ChatService {
                             : "".getBytes(),
                     StandardCharsets.UTF_8);
             log.error("DeepSeek API 错误 {}: {}", responseCode, errorBody);
-            emitter.send(SseEmitter.event()
-                    .name("error")
-                    .data("{\"error\":\"AI 服务错误 (" + responseCode + ")\"}"));
-            emitter.complete();
+            output.write(("AI 服务暂时不可用（" + responseCode + "），请稍后重试。")
+                    .getBytes(StandardCharsets.UTF_8));
+            output.flush();
             return;
         }
 
@@ -160,112 +162,195 @@ public class ChatService {
 
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.startsWith("data: ")) {
-                    String data = line.substring(6).trim();  // 去掉 "data: " 前缀
-                    if ("[DONE]".equals(data)) {
-                        emitter.send(SseEmitter.event().name("done").data("[DONE]"));
-                        break;  // 结束标志，退出循环
-                    }
-                    // 转发数据块到前端
-                    emitter.send(SseEmitter.event().name("message").data(data));
+                if (!line.startsWith("data: ")) continue;
+                String data = line.substring(6).trim();  // 去掉 "data: " 前缀
+                if ("[DONE]".equals(data)) break;         // 结束标志，退出循环
+
+                // 只取最终答案 delta.content，不把 reasoning_content 暴露给前端
+                String delta = extractContent(data);
+                if (delta != null && !delta.isEmpty()) {
+                    output.write(delta.getBytes(StandardCharsets.UTF_8));
+                    output.flush();
                 }
             }
         }
 
-        // 7. 告诉前端传输完成
-        emitter.complete();
-    }
-
-    /**
-     * ── 演示模式 ─────────────────────────────────────────────
-     *
-     * 没配置 API Key 时，根据用户消息返回预设回答。
-     * 这样即使没有 AI 的 API Key，网站功能也是完整的。
-     *
-     * 演示回答是写死在代码里的中文字符串。
-     *
-     * @param request  用户消息
-     * @param emitter  SSE 发射器
-     */
-    private void sendDemoResponse(ChatRequest request, SseEmitter emitter) {
-        try {
-            // 获取预设回答
-            String answer = demoAnswerFor(request.getMessage());
-
-            // 模拟 AI 的响应格式，拼成一个完整的 SSE 消息
-            String fakeChunk = "{\"choices\":[{\"delta\":{\"content\":\""
-                    + escapeJson(answer) + "\"},\"index\":0}]}";
-
-            emitter.send(SseEmitter.event().name("message").data(fakeChunk));
-            emitter.send(SseEmitter.event().name("done").data("[DONE]"));
-            emitter.complete();
-        } catch (Exception e) {
-            log.error("演示模式回答失败", e);
-            emitter.completeWithError(e);
-        }
+        // 7. 关闭连接由 Spring MVC 处理
     }
 
     /**
      * ── 构建系统提示词 ─────────────────────────────────────
      *
-     * 系统提示词（System Prompt）告诉 AI 它是什么身份、
-     * 应该怎么回答问题。
-     *
-     * 这是 AI 对话中最关键的设置。
-     * 好的系统提示词 = 好的 AI 回答质量。
+     * 提示词由 classpath:resume.json 序列化而来（该文件由 `npm run resume:export`
+     * 从 content/resume.ts 生成），保证 AI 不会编造简历里没有的经历。
      *
      * @return 系统提示词字符串
      */
     private String buildSystemPrompt() {
-        return """
-                You are a helpful AI assistant embedded in Xiong Kuobiao's personal portfolio website.
+        JsonNode root = loadResume();
+        if (root == null) {
+            return "你是个人技术品牌站的 AI 助手。只能基于已知简历信息回答，不确定时坦承不知道。";
+        }
 
-                About Xiong Kuobiao (熊阔彪):
-                - Role: Full-stack Developer with 5+ years of experience
-                - Location: China
-                - Tech Stack: React, Next.js, TypeScript, Node.js, Java Spring Boot, Python, Go
-                - Cloud: AWS (EC2, S3, Lambda), Alibaba Cloud (ECS, OSS), Docker, Nginx
-                - Interests: Web development, system design, open source, AI/LLM applications
-                - Languages: Chinese (native), English (professional working proficiency)
+        JsonNode profile = root.path("profile");
+        StringBuilder sb = new StringBuilder();
+        sb.append("你是「").append(profile.path("name").asText("")).append("」个人技术品牌站上的 AI 助手，")
+          .append("负责基于他的简历回答访客（多为招聘方）的提问。\n\n");
 
-                Rules:
-                1. Answer questions about Xiong professionally and concisely.
-                2. For technical questions, provide practical, modern solutions.
-                3. Be helpful and friendly. You can use Chinese or English based on the user's language.
-                4. If asked about something outside your scope, politely redirect to the portfolio content.
-                5. Keep responses under 500 words.
-                """;
+        sb.append("【个人信息】\n")
+          .append("姓名：").append(profile.path("name").asText("")).append('\n')
+          .append("求职意向：").append(profile.path("objective").asText("")).append('\n')
+          .append("经验年限：").append(profile.path("yearsOfExperience").asText("")).append('\n')
+          .append("所在城市：").append(profile.path("location").asText("")).append('\n')
+          .append("学历：").append(profile.path("education").asText("")).append('\n')
+          .append("一句话简介：").append(profile.path("summary").asText("")).append("\n\n");
+
+        sb.append("【技能矩阵】\n");
+        root.path("skills").fields().forEachRemaining(entry -> {
+            sb.append("- ").append(entry.getKey()).append("：");
+            List<String> items = new ArrayList<>();
+            entry.getValue().forEach(node -> items.add(node.asText()));
+            sb.append(String.join("、", items)).append('\n');
+        });
+        sb.append('\n');
+
+        sb.append("【工作经历与项目】\n");
+        for (JsonNode exp : root.path("experience")) {
+            sb.append("- ").append(exp.path("company").asText(""))
+              .append("｜").append(exp.path("role").asText(""))
+              .append("｜").append(exp.path("period").asText(""))
+              .append("｜方向：").append(exp.path("focus").asText("")).append('\n');
+            for (JsonNode project : exp.path("projects")) {
+                List<String> stack = new ArrayList<>();
+                project.path("stack").forEach(node -> stack.add(node.asText()));
+                List<String> contributions = new ArrayList<>();
+                project.path("contributions").forEach(node -> contributions.add(node.asText()));
+                sb.append("    · ").append(project.path("name").asText(""))
+                  .append("（").append(String.join("、", stack)).append("）：")
+                  .append(project.path("summary").asText(""))
+                  .append(" 主要工作：").append(String.join("；", contributions)).append('\n');
+            }
+        }
+        sb.append('\n');
+
+        sb.append("【核心亮点】\n");
+        for (JsonNode strength : root.path("strengths")) {
+            sb.append("- ").append(strength.path("title").asText(""))
+              .append("：").append(strength.path("desc").asText("")).append('\n');
+        }
+
+        sb.append("""
+
+                【回答规则】
+                1. 只能基于以上简历信息回答，不要编造简历里没有的经历、公司或技能。
+                2. 如果问题超出简历范围（如具体薪资期望、未提及的技术细节），坦诚说明简历中没有相关信息，可建议直接联系本人。
+                3. 回答用中文，简洁专业，控制在 3-5 句话以内，必要时用要点。
+                4. 以第三人称或客观口吻介绍，语气自信但不浮夸。
+                """);
+        return sb.toString();
+    }
+
+    /** 读取并缓存 resume.json；缺失或解析失败时返回 null（调用方走兜底提示词）。 */
+    private JsonNode loadResume() {
+        if (resumeCache != null) return resumeCache;
+        try (InputStream in = getClass().getResourceAsStream("/resume.json")) {
+            if (in == null) {
+                log.warn("未找到 resume.json，请先运行 npm run resume:export");
+                return null;
+            }
+            resumeCache = objectMapper.readTree(in);
+            return resumeCache;
+        } catch (Exception e) {
+            log.error("读取 resume.json 失败", e);
+            return null;
+        }
     }
 
     /**
      * ── 演示模式预设回答 ─────────────────────────────────
      *
-     * 根据用户消息中的关键词返回对应的预设回答。
-     *
-     * 关键词匹配规则（从精确到模糊）：
-     *   - 包含"你好/hello/hi" → 打招呼
-     *   - 包含"技能/skill/技术" → 展示技能
-     *   - 包含"项目/project/经历" → 展示项目经验
-     *   - 其他 → 默认回答
+     * 未配置 API Key 时按关键词返回基于真实简历的预设回答，
+     * 与 Next.js 版 lib/ai-context.ts 的口径保持一致。
      *
      * @param message 用户消息
      * @return 预设回答
      */
     private String demoAnswerFor(String message) {
-        // 转小写方便匹配
-        String msg = message.toLowerCase();
+        String msg = message == null ? "" : message.trim();
+        String lower = msg.toLowerCase();
 
-        if (msg.contains("你好") || msg.contains("hello") || msg.contains("hi")) {
-            return "你好！我是熊阔彪的个人 AI 助手。我可以帮你了解关于他的技能、项目经历，或者回答技术问题。请问有什么可以帮你的？";
+        if (msg.contains("鸿蒙") || lower.contains("harmony")) {
+            return "会。熊阔彪在哈啰小哈换电的多端合一业务中，让一套代码运行在微信/支付宝小程序、mPaaS、H5 和鸿蒙 App 上，"
+                    + "处理过鸿蒙容器的 API、生命周期与返回行为差异。";
         }
-        if (msg.contains("技能") || msg.contains("skill") || msg.contains("技术")) {
-            return "熊阔彪的核心技能包括：\n\n- **前端**: React / Next.js / TypeScript / Tailwind CSS\n- **后端**: Java Spring Boot / Node.js / Python / Go\n- **数据库**: MySQL / PostgreSQL / SQLite / Prisma\n- **云服务**: AWS (EC2, S3, Lambda) / 阿里云 (ECS, OSS) / Docker / Nginx\n- **工具**: Git / CI-CD / Linux 运维\n\n他有 5 年以上全栈开发经验，擅长从零搭建和部署完整的 Web 应用。";
+        if (msg.contains("AI") || msg.contains("ai") || msg.contains("提效") || msg.contains("agent")) {
+            return "他在团队落地了 AI + Agent 研发工作流，覆盖 PRD 分析、技术方案、任务拆解、AI Coding、测试用例补全到 CR 报告的完整链路，"
+                    + "常用 Claude Code、Codex、DeepSeek 等工具。";
         }
-        if (msg.contains("项目") || msg.contains("project") || msg.contains("经历")) {
-            return "熊阔彪的代表项目包括：\n\n1. **AI 智能招聘平台** — 基于 LLM 的简历解析与岗位匹配系统\n2. **实时协作白板** — WebSocket + Canvas 的多人在线协作工具\n3. **微服务监控平台** — 分布式系统的实时监控与告警系统\n\n详细信息和更多项目可以去页面上的 Projects 板块查看！";
+        if (msg.contains("擅长") || msg.contains("技能") || msg.contains("技术") || lower.contains("skill")) {
+            return "多端合一与 C 端业务：基于 Taro 封装支付、登录、跳转、导航、授权、缓存等跨端核心链路，"
+                    + "同时具备 React18 复杂中后台与移动端的性能优化和工程化经验。";
         }
-        // 默认回答
-        return "感谢你的提问！我是熊阔彪的个人 AI 助手。我可以回答关于他的技能、项目经历、技术栈等方面的问题。请问你想了解什么具体内容？";
+        if (msg.contains("项目") || msg.contains("经历") || lower.contains("project")) {
+            JsonNode root = loadResume();
+            if (root != null) {
+                StringBuilder sb = new StringBuilder("他的代表项目包括：\n");
+                for (JsonNode exp : root.path("experience")) {
+                    for (JsonNode project : exp.path("projects")) {
+                        sb.append("- ").append(project.path("name").asText(""))
+                          .append("（").append(exp.path("company").asText("")).append("）\n");
+                    }
+                }
+                return sb.append("\n详细链路可以看页面上的「项目闯关」和 Projects 板块。").toString();
+            }
+        }
+        return "当前为演示模式（未配置 AI 服务）。你可以点击上方示例问题查看预设回答，或直接通过页面底部的方式联系熊阔彪本人。";
+    }
+
+    /**
+     * 从上游 SSE 的 data 行里取出最终答案增量 delta.content。
+     * 没有 content（例如只有 reasoning_content 的推理片段）时返回 null。
+     *
+     * @param data 形如 {"choices":[{"delta":{"content":"你好"},"index":0}]}
+     * @return 增量文本；解析失败或无内容时为 null
+     */
+    private String extractContent(String data) {
+        int key = data.indexOf("\"content\"");
+        if (key < 0) return null;
+
+        int colon = data.indexOf(':', key + 9);
+        if (colon < 0) return null;
+
+        int start = colon + 1;
+        while (start < data.length() && Character.isWhitespace(data.charAt(start))) start++;
+        if (start >= data.length() || data.charAt(start) != '"') return null;
+
+        StringBuilder out = new StringBuilder();
+        for (int i = start + 1; i < data.length(); i++) {
+            char c = data.charAt(i);
+            if (c == '\\' && i + 1 < data.length()) {
+                char next = data.charAt(++i);
+                switch (next) {
+                    case 'n' -> out.append('\n');
+                    case 'r' -> out.append('\r');
+                    case 't' -> out.append('\t');
+                    case 'b' -> out.append('\b');
+                    case 'f' -> out.append('\f');
+                    case 'u' -> {
+                        if (i + 4 < data.length()) {
+                            out.append((char) Integer.parseInt(data.substring(i + 1, i + 5), 16));
+                            i += 4;
+                        }
+                    }
+                    default -> out.append(next);
+                }
+            } else if (c == '"') {
+                return out.toString();
+            } else {
+                out.append(c);
+            }
+        }
+        return null;
     }
 
     /**

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Check } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -103,9 +104,9 @@ export function Contact() {
                     initial={{ scale: 0 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 420, damping: 14 }}
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white"
+                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white"
                   >
-                    ✓
+                    <Check className="size-2.5" strokeWidth={3} />
                   </motion.span>
                   {t("已收到，谢谢你的留言！我会尽快回复。", "Thanks for your message. I will reply soon.")}
                 </motion.p>

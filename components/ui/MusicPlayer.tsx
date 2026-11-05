@@ -1,44 +1,45 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { Volume2, VolumeX } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Slider } from "@/components/ui/slider";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useUiStore } from "@/lib/store";
 
-// 默认安静进入。只有访客主动开启过，才在下次进入时尝试恢复。
-const MUSIC_ENABLED_KEY = "site-music-enabled";
-
-function wantsMusic() {
-  try {
-    return localStorage.getItem(MUSIC_ENABLED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function setMusicEnabled(enabled: boolean) {
-  try {
-    if (enabled) localStorage.setItem(MUSIC_ENABLED_KEY, "1");
-    else localStorage.removeItem(MUSIC_ENABLED_KEY);
-  } catch {}
-}
-
+/**
+ * 背景音乐：播放状态与音量统一放 zustand（跨组件可读、可被命令面板控制）。
+ * 默认安静进入；只有访客主动开启过，下次进入才尝试恢复。
+ */
 export function MusicPlayer() {
   const { t } = useLanguage();
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isVolumeOpen, setIsVolumeOpen] = useState(false);
-  const [volume, setVolume] = useState(0.6);
+  const playing = useUiStore((s) => s.musicPlaying);
+  const volume = useUiStore((s) => s.musicVolume);
+  const hydrated = useUiStore((s) => s.hydrated);
+  const setPlaying = useUiStore((s) => s.setMusicPlaying);
+  const setVolume = useUiStore((s) => s.setMusicVolume);
 
+  // 水合后：同步初始音量，并在访客上次主动开启过时尝试恢复播放
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
-    if (wantsMusic()) void audio.play().catch(() => undefined);
-    return () => audio.pause();
-  }, []);
+    if (!audio || !hydrated) return;
+    const state = useUiStore.getState();
+    audio.volume = state.musicVolume;
+    if (state.musicPlaying) void audio.play().catch(() => setPlaying(false));
+  }, [hydrated, setPlaying]);
 
+  // 音量滑块 -> 实际音频
   useEffect(() => {
-    const audio = audioRef.current;
-    if (audio) audio.volume = volume;
+    if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
   async function togglePlayback() {
@@ -46,22 +47,22 @@ export function MusicPlayer() {
     if (!audio) return;
     if (!audio.paused) {
       audio.pause();
-      setMusicEnabled(false);
+      setPlaying(false);
       return;
     }
     try {
       await audio.play();
-      setMusicEnabled(true);
+      setPlaying(true);
     } catch {
       // 浏览器可能在用户手势前拒绝播放。
+      setPlaying(false);
     }
   }
 
-  function updateVolumeFromPointer(event: React.PointerEvent<HTMLDivElement>) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const nextVolume = 1 - (event.clientY - rect.top) / rect.height;
-    setVolume(Math.min(1, Math.max(0, Number(nextVolume.toFixed(2)))));
-  }
+  const playLabel = playing
+    ? t("关闭背景音乐", "Pause background music")
+    : t("播放背景音乐", "Play background music");
+  const volumeLabel = t("调节背景音乐音量", "Adjust background music volume");
 
   return (
     <>
@@ -70,123 +71,82 @@ export function MusicPlayer() {
         src="/audio/site-theme.mp3"
         loop
         preload="auto"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
       />
       <div className="relative flex items-center gap-2">
-        <button
-          type="button"
-          onClick={togglePlayback}
-          aria-label={
-            isPlaying
-              ? t("关闭背景音乐", "Pause background music")
-              : t("播放背景音乐", "Play background music")
-          }
-          aria-pressed={isPlaying}
-          title={
-            isPlaying
-              ? t("关闭背景音乐", "Pause background music")
-              : t("播放背景音乐", "Play background music")
-          }
-          className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border bg-bg-elevated/80 backdrop-blur transition-all hover:border-rose-300 ${
-            isPlaying
-              ? "border-rose-300/70 bg-rose-400/10 shadow-[0_0_18px_rgba(251,113,133,0.38)]"
-              : "border-border"
-          }`}
-        >
-          <Image
-            src="/images/music-icon.png"
-            alt=""
-            aria-hidden="true"
-            width={34}
-            height={34}
-            priority
-            className={`transition-all duration-300 ${
-              isPlaying
-                ? "scale-110 saturate-100"
-                : "scale-100 saturate-[.72] opacity-80"
-            }`}
-          />
-        </button>
-        <button
-          type="button"
-          onClick={() => setIsVolumeOpen((open) => !open)}
-          aria-label={t("调节背景音乐音量", "Adjust background music volume")}
-          aria-expanded={isVolumeOpen}
-          title={t("调节背景音乐音量", "Adjust background music volume")}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-bg-elevated/80 text-fg-muted backdrop-blur transition-colors hover:border-accent hover:text-fg"
-        >
-          <VolumeIcon muted={volume === 0} />
-        </button>
-        {isVolumeOpen && (
-          <div className="absolute right-0 top-14 flex w-11 flex-col items-center gap-2 rounded-2xl border border-border bg-bg-elevated/90 py-3 shadow-lg backdrop-blur">
-            <span className="font-mono text-[9px] text-fg-muted">
-              {Math.round(volume * 100)}
-            </span>
-            <label className="sr-only" htmlFor="site-music-volume">
-              {t("背景音乐音量", "Background music volume")}
-            </label>
-            <div
-              className="relative h-24 w-4 cursor-pointer touch-none"
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                updateVolumeFromPointer(event);
-              }}
-              onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                  updateVolumeFromPointer(event);
-                }
-              }}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="chromeless"
+              size="floating"
+              onClick={togglePlayback}
+              aria-label={playLabel}
+              aria-pressed={playing}
+              className={`overflow-hidden ${
+                playing
+                  ? "border-rose-300/70 bg-rose-400/10 shadow-[0_0_18px_rgba(251,113,133,0.38)]"
+                  : ""
+              }`}
             >
-              <div className="absolute bottom-0 left-1/2 h-full w-1 -translate-x-1/2 rounded-full bg-border" />
-              <div
-                className="absolute bottom-0 left-1/2 w-1 -translate-x-1/2 rounded-full bg-accent"
-                style={{ height: `${volume * 100}%` }}
+              <Image
+                src="/images/music-icon.png"
+                alt=""
+                aria-hidden="true"
+                width={34}
+                height={34}
+                priority
+                className={`rounded-full transition-all duration-300 ${
+                  playing
+                    ? "scale-110 saturate-100"
+                    : "scale-100 opacity-80 saturate-[.72]"
+                }`}
               />
-              <div
-                className="pointer-events-none absolute left-1/2 h-4 w-4 -translate-x-1/2 translate-y-1/2 rounded-full border-2 border-violet-400 bg-white shadow-[0_0_0_2px_rgba(99,102,241,0.18)]"
-                style={{ bottom: `${volume * 100}%` }}
-              />
-              <input
-                id="site-music-volume"
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={volume}
-                onChange={(event) => setVolume(Number(event.target.value))}
-                className="sr-only"
-              />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{playLabel}</TooltipContent>
+        </Tooltip>
+
+        <Popover>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="chromeless"
+                  size="floating"
+                  aria-label={volumeLabel}
+                >
+                  {volume === 0 ? (
+                    <VolumeX className="size-[18px]" />
+                  ) : (
+                    <Volume2 className="size-[18px]" />
+                  )}
+                </Button>
+              </PopoverTrigger>
+            </TooltipTrigger>
+            <TooltipContent>{volumeLabel}</TooltipContent>
+          </Tooltip>
+
+          <PopoverContent className="w-44">
+            <div className="flex items-center justify-between pb-2 font-mono text-[10px] text-fg-muted">
+              <span>VOL</span>
+              <span className="text-accent-glow">
+                {Math.round(volume * 100)}
+              </span>
             </div>
-          </div>
-        )}
+            <Slider
+              min={0}
+              max={1}
+              step={0.05}
+              value={[volume]}
+              onValueChange={([v]) => setVolume(v ?? 0)}
+              aria-label={volumeLabel}
+            />
+          </PopoverContent>
+        </Popover>
       </div>
     </>
-  );
-}
-
-function VolumeIcon({ muted }: { muted: boolean }) {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M11 5 6 9H3v6h3l5 4z" />
-      {muted ? (
-        <path d="m22 9-6 6M16 9l6 6" />
-      ) : (
-        <>
-          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-          <path d="M18 6a8 8 0 0 1 0 12" />
-        </>
-      )}
-    </svg>
   );
 }

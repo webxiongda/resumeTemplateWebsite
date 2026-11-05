@@ -1,6 +1,9 @@
+import { resume } from "@/content/resume";
+
 /**
- * GitHub 公开数据。GITHUB_USERNAME 为空时返回 null，调用方据此隐藏整个面板。
- * 用 Next.js revalidate 缓存，避免触发 API 限流。
+ * GitHub 公开数据。
+ * 用户名优先取 GITHUB_USERNAME，其次取简历里的 profile.github；两者都为空时返回 null，
+ * 调用方据此隐藏整个面板。用 Next.js revalidate 缓存，避免触发 API 限流。
  */
 export type GitHubStats = {
   username: string;
@@ -13,7 +16,8 @@ export type GitHubStats = {
 };
 
 export async function getGitHubStats(): Promise<GitHubStats | null> {
-  const username = process.env.GITHUB_USERNAME?.trim();
+  const username =
+    process.env.GITHUB_USERNAME?.trim() || resume.profile.github.trim();
   if (!username) return null;
 
   const headers: HeadersInit = { Accept: "application/vnd.github+json" };

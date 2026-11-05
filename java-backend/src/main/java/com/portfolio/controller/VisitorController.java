@@ -54,12 +54,12 @@ public class VisitorController {
      * @return {"count": 123} — 最新的访客总数
      */
     @PostMapping  // 处理 HTTP POST 请求
-    public ResponseEntity<Map<String, Integer>> increment() {
+    public ResponseEntity<Map<String, Object>> increment() {
         // 调用 Service 层处理业务
         int count = visitorService.incrementAndGet();
 
-        // Map.of() 创建不可变的键值对，Jackson 自动转成 JSON
-        return ResponseEntity.ok(Map.of("count", count));
+        // 与前端（及 Next.js 实现）保持一致：{ ok, count }
+        return ResponseEntity.ok(Map.of("ok", true, "count", count));
     }
 
     /**
@@ -70,8 +70,8 @@ public class VisitorController {
      * @return {"count": 123}
      */
     @GetMapping  // 处理 HTTP GET 请求
-    public ResponseEntity<Map<String, Integer>> getCount() {
+    public ResponseEntity<Map<String, Object>> getCount() {
         int count = visitorService.getCount();
-        return ResponseEntity.ok(Map.of("count", count));
+        return ResponseEntity.ok(Map.of("ok", true, "count", count));
     }
 }

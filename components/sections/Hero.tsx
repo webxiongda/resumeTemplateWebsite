@@ -9,6 +9,7 @@ import {
   type Variants,
 } from "motion/react";
 import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
 import { Spotlight } from "@/components/effects/Spotlight";
 import { Marquee } from "@/components/effects/Marquee";
 import { BorderBeam } from "@/components/effects/BorderBeam";
@@ -148,17 +149,7 @@ export function Hero() {
           className="group flex flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-fg-muted transition-colors hover:text-fg"
         >
           <span>{t("滚动", "Scroll")}</span>
-          <motion.svg
-            aria-hidden="true"
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="text-accent-glow drop-shadow-[0_0_6px_var(--accent-glow)]"
+          <motion.span
             animate={reduced ? undefined : { y: [0, 8, 0], opacity: [0.6, 1, 0.6] }}
             transition={
               reduced
@@ -166,8 +157,12 @@ export function Hero() {
                 : { duration: 1.5, repeat: Infinity, ease: "easeInOut" }
             }
           >
-            <path d="M6 9l6 6 6-6" />
-          </motion.svg>
+            <ChevronDown
+              aria-hidden="true"
+              size={22}
+              className="text-accent-glow drop-shadow-[0_0_6px_var(--accent-glow)]"
+            />
+          </motion.span>
         </motion.a>
       </motion.div>
     </section>

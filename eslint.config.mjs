@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // 端到端测试的独立构建产物（NEXT_DIST_DIR）
+    ".next-e2e/**",
     "out/**",
     "build/**",
     "portfolio/.next/**",

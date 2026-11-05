@@ -37,8 +37,9 @@ public class ContactService {
      */
     private static final Logger log = LoggerFactory.getLogger(ContactService.class);
 
-    /** Resend API 地址 */
-    private static final String RESEND_API_URL = "https://api.resend.com/emails";
+    /** Resend API 地址（可用 RESEND_API_URL 覆盖为本地 mock） */
+    @Value("${resend.api-url:https://api.resend.com/emails}")
+    private String resendApiUrl;
 
     /**
      * @Value 注解：从 application.yml 读取配置
@@ -47,6 +48,14 @@ public class ContactService {
      */
     @Value("${resend.api-key}")
     private String resendApiKey;
+
+    /** 收件人（站长邮箱）；未配置时进入日志模式 */
+    @Value("${contact.to-email:}")
+    private String contactToEmail;
+
+    /** 发件人；未验证自有域名时只能使用 Resend 测试发件人 */
+    @Value("${contact.from-email:Portfolio <onboarding@resend.dev>}")
+    private String contactFromEmail;
 
     /**
      * Java 11+ 内置的 HTTP 客户端
@@ -68,12 +77,13 @@ public class ContactService {
      *
      * @param request 联系表单数据（已校验）
      */
-    public void sendContactEmail(ContactRequest request) {
-        // ── 无 API Key，进入日志模式 ──────────────────────
-        if (resendApiKey == null || resendApiKey.isBlank()) {
-            log.info("联系人表单（未配置 Resend API 密钥）: from={}<{}>, message={}",
+    public boolean sendContactEmail(ContactRequest request) {
+        // ── 缺少密钥或收件人，进入日志模式 ────────────────
+        if (resendApiKey == null || resendApiKey.isBlank()
+                || contactToEmail == null || contactToEmail.isBlank()) {
+            log.info("联系人表单（未配置 Resend）: from={}<{}>, message={}",
                     request.getName(), request.getEmail(), request.getMessage());
-            return;
+            return false;
         }
 
         // ── 有 API Key，调用 Resend API ───────────────────
@@ -81,12 +91,16 @@ public class ContactService {
             // 构建请求体 JSON
             String json = String.format("""
                     {
-                        "from": "Portfolio Contact <onboarding@resend.dev>",
-                        "to": ["17671724747@163.com"],
-                        "subject": "Portfolio Contact: %s",
-                        "text": "Name: %s\\nEmail: %s\\nMessage: %s"
+                        "from": "%s",
+                        "to": ["%s"],
+                        "reply_to": "%s",
+                        "subject": "品牌站留言 · 来自 %s",
+                        "text": "姓名：%s\\n邮箱：%s\\n\\n%s"
                     }
                     """,
+                    escapeJson(contactFromEmail),
+                    escapeJson(contactToEmail),
+                    escapeJson(request.getEmail()),
                     escapeJson(request.getName()),
                     escapeJson(request.getName()),
                     escapeJson(request.getEmail()),
@@ -94,7 +108,7 @@ public class ContactService {
 
             // 构建 HTTP 请求
             HttpRequest httpRequest = HttpRequest.newBuilder()
-                    .uri(URI.create(RESEND_API_URL))
+                    .uri(URI.create(resendApiUrl))
                     .header("Authorization", "Bearer " + resendApiKey)
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(json))
@@ -105,11 +119,12 @@ public class ContactService {
                     httpRequest, HttpResponse.BodyHandlers.ofString());
 
             log.info("Resend API 响应: {} {}", response.statusCode(), response.body());
+            return response.statusCode() >= 200 && response.statusCode() < 300;
 
         } catch (Exception e) {
-            // 即使发送失败也不能抛异常（否则前端会看到错误）
-            // 只记录日志，假装成功了（反正用户也做不了什么）
+            // 即使发送失败也不抛异常：访客看到成功，内容留在服务端日志里
             log.error("发送联系邮件失败", e);
+            return false;
         }
     }
 

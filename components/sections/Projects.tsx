@@ -4,28 +4,37 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { CardContainer, CardItem } from "@/components/effects/CardContainer";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
-import { resume } from "@/content/resume";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import type { Resume } from "@/content/resume";
 
 // 扁平化所有项目，保留公司与是否主线；哈啰（experience[0]）天然置顶。
-const projects = resume.experience.flatMap((exp) =>
-  exp.projects.map((p) => ({
-    ...p,
-    company: exp.company,
-    highlight: exp.highlight,
-  })),
-);
+// 跟随语言切换，不直接绑定中文内容源。
+function buildProjects(resume: Resume) {
+  return resume.experience.flatMap((exp) =>
+    exp.projects.map((p) => ({
+      ...p,
+      company: exp.company,
+      highlight: exp.highlight,
+    })),
+  );
+}
+
+type ProjectCardData = ReturnType<typeof buildProjects>[number];
 
 export function Projects() {
+  const { resume, t } = useLanguage();
+  const projects = buildProjects(resume);
+
   return (
     <section
       id="projects"
       className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / 代表项目
+        / {t("代表项目", "Projects")}
       </p>
       <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        从多端 C 端到 AI 研发提效
+        {t("从多端 C 端到 AI 研发提效", "From multi-platform consumer apps to AI-assisted engineering")}
       </h2>
 
       <div className="mt-14 grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -37,8 +46,6 @@ export function Projects() {
   );
 }
 
-type ProjectCardData = (typeof projects)[number];
-
 function ProjectCard({
   project,
   index,
@@ -47,6 +54,7 @@ function ProjectCard({
   index: number;
 }) {
   const reduced = useReducedMotionPref();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(true);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -89,7 +97,7 @@ function ProjectCard({
           </span>
           {project.highlight && (
             <span className="rounded-full bg-accent/20 px-2 py-0.5 text-[10px] font-medium text-accent-glow">
-              主线
+              {t("主线", "Featured")}
             </span>
           )}
         </CardItem>
@@ -144,7 +152,12 @@ function ProjectCard({
             aria-expanded={open}
             className="font-mono text-xs text-accent transition-colors hover:text-accent-glow"
           >
-            {open ? "收起 ↑" : `展开 ${project.contributions.length} 项贡献 ↓`}
+            {open
+              ? t("收起 ↑", "Collapse ↑")
+              : t(
+                  `展开 ${project.contributions.length} 项贡献 ↓`,
+                  `Show ${project.contributions.length} contributions ↓`,
+                )}
           </button>
         </CardItem>
       </div>

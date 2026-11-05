@@ -51,3 +51,6 @@ next-env.d.ts
 
 # IDE
 .vscode/
+
+# e2e build output
+/.next-e2e/

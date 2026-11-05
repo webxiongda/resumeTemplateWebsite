@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import gsap from "gsap";
+import { Flag, Gamepad2, Sparkles, X } from "lucide-react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -366,7 +367,7 @@ function GameStage() {
             )}
           </p>
           <p className="mt-3 flex max-w-xs items-start gap-2 text-sm leading-relaxed text-accent-glow/90">
-            <span aria-hidden>✨</span>
+            <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0" />
             {t(
               "向下滚动闯关，点击关卡卡片查看项目链路详情",
               "Scroll the journey — click a level card to view project details",
@@ -803,7 +804,7 @@ function ProjectDetail({
               aria-label={t("关闭详情", "Close details")}
               className="absolute right-4 top-4 z-20 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-white/70 transition-colors hover:border-accent hover:text-white"
             >
-              ✕
+              <X className="size-4" />
             </button>
 
             {/* 头部 */}
@@ -886,19 +887,24 @@ function ProjectDetail({
 function FinishCard() {
   const { resume, t } = useLanguage();
   const { phone, email, location } = resume.profile;
+  const projectCount = resume.experience.reduce(
+    (count, experience) => count + experience.projects.length,
+    0,
+  );
 
   return (
     <div className="w-[min(90%,400px)] rounded-2xl border border-accent/60 bg-[#15122b] p-6 shadow-[0_0_50px_-8px_var(--accent-glow)]">
       <span className="font-mono text-xs uppercase tracking-[0.3em] text-accent-glow">
         FINISH · {t("通关", "COMPLETE")}
       </span>
-      <h3 className="mt-3 text-2xl font-semibold text-white">
-        {t("恭喜通关 🎮", "Journey complete 🎮")}
+      <h3 className="mt-3 flex items-center gap-2 text-2xl font-semibold text-white">
+        {t("恭喜通关", "Journey complete")}
+        <Gamepad2 className="size-5 text-accent-glow" aria-hidden />
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-white/65">
         {t(
-          "七个真实项目走到这里——比起继续读简历，不如直接聊聊？",
-          "You made it through seven real projects. Instead of reading more, let's talk.",
+          `${projectCount} 个真实项目走到这里——比起继续读简历，不如直接聊聊？`,
+          `You made it through ${projectCount} real projects. Instead of reading more, let's talk.`,
         )}
       </p>
       <div className="mt-5 space-y-2 font-mono text-sm text-white/85">
@@ -970,8 +976,8 @@ function StaticList() {
         {/* 终点 */}
         <div className="flex items-stretch gap-4">
           <div className="flex shrink-0 flex-col items-center">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent bg-accent/20 text-sm">
-              🏁
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent bg-accent/20">
+              <Flag className="size-4 text-accent-glow" />
             </span>
           </div>
           <div className="min-w-0 flex-1">

@@ -74,6 +74,8 @@ DEEPSEEK_API_KEY=
 GITHUB_USERNAME=
 GITHUB_TOKEN=
 RESEND_API_KEY=
+CONTACT_TO_EMAIL=
+CONTACT_FROM_EMAIL="Portfolio <onboarding@resend.dev>"
 ADMIN_API_KEY=\$(openssl rand -hex 16)
 EOF
   fi
@@ -98,6 +100,8 @@ ${SSH} "
   # --ignore-scripts 跳过 postinstall(prisma generate) 的内存尖峰；prisma 随后单独跑
   npm ci --ignore-scripts --no-audit --no-fund 2>&1 | tail -4
   npx prisma generate 2>&1 | tail -3
+  # Java 后端 AI 提示词依赖的简历快照（唯一数据源仍是 content/resume.ts）
+  node scripts/export-resume.mjs 2>&1 | tail -2
   npx prisma migrate deploy 2>&1 | tail -5
   npm run build 2>&1 | tail -8
   cp -r public .next/standalone/

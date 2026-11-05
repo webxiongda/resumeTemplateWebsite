@@ -6,6 +6,11 @@ export const dynamic = "force-dynamic";
 
 const encoder = new TextEncoder();
 
+/** DeepSeek 兼容端点；测试可用 DEEPSEEK_API_URL 指向本地 mock。 */
+const DEEPSEEK_ENDPOINT =
+  process.env.DEEPSEEK_API_URL?.trim() ||
+  "https://api.deepseek.com/chat/completions";
+
 /** 把一段文本伪流式地逐字推送（用于演示模式）。 */
 function textToStream(text: string): ReadableStream {
   const chars = Array.from(text);
@@ -57,14 +62,14 @@ export async function POST(request: Request) {
   }
 
   try {
-    const upstream = await fetch("https://api.deepseek.com/chat/completions", {
+    const upstream = await fetch(DEEPSEEK_ENDPOINT, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "deepseek-v4-pro",
+        model: "deepseek-flash",
         thinking: { type: "enabled" },
         reasoning_effort: "high",
         stream: true,

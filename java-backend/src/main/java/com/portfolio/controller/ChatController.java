@@ -5,7 +5,7 @@ import com.portfolio.service.ChatService;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 /**
  * ================================================================
@@ -43,31 +43,22 @@ public class ChatController {
     /**
      * POST /api/chat — 发送消息给 AI 助手
      *
-     * 这是一个流式接口（SSE），
-     * 响应会分多次返回，Content-Type 是 text/event-stream。
+     * 这是一个流式接口：响应分多次返回纯文本增量（text/plain），
+     * 与 Next.js 版 /api/chat 的契约一致，前端用 reader.read() 逐块拼接即可。
      *
      * 前端接收方式（JavaScript）：
      *   const response = await fetch("/api/chat", { method: "POST", body: JSON.stringify({message: "你好"}) });
      *   const reader = response.body.getReader();
      *   // 逐块读取 response.body 的内容
      *
-     * produces = MediaType.TEXT_EVENT_STREAM_VALUE
-     *   告诉 Spring 这个接口返回的是 SSE 流，
-     *   不是普通的 JSON。
+     * 用 StreamingResponseBody 而不是 SseEmitter：后者会强制给每段内容加
+     * "data: " 前缀与空行，前端按纯文本拼接就会多出噪声字符。
      *
      * @param request 用户消息（已校验）
-     * @return SseEmitter — SSE 发射器，用于流式推送数据
+     * @return 纯文本流
      */
-    @PostMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter chat(@Valid @RequestBody ChatRequest request) {
-        // 创建 SSE 发射器，超时时间 5 分钟（300 秒）
-        // AI 生成回答可能需要一些时间
-        SseEmitter emitter = new SseEmitter(300_000L);
-
-        // 在独立线程中执行 AI 调用，避免阻塞 Tomcat 线程
-        // 如果不另开线程，Tomcat 的线程会被占用，无法处理其他请求
-        new Thread(() -> chatService.streamResponse(request, emitter)).start();
-
-        return emitter;
+    @PostMapping(produces = MediaType.TEXT_PLAIN_VALUE)
+    public StreamingResponseBody chat(@Valid @RequestBody ChatRequest request) {
+        return chatService.streamResponse(request);
     }
 }

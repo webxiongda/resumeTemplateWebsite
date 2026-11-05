@@ -46,12 +46,12 @@ public class ContactController {
      *   - message 不能为空且最长 5000 字符
      *
      * @param request 联系表单数据
-     * @return {"message": "Message sent successfully!..."}
+     * @return {"ok": true, "mode": "email" | "demo"}
      */
     @PostMapping
-    public ResponseEntity<Map<String, String>> submitContact(@Valid @RequestBody ContactRequest request) {
-        // 调用 Service 发送邮件
-        contactService.sendContactEmail(request);
-        return ResponseEntity.ok(Map.of("message", "消息已发送成功！我会尽快回复您。"));
+    public ResponseEntity<Map<String, Object>> submitContact(@Valid @RequestBody ContactRequest request) {
+        // 调用 Service 发送邮件；未配置或发送失败时降级为 demo（访客仍看到成功）
+        boolean sent = contactService.sendContactEmail(request);
+        return ResponseEntity.ok(Map.of("ok", true, "mode", sent ? "email" : "demo"));
     }
 }
