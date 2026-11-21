@@ -71,7 +71,7 @@ export function SectionNav() {
       <div
         ref={barRef}
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-accent to-accent-glow"
+        className="hairline-glow pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 origin-left scale-x-0 shadow-[0_0_12px_var(--aurora-1)]"
       />
       <nav
         aria-label={t("章节导航", "Section navigation")}
@@ -93,7 +93,7 @@ export function SectionNav() {
                   <span
                     className={`h-2 w-2 rounded-full border transition-all ${
                       on
-                        ? "scale-125 border-accent bg-accent shadow-[0_0_10px_var(--accent-glow)]"
+                        ? "scale-125 border-accent bg-accent shadow-[0_0_14px_var(--aurora-1)]"
                         : "border-fg-muted/50 group-hover:border-accent"
                     }`}
                   />

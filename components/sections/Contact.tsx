@@ -38,12 +38,12 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("联系我", "Contact")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("一起做点有意思的东西", "Let's build something interesting")}
       </h2>
 
@@ -78,14 +78,14 @@ export function Contact() {
               rows={4}
               required
               placeholder={t("想聊聊什么？", "What would you like to discuss?")}
-              className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/60 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
+              className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/80 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
             />
           </div>
 
           <button
             type="submit"
             disabled={status === "submitting"}
-            className="w-full rounded-xl bg-accent px-6 py-3 text-sm font-medium text-white shadow-[0_0_30px_-8px_var(--accent-glow)] transition-all hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-xl bg-[linear-gradient(110deg,var(--aurora-1),var(--aurora-3))] px-6 py-3 text-sm font-medium text-white shadow-[0_0_32px_-8px_var(--aurora-1)] transition-all hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {status === "submitting" ? t("发送中…", "Sending…") : t("发送留言", "Send message")}
           </button>
@@ -143,7 +143,7 @@ function ContactRow({
   href?: string;
 }) {
   const inner = (
-    <div className="flex items-baseline justify-between rounded-xl border border-border bg-bg-elevated/50 px-5 py-4 transition-colors hover:border-accent/50">
+    <div className="surface-card flex items-baseline justify-between rounded-xl border border-border bg-bg-elevated/50 px-5 py-4 transition-colors hover:border-accent/50">
       <span className="font-mono text-xs text-fg-muted">{label}</span>
       <span className="text-sm text-fg">{value}</span>
     </div>
@@ -186,7 +186,7 @@ function Field({
         type={type}
         required
         placeholder={placeholder}
-        className="w-full rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/60 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
+        className="w-full rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/80 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
       />
     </div>
   );

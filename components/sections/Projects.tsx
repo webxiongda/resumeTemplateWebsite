@@ -28,12 +28,12 @@ export function Projects() {
   return (
     <section
       id="projects"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("代表项目", "Projects")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("从多端 C 端到 AI 研发提效", "From multi-platform consumer apps to AI-assisted engineering")}
       </h2>
 
@@ -55,7 +55,7 @@ function ProjectCard({
 }) {
   const reduced = useReducedMotionPref();
   const { t } = useLanguage();
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(index === 0);
   const cardRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -79,7 +79,7 @@ function ProjectCard({
           cardRef.current.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
           cardRef.current.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
         }}
-        className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 ${
+        className={`surface-card group relative flex h-full flex-col overflow-hidden rounded-2xl border p-6 ${
           project.highlight
             ? "border-accent/50 bg-accent/[0.05]"
             : "border-border bg-bg-elevated/60"
@@ -88,7 +88,7 @@ function ProjectCard({
         {!reduced && (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(240px_circle_at_var(--spot-x,50%)_var(--spot-y,50%),color-mix(in_oklab,var(--accent)_16%,transparent),transparent_72%)]"
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(300px_circle_at_var(--spot-x,50%)_var(--spot-y,50%),color-mix(in_oklab,var(--aurora-1)_20%,transparent),transparent_72%)]"
           />
         )}
         <CardItem translateZ={40} className="flex items-center gap-2">

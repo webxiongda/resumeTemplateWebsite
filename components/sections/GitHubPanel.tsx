@@ -9,7 +9,7 @@ export async function GitHubPanel() {
   const maxCount = Math.max(1, ...stats.topLanguages.map((l) => l.count));
 
   return (
-    <div className="rounded-2xl border border-border bg-bg-elevated/50 p-6">
+    <div className="surface-card rounded-2xl border border-border bg-bg-elevated/50 p-6">
       <div className="flex items-center justify-between">
         <h3 className="text-base font-semibold text-fg">
           <LocalizedText zh="GitHub 活跃" en="GitHub Activity" />
@@ -40,7 +40,7 @@ export async function GitHubPanel() {
               <span className="w-24 shrink-0 text-xs text-fg">{l.name}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-accent to-accent-glow"
+                  className="h-full rounded-full bg-[linear-gradient(90deg,var(--aurora-2),var(--aurora-1),var(--aurora-3))]"
                   style={{ width: `${(l.count / maxCount) * 100}%` }}
                 />
               </div>

@@ -8,12 +8,12 @@ export function DataPanel() {
   return (
     <section
       id="panel"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / <LocalizedText zh="实时数据" en="Live data" />
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         <LocalizedText
           zh="这个站本身就是一个全栈作品"
           en="This site is a full-stack project"
@@ -26,7 +26,7 @@ export function DataPanel() {
         />
       </p>
 
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="panel-grid mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
         <Guestbook />
         <Suspense fallback={<GitHubSkeleton />}>
           <GitHubPanel />
@@ -38,7 +38,7 @@ export function DataPanel() {
 
 function GitHubSkeleton() {
   return (
-    <div className="rounded-2xl border border-border bg-bg-elevated/50 p-6">
+    <div className="surface-card rounded-2xl border border-border bg-bg-elevated/50 p-6">
       <div className="h-5 w-24 animate-pulse rounded bg-bg" />
       <div className="mt-4 grid grid-cols-3 gap-3">
         {[0, 1, 2].map((i) => (

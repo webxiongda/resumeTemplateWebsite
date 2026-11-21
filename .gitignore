@@ -12,8 +12,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# next.js（含所有 NEXT_DIST_DIR 自定义目录，避免 Tailwind 把构建产物当源码扫描）
+/.next*/
 /out/
 
 # production

@@ -112,7 +112,7 @@ export default function RootLayout({
               <SmoothScroll />
               <MagneticCursor />
               <SectionNav />
-              <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
+              <div className="site-chrome fixed right-4 top-4 z-40 flex items-center gap-2">
                 <MusicPlayer />
                 <ThemeToggle />
                 <LanguageToggle />

@@ -1,0 +1,120 @@
+import { describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resume } from "../content/resume.ts";
+import { resumeEn } from "../content/resume.en.ts";
+
+/** 只保留结构骨架：对象 key 集合 + 数组长度与嵌套形状，忽略具体值（中英值不同）。 */
+function skeleton(value) {
+  if (Array.isArray(value)) return value.map(skeleton);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map((key) => [key, skeleton(value[key])]),
+    );
+  }
+  return "leaf";
+}
+
+describe("content · 中文简历数据完整性", () => {
+  test("顶层为 profile / skills / experience / strengths", () => {
+    assert.deepEqual(Object.keys(resume).sort(), [
+      "experience",
+      "profile",
+      "skills",
+      "strengths",
+    ]);
+  });
+
+  test("profile 关键字段非空", () => {
+    const { profile } = resume;
+    for (const key of [
+      "name",
+      "titles",
+      "phone",
+      "email",
+      "location",
+      "education",
+      "yearsOfExperience",
+      "objective",
+      "summary",
+    ]) {
+      assert.ok(profile[key], `profile.${key} 为空`);
+    }
+    assert.equal(profile.name, "熊阔彪");
+    assert.ok(profile.titles.length >= 3);
+  });
+
+  test("skills 五个分类且每类非空", () => {
+    const categories = Object.keys(resume.skills);
+    assert.equal(categories.length, 5);
+    for (const [category, items] of Object.entries(resume.skills)) {
+      assert.ok(items.length > 0, `技能分类 ${category} 为空`);
+    }
+  });
+
+  test("经历与项目结构完整", () => {
+    assert.equal(resume.experience.length, 3);
+    let projectCount = 0;
+    for (const exp of resume.experience) {
+      for (const key of ["company", "role", "period", "focus", "projects"]) {
+        assert.ok(exp[key], `经历缺少 ${key}`);
+      }
+      for (const project of exp.projects) {
+        projectCount += 1;
+        for (const key of ["name", "stack", "summary", "contributions"]) {
+          assert.ok(project[key], `项目 ${project.name} 缺少 ${key}`);
+        }
+        assert.ok(project.stack.length > 0);
+        assert.ok(project.contributions.length > 0);
+      }
+    }
+    assert.equal(projectCount, 5);
+  });
+
+  test("六大亮点结构完整", () => {
+    assert.equal(resume.strengths.length, 6);
+    for (const strength of resume.strengths) {
+      assert.ok(strength.title);
+      assert.ok(strength.desc);
+    }
+  });
+});
+
+describe("content · 中英双份数据一致性", () => {
+  test("英文镜像与中文结构完全一致（key 集合与数组长度）", () => {
+    assert.deepEqual(skeleton(resumeEn), skeleton(resume));
+  });
+
+  test("英文内容确实已翻译，而非复制中文", () => {
+    assert.notEqual(resumeEn.profile.name, resume.profile.name);
+    assert.notEqual(resumeEn.profile.summary, resume.profile.summary);
+    assert.notEqual(resumeEn.experience[0].projects[0].summary, resume.experience[0].projects[0].summary);
+  });
+
+  test("技能分类 key 保持双语共用，值已翻译", () => {
+    assert.deepEqual(Object.keys(resumeEn.skills), Object.keys(resume.skills));
+    assert.notDeepEqual(
+      resumeEn.skills["多端移动端"],
+      resume.skills["多端移动端"],
+    );
+  });
+});
+
+describe("content · Java 后端快照一致性", () => {
+  test("resume.json 与 content/resume.ts 唯一数据源一致", async () => {
+    const snapshot = JSON.parse(
+      await readFile(
+        new URL("../java-backend/src/main/resources/resume.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    assert.deepEqual(snapshot, {
+      profile: resume.profile,
+      skills: resume.skills,
+      experience: resume.experience,
+      strengths: resume.strengths,
+    });
+  });
+});

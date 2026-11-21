@@ -6,18 +6,26 @@
    单一高饱和强调色（电光紫蓝）、大量留白
    ============================================================ */
 :root {
-  --bg: #fafafc;
+  /* 2026 Aurora 视觉体系：OKLCH 高饱和电光色 + 冷白底 + 极轻噪点材质 */
+  --bg: #fbfbfd;
   --bg-elevated: #ffffff;
-  --border: rgba(20, 20, 28, 0.1);
-  --fg: #14141c;
-  --fg-muted: #565666;
-  --accent: #6366f1; /* 电光紫蓝 */
-  --accent-glow: #818cf8;
+  --border: rgba(16, 16, 32, 0.09);
+  --fg: #0d0d16;
+  --fg-muted: #4b4b60;
+
+  /* 主强调色：亮色下压深保证小字对比度，暗色下提亮 */
+  --accent: oklch(0.55 0.22 292);
+  --accent-glow: oklch(0.7 0.19 292);
+
+  /* Aurora 三色：电光紫 / 青 / 粉，全站光晕与渐变共用 */
+  --aurora-1: oklch(0.7 0.19 292);
+  --aurora-2: oklch(0.78 0.13 215);
+  --aurora-3: oklch(0.74 0.17 340);
 
   --background: var(--bg);
   --foreground: var(--fg);
 
-  /* ── shadcn 语义层：全部复用上面的自定义 token，不引入第二套配色 ── */
+  /* shadcn 语义层：全部复用上面的自定义 token，不引入第二套配色 */
   --card: var(--bg-elevated);
   --card-foreground: var(--fg);
   --popover: var(--bg-elevated);
@@ -29,27 +37,29 @@
   --muted: var(--bg-elevated);
   --muted-foreground: var(--fg-muted);
   /* shadcn 的 accent 是 hover 底色，和本项目的强调色同名冲突，改叫 surface-hover */
-  --surface-hover: rgba(99, 102, 241, 0.08);
+  --surface-hover: color-mix(in oklab, var(--accent) 8%, transparent);
   --surface-hover-foreground: var(--fg);
   --destructive: #ef4444;
   --input: var(--border);
   --ring: var(--accent);
-  --radius: 0.75rem;
+  --radius: 0.9rem;
 }
 
 /* 用户手动切换后的暗色模式 */
 [data-theme="dark"] {
-  --bg: #0a0a0f; /* 近黑 */
-  --bg-elevated: #14141c; /* 卡片 */
-  --border: rgba(38, 38, 52, 0.6); /* 细边框 */
-  --fg: #e8e8f0; /* 主文字 */
-  --fg-muted: #8a8a9a; /* 次要文字 */
+  --bg: #07070c;
+  --bg-elevated: #101018;
+  --border: rgba(255, 255, 255, 0.09);
+  --fg: #f0f0f7;
+  --fg-muted: #9292a8;
+  --accent: oklch(0.76 0.17 292);
+  --accent-glow: oklch(0.82 0.14 300);
+
   --background: var(--bg);
   --foreground: var(--fg);
-
-  --surface-hover: rgba(129, 140, 248, 0.12);
-  --muted: #1b1b25;
-  --secondary: #1b1b25;
+  --surface-hover: color-mix(in oklab, var(--accent) 14%, transparent);
+  --muted: #16161f;
+  --secondary: #16161f;
   --input: rgba(255, 255, 255, 0.14);
 }
 
@@ -64,6 +74,9 @@
   --color-fg-muted: var(--fg-muted);
   --color-accent: var(--accent);
   --color-accent-glow: var(--accent-glow);
+  --color-aurora-1: var(--aurora-1);
+  --color-aurora-2: var(--aurora-2);
+  --color-aurora-3: var(--aurora-3);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -93,7 +106,10 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  /* 2026 Dither 质感：灰度噪点以 overlay 混进底色，只调明暗、不覆盖任何内容与交互层 */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  background-blend-mode: overlay;
   color: var(--fg);
   font-family: var(--font-geist-sans), system-ui, -apple-system, "PingFang SC",
     "Microsoft YaHei", sans-serif;
@@ -122,12 +138,12 @@ body {
   background: var(--bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-elevated);
+  background: color-mix(in oklab, var(--fg-muted) 45%, var(--bg));
   border-radius: 6px;
   border: 2px solid var(--bg);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2a2a38;
+  background: var(--accent);
 }
 
 /* 文本选区 */
@@ -208,3 +224,146 @@ body {
   }
 }
 
+
+/* ============================================================
+   2026 视觉层：噪点材质 / Aurora 漂移 / 渐变工具
+   ============================================================ */
+
+
+/* Aurora 光晕漂移：只动 transform，GPU 合成，不触发重排 */
+@keyframes aurora-float-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(9%, 7%, 0) scale(1.18); }
+}
+@keyframes aurora-float-b {
+  from { transform: translate3d(0, 0, 0) scale(1.1); }
+  to { transform: translate3d(-8%, -6%, 0) scale(0.92); }
+}
+@keyframes aurora-float-c {
+  from { transform: translate3d(0, 0, 0) scale(0.95); }
+  to { transform: translate3d(6%, -9%, 0) scale(1.12); }
+}
+.aurora-float-a { animation: aurora-float-a 17s ease-in-out infinite alternate; }
+.aurora-float-b { animation: aurora-float-b 21s ease-in-out infinite alternate; }
+.aurora-float-c { animation: aurora-float-c 19s ease-in-out infinite alternate; }
+
+/* 区块标题渐变高亮：主文字色扫到 Aurora 三色 */
+.section-heading {
+  background: linear-gradient(100deg,
+    var(--fg) 0%,
+    color-mix(in oklab, var(--aurora-1) 78%, var(--fg)) 32%,
+    color-mix(in oklab, var(--aurora-2) 78%, var(--fg)) 66%,
+    color-mix(in oklab, var(--aurora-3) 78%, var(--fg)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 三色发光线：进度条 / 分割线 / 卡片顶部 */
+.hairline-glow {
+  background: linear-gradient(90deg, var(--aurora-2), var(--aurora-1), var(--aurora-3));
+}
+
+/* Hero 名字流光：每色都与主题文字色混合，保证亮/暗两种底色上都足够清晰 */
+.name-gradient {
+  background-image: linear-gradient(110deg,
+    var(--fg) 0%,
+    var(--fg) 22%,
+    color-mix(in oklab, var(--aurora-1) 68%, var(--fg)) 44%,
+    color-mix(in oklab, var(--aurora-2) 68%, var(--fg)) 60%,
+    color-mix(in oklab, var(--aurora-3) 68%, var(--fg)) 74%,
+    var(--fg) 94%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: name-sheen 7s linear infinite;
+}
+
+/* Aurora 光团浓度按主题区分：亮色清淡、暗色浓郁 */
+.aurora-blob-1 { opacity: 0.26; }
+.aurora-blob-2 { opacity: 0.22; }
+.aurora-blob-3 { opacity: 0.18; }
+[data-theme="dark"] .aurora-blob-1 { opacity: 0.4; }
+[data-theme="dark"] .aurora-blob-2 { opacity: 0.35; }
+[data-theme="dark"] .aurora-blob-3 { opacity: 0.3; }
+
+/* 浮动工具栏：玻璃胶囊，亮 / 暗 / 深色游戏沉浸三态自适应 */
+.site-chrome {
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--bg-elevated) 72%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 34px -20px rgba(16, 16, 32, 0.45);
+}
+.site-chrome button {
+  border-color: transparent;
+  background-color: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.site-chrome button:hover {
+  background-color: var(--surface-hover);
+  border-color: transparent;
+}
+[data-immersive="true"] .site-chrome {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+[data-immersive="true"] .site-chrome button {
+  color: #f0f0f7;
+}
+[data-immersive="true"] .site-chrome button:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+/* ============================================================
+   统一卡片表面：极淡顶部渐变 + 三色发光线 + 层次阴影 + hover 反馈
+   只叠加 background-image，不覆盖组件原有的 background-color
+   ============================================================ */
+.surface-card {
+  position: relative;
+  background-image: linear-gradient(180deg,
+    color-mix(in oklab, var(--aurora-1) 7%, transparent) 0%,
+    transparent 55%);
+  box-shadow: 0 1px 2px rgba(16, 16, 32, 0.03), 0 8px 30px -24px rgba(16, 16, 32, 0.28);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.surface-card::before {
+  content: "";
+  position: absolute;
+  inset-inline: 1.25rem;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--aurora-1), var(--aurora-2), var(--aurora-3), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.surface-card:hover {
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+  box-shadow: 0 10px 40px -20px color-mix(in oklab, var(--aurora-1) 60%, transparent);
+}
+[data-theme="dark"] .surface-card {
+  background-image: linear-gradient(180deg,
+    color-mix(in oklab, var(--aurora-1) 10%, transparent) 0%,
+    transparent 58%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 34px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* DataPanel：GitHub 面板未配置时只有一张卡，跨满并限宽居中，避免右半屏留白 */
+.panel-grid > :only-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 44rem;
+  justify-self: center;
+}
+
+/* Turbopack dev 会把 shadow-[...var()] 任意值写坏；改用原生 CSS 类声明 */
+.hub-glow-idle {
+  box-shadow: 0 0 40px -8px var(--accent-glow);
+}
+.hub-glow-active {
+  box-shadow: 0 0 60px -6px var(--accent-glow);
+}

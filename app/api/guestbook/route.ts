@@ -5,14 +5,18 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 
-/** 读取已审核留言（最新在前）。DB 不可用时返回空列表，不报错。 */
-export async function GET() {
+/** 访客只读已审核留言；站长带 x-admin-key 可检索全部（含待审核），便于查收与审核。 */
+export async function GET(request: Request) {
   try {
+    const adminKey = process.env.ADMIN_API_KEY;
+    const isAdmin = Boolean(
+      adminKey && request.headers.get("x-admin-key") === adminKey,
+    );
     const entries = await prisma.guestbookEntry.findMany({
-      where: { approved: true },
+      where: isAdmin ? {} : { approved: true },
       orderBy: { createdAt: "desc" },
       take: 50,
-      select: { id: true, name: true, message: true, createdAt: true },
+      select: { id: true, name: true, message: true, createdAt: true, approved: true },
     });
     return NextResponse.json({ ok: true, entries });
   } catch (err) {

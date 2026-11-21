@@ -45,21 +45,29 @@ npm run dev                 # http://localhost:3000
 ## 测试
 
 ```bash
-npm test        # 端到端：真实构建 + 起两个服务实例（演示模式 / 全量配置）+ mock 上游
-npm run lint    # ESLint
-npx tsc --noEmit
+npm test           # 全量：单元测试 + 端到端（真实构建 + 双服务实例 + mock 上游）
+npm run test:unit  # 只跑纯逻辑单元测试（毫秒级，快速反馈）
+npm run verify     # 验收门控：lint + tsc --noEmit + 全量测试
 ```
 
-`tests/e2e.test.mjs` 会先用 `NEXT_DIST_DIR=.next-e2e` 做一次生产构建，再用不同环境变量起两个 `next start` 实例，并用本地 mock 顶替 Resend / DeepSeek：
+**验收规则：只有 `npm run verify` 全绿，才算功能全部通过。** CI / 发布前只需执行这一条命令。
 
-- 覆盖页面 SSR、元信息、sitemap/robots、OG 图片、404；
-- 覆盖 `/api/visitors`、`/api/guestbook`（提交 → 审核 → 展示 + 鉴权 + 限流）、`/api/contact`（发信 / demo / fallback）、`/api/chat`（真实流式 / 演示 / 限流）；
-- 全程不依赖真实密钥与外网。
+### 分层结构
 
-Java 后端（可选，`USE_JAVA_BACKEND=true` 时启用）另有一套契约测试：
+| 层 | 文件 | 覆盖 |
+|---|---|---|
+| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
+| 端到端 | `tests/e2e.test.mjs` | 生产构建 + 两个 `next start` 实例（演示模式 / 全量配置）+ 本地 mock 上游；页面 SSR / 元信息 / sitemap / robots / OG / 404；4 个 API 的正常、降级、鉴权、校验、限流分支 |
+| 静态契约 | `tests/classic-home.test.mjs`、`tests/language-toggle.test.mjs`、`tests/deploy-standalone.test.mjs` | 页面区块挂载、语言切换接线、ECS 部署脚本关键命令（源码级检查） |
+
+`tests/e2e.test.mjs` 用 `NEXT_DIST_DIR=.next-e2e` 独立构建，不依赖真实密钥与外网。
+单元测试直接 `import` `.ts` 源码（Node 24 原生类型擦除），`tests/setup/ts-alias.mjs` 只负责解析 tsconfig 的 `@/` 别名；无 vitest / jest / playwright 等额外依赖。
+
+Java 后端（可选，`USE_JAVA_BACKEND=true` 时启用）另有一套契约测试，需 JDK 21（Mockito 在更高版本 JDK 上无法 mock）：
 
 ```bash
-cd java-backend && mvn test     # 需要 JDK 21
+JAVA_HOME=$(/usr/libexec/java_home -v 21) npm run test:java   # macOS 指定 JDK 21
+# 或：cd java-backend && mvn test（已设好 JAVA_HOME=21 的环境）
 ```
 
 ## 部署（阿里云 ECS + PM2）

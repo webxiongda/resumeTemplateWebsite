@@ -24,12 +24,12 @@ export function Skills() {
   return (
     <section
       id="skills"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("技能栈", "Skills")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("一张连成网络的能力图", "A connected map of capabilities")}
       </h2>
 
@@ -66,8 +66,8 @@ export function Skills() {
           ref={hubRef}
           className={`z-10 mx-auto flex h-24 w-24 flex-col items-center justify-center rounded-2xl border bg-accent/10 transition-all duration-300 ${
             hovered !== null
-              ? "scale-110 border-accent bg-accent/20 shadow-[0_0_60px_-6px_var(--accent-glow)]"
-              : "border-accent/60 shadow-[0_0_40px_-8px_var(--accent-glow)]"
+              ? "scale-110 border-accent bg-accent/20 hub-glow-active"
+              : "border-accent/60 hub-glow-idle"
           }`}
         >
           <span className="font-mono text-[10px] uppercase tracking-widest text-accent-glow">
@@ -134,7 +134,7 @@ function Stat({
   label: string;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-bg-elevated/50 p-5 text-center">
+    <div className="surface-card rounded-2xl border border-border bg-bg-elevated/50 p-5 text-center">
       <div className="font-mono text-3xl font-semibold text-accent-glow sm:text-4xl">
         <NumberTicker value={value} suffix={suffix} />
       </div>
@@ -166,7 +166,7 @@ function CategoryNode({
       ref={nodeRef}
       onMouseEnter={() => setHovered(index)}
       onMouseLeave={() => setHovered(null)}
-      className={`w-full max-w-xs rounded-xl border bg-bg-elevated/70 p-4 transition-all duration-300 ${
+      className={`surface-card w-full max-w-xs rounded-xl border bg-bg-elevated/70 p-4 transition-all duration-300 ${
         active
           ? "-translate-y-0.5 border-accent/70 shadow-[0_0_30px_-10px_var(--accent-glow)]"
           : "border-border"

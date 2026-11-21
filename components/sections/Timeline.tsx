@@ -71,12 +71,12 @@ export function Timeline() {
   return (
     <section
       id="timeline"
-      className="relative mx-auto w-full max-w-4xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-4xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("职业轨迹", "Career")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("七年 · 三段经历", "Seven years · Three chapters")}
       </h2>
 
@@ -86,7 +86,7 @@ export function Timeline() {
         {/* 进度线 */}
         <div
           ref={lineRef}
-          className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-gradient-to-b from-accent to-accent-glow sm:left-[9px]"
+          className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px origin-top bg-[linear-gradient(180deg,var(--aurora-2),var(--aurora-1),var(--aurora-3))] shadow-[0_0_10px_var(--aurora-1)] sm:left-[9px]"
           style={{ transform: reduced ? undefined : "scaleY(0)" }}
         />
 
@@ -107,7 +107,7 @@ export function Timeline() {
               <motion.article
                 whileHover={reduced ? undefined : { y: -6 }}
                 transition={{ type: "spring", stiffness: 300, damping: 22 }}
-                className={`rounded-2xl border p-6 transition-shadow hover:shadow-[0_16px_50px_-20px_var(--accent-glow)] ${
+                className={`surface-card rounded-2xl border p-6 transition-shadow hover:shadow-[0_16px_50px_-18px_var(--aurora-1)] ${
                   exp.highlight
                     ? "border-accent/60 bg-accent/[0.06]"
                     : "border-border bg-bg-elevated/50"

@@ -46,7 +46,7 @@ function Tag({ label, duplicate }: { label: string; duplicate?: boolean }) {
   return (
     <span
       aria-hidden={duplicate || undefined}
-      className="shrink-0 rounded-full border border-border bg-bg-elevated/60 px-3.5 py-1.5 font-mono text-xs text-fg-muted backdrop-blur"
+      className="shrink-0 rounded-full border border-border bg-bg-elevated/80 px-3.5 py-1.5 font-mono text-xs text-fg/70 backdrop-blur"
     >
       {label}
     </span>

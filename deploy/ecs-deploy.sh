@@ -19,7 +19,7 @@ APP="portfolio"
 SITE_DIR="/www/wwwroot/${APP}"
 DATA_DIR="${SITE_DIR}/data"            # SQLite 持久化目录（重新部署不覆盖）
 INTERNAL_PORT="3003"                   # Next 内网端口
-PUBLIC_PORT="8085"                     # 对外端口（8082 公司官网 / 8083-8084 已占用）
+SITE_URL="${SITE_URL:-http://resume.xiongdada.com:8085}"      # 对外域名（metadata/sitemap/OG 使用）
 PM2_NAME="portfolio"
 SWAP_FILE="/swapfile-deploy"           # 低内存机器构建期临时 swap（防 OOM）
 SWAP_SIZE="4G"
@@ -68,7 +68,7 @@ ${SSH} "
   if [ ! -f ${SITE_DIR}/.env ]; then
     cat > ${SITE_DIR}/.env <<EOF
 DATABASE_URL=\"file:${DATA_DIR}/prod.db\"
-SITE_URL=\"http://${SERVER_IP}:${PUBLIC_PORT}\"
+SITE_URL="${SITE_URL}"
 # 如需启用以下能力，填入对应 key 后 pm2 restart ${PM2_NAME}
 DEEPSEEK_API_KEY=
 GITHUB_USERNAME=

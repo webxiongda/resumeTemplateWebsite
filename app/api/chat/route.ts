@@ -69,7 +69,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "deepseek-flash",
+        model: process.env.DEEPSEEK_MODEL?.trim() || "deepseek-flash",
         thinking: { type: "enabled" },
         reasoning_effort: "high",
         stream: true,

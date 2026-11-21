@@ -101,6 +101,27 @@ function GameStage() {
   const runnerRef = useRef<HTMLDivElement>(null);
   const confettiRef = useRef<HTMLDivElement>(null);
 
+  // 深色游戏舞台占据视口时，把固定 chrome 按钮切成暗色玻璃态，避免亮色按钮破坏沉浸感
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          document.documentElement.setAttribute("data-immersive", "true");
+        } else {
+          document.documentElement.removeAttribute("data-immersive");
+        }
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      document.documentElement.removeAttribute("data-immersive");
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const section = sectionRef.current;
     const track = trackRef.current;
@@ -942,12 +963,12 @@ function StaticList() {
   return (
     <section
       id="playground"
-      className="relative mx-auto w-full max-w-2xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-2xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("项目闯关", "Project journey")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("代表项目 · 闯关地图", "Projects · Journey map")}
       </h2>
       <p className="mt-3 text-sm leading-relaxed text-fg-muted">

@@ -80,12 +80,12 @@ export function Chat() {
   return (
     <section
       id="ask"
-      className="relative mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-28 md:py-36"
+      className="relative mx-auto w-full max-w-3xl scroll-mt-24 px-6 py-20 md:py-28"
     >
       <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
         / {t("问问 AI", "Ask AI")}
       </p>
-      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
         {t("关于我的一切，直接问", "Ask anything about my experience")}
       </h2>
       <p className="mt-3 text-sm text-fg-muted">
@@ -95,7 +95,7 @@ export function Chat() {
         )}
       </p>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-bg-elevated/50">
+      <div className="surface-card mt-8 overflow-hidden rounded-2xl border border-border bg-bg-elevated/50">
         <div ref={scrollRef} className="max-h-80 space-y-4 overflow-y-auto p-5">
           {messages.length === 0 ? (
             <div className="space-y-3">
@@ -108,7 +108,7 @@ export function Chat() {
                     key={q}
                     type="button"
                     onClick={() => ask(q)}
-                    className="rounded-full border border-border px-3 py-1.5 text-xs text-fg-muted transition-colors hover:border-accent hover:text-fg"
+                    className="rounded-full border border-border bg-bg-elevated/60 px-3 py-1.5 text-xs text-fg-muted transition-all hover:border-accent hover:text-fg hover:shadow-[0_0_20px_-10px_var(--aurora-1)]"
                   >
                     {q}
                   </button>
@@ -153,12 +153,12 @@ export function Chat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t("输入你的问题…", "Type your question…")}
-            className="flex-1 rounded-xl bg-bg px-4 py-2.5 text-sm text-fg outline-none placeholder:text-fg-muted/60"
+            className="flex-1 rounded-xl bg-bg px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/80 focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
           />
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="rounded-xl bg-accent px-5 py-2.5 text-sm font-medium text-white transition-opacity disabled:opacity-50"
+            className="rounded-xl bg-[linear-gradient(110deg,var(--aurora-1),var(--aurora-3))] px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_-10px_var(--aurora-1)] transition-all hover:scale-[1.02] disabled:opacity-50"
           >
             {streaming ? "…" : t("发送", "Send")}
           </button>

@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import dynamic from "next/dynamic";
 import { ChevronDown } from "lucide-react";
-import { Spotlight } from "@/components/effects/Spotlight";
+import { AuroraBackground } from "@/components/effects/AuroraBackground";
 import { Marquee } from "@/components/effects/Marquee";
 import { BorderBeam } from "@/components/effects/BorderBeam";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
@@ -66,14 +66,9 @@ export function Hero() {
       id="hero"
       className="relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden px-6"
     >
-      {/* 背景网格 + 聚光 */}
-      <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.12),transparent_60%)]" />
-      <div
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.18] [background-image:linear-gradient(var(--border)_1px,transparent_1px),linear-gradient(90deg,var(--border)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]"
-        aria-hidden="true"
-      />
+      {/* 2026 Aurora 多色光晕背景（含网格与底部渐隐） */}
+      <AuroraBackground />
       <ParticleField />
-      <Spotlight className="-top-40 left-0 md:-top-20 md:left-60" />
 
       <motion.div
         variants={staggerContainer(0.12, 0.1)}
@@ -99,7 +94,7 @@ export function Hero() {
             <motion.span
               key={i}
               variants={charVariant}
-              className="bg-gradient-to-r from-fg via-accent-glow to-fg bg-[length:200%_auto] bg-clip-text text-transparent [animation:name-sheen_6s_linear_infinite]"
+              className="name-gradient"
             >
               {ch}
             </motion.span>
@@ -120,14 +115,14 @@ export function Hero() {
         >
           <a
             href="#contact"
-            className="relative rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_30px_-5px_var(--accent-glow)] transition-transform hover:scale-[1.03]"
+            className="relative rounded-full bg-[linear-gradient(110deg,var(--aurora-1),var(--aurora-3))] px-6 py-2.5 text-sm font-medium text-white shadow-[0_0_36px_-6px_var(--aurora-1)] transition-transform hover:scale-[1.04]"
           >
             <BorderBeam />
             {t("联系我", "Contact me")}
           </a>
           <a
             href="#playground"
-            className="relative rounded-full border border-border px-6 py-2.5 text-sm font-medium text-fg-muted transition-colors hover:border-accent hover:text-fg"
+            className="relative rounded-full border border-border bg-bg-elevated/40 px-6 py-2.5 text-sm font-medium text-fg-muted backdrop-blur-sm transition-all hover:border-accent/60 hover:text-fg hover:shadow-[0_0_24px_-10px_var(--aurora-1)]"
           >
             <BorderBeam duration={5} />
             {t("看项目", "View projects")}
