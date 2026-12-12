@@ -343,6 +343,10 @@ html[lang="en"] .section-title {
 .ledger-row--tight {
   padding-block: 24px;
 }
+/* 末行不画底线：下一区块顶部已有分隔线，否则两条线叠在一起（手机上间距小，尤其明显） */
+.ledger > :last-child {
+  border-bottom: 0;
+}
 @media (min-width: 768px) {
   .ledger-row {
     grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
@@ -497,6 +501,7 @@ html[lang="en"] .btn {
   box-shadow: 0 8px 28px -18px rgba(0, 0, 0, 0.8);
 }
 .nav-brand {
+  padding-block: 6px;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: 0.14em;
@@ -675,6 +680,17 @@ html[lang="en"] .colophon-row {
   }
 }
 
+/* 滚动淡入：只有挂载时位于视口下方的元素才会被 JS 标成 hidden（见 components/effects/Reveal.tsx），
+   服务端输出与 JS 未运行时内容始终可见。过渡只写在 shown 上：标成 hidden 的那一刻不播淡出 */
+.reveal[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal[data-reveal="shown"] {
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
 /* ============================================================
    内容组件
    ============================================================ */
@@ -741,6 +757,11 @@ html[lang="en"] .colophon-row {
 .hero-role.sep-list {
   --sep: "·";
   --sep-w: 1.6em;
+  --sep-color: var(--ink-faint);
+}
+.colophon .sep-list {
+  --sep: "·";
+  --sep-w: 1.1em;
   --sep-color: var(--ink-faint);
 }
 
@@ -917,6 +938,9 @@ html[lang="en"] .colophon-row {
   color: var(--ink);
 }
 .qa-suggest {
+  /* 上下各留 7px，点按区域约 41px 高，手指点得准 */
+  display: inline-block;
+  padding-block: 7px;
   text-align: left;
   font-size: 16px;
   line-height: 1.7;

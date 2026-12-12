@@ -606,6 +606,23 @@ describe("可选能力的降级", () => {
     }
   });
 
+  test("服务端 HTML 不预先隐藏任何内容（JS 未运行时也完整可读）", async () => {
+    const html = await (await fetch(`${live.base}/`)).text();
+    assert.doesNotMatch(html, /style="[^"]*opacity:\s*0[;"]/, "SSR 输出里不应出现 opacity:0 的内联样式");
+    assert.doesNotMatch(html, /data-reveal="hidden"/, "待淡入标记只能由客户端挂载后添加");
+  });
+
+  test("背景音乐使用新曲目且不预加载，音频文件可访问", async () => {
+    const html = await (await fetch(`${live.base}/`)).text();
+    assert.match(html, /<audio[^>]*src="\/audio\/bach-goldberg-aria\.mp3"[^>]*preload="none"/);
+    assert.ok(!html.includes("site-theme.mp3"), "旧曲目引用应已移除");
+    const res = await fetch(`${live.base}/audio/bach-goldberg-aria.mp3`, { headers: { Range: "bytes=0-1023" } });
+    assert.ok(res.status === 200 || res.status === 206, `音频状态码 ${res.status}`);
+    assert.match(res.headers.get("content-type") ?? "", /audio\/mpeg/);
+    const head = new Uint8Array(await res.arrayBuffer()).subarray(0, 3);
+    assert.equal(String.fromCharCode(...head), "ID3", "应是带 ID3 标签的 MP3");
+  });
+
   test("联系区直接给出 mailto 邮箱与 tel 电话，不再有表单", async () => {
     const html = await (await fetch(`${live.base}/`)).text();
     const contact = html.slice(html.indexOf('id="contact"'));

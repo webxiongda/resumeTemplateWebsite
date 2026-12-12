@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { AudioLines, EighthNote, Volume2, VolumeX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -14,9 +14,28 @@ import {
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useUiStore } from "@/lib/store";
 
+/** 曲目：巴赫《哥德堡变奏曲》咏叹调，Kimiko Ishizaka 演奏（Open Goldberg Variations，CC0），来源与处理见 README。 */
+const TRACK_SRC = "/audio/bach-goldberg-aria.mp3";
+
+/**
+ * iOS Safari 的 audio.volume 是只读的（永远为 1），音量滑块在那里不起作用，干脆不显示。
+ * 用一个探针元素实测能否改音量；结果在页面生命周期内不变，算一次后缓存。
+ */
+let volumeAdjustable: boolean | undefined;
+function canAdjustVolume() {
+  if (volumeAdjustable === undefined) {
+    const probe = document.createElement("audio");
+    probe.volume = 0.5;
+    volumeAdjustable = probe.volume === 0.5;
+  }
+  return volumeAdjustable;
+}
+const subscribeNever = () => () => {};
+
 /**
  * 背景音乐：播放状态与音量统一放 zustand（跨组件可读、可被命令面板控制）。
  * 默认安静进入；只有访客主动开启过，下次进入才尝试恢复。
+ * preload="none"：访客点播放前不下载音频（约 4.7 MB），手机流量友好。
  */
 export function MusicPlayer() {
   const { t } = useLanguage();
@@ -26,6 +45,8 @@ export function MusicPlayer() {
   const hydrated = useUiStore((s) => s.hydrated);
   const setPlaying = useUiStore((s) => s.setMusicPlaying);
   const setVolume = useUiStore((s) => s.setMusicVolume);
+  // 服务端按「可调」渲染，客户端水合后按实测结果决定是否显示音量按钮
+  const showVolume = useSyncExternalStore(subscribeNever, canAdjustVolume, () => true);
 
   // 水合后：同步初始音量，并在访客上次主动开启过时尝试恢复播放
   useEffect(() => {
@@ -61,15 +82,16 @@ export function MusicPlayer() {
   const playLabel = playing
     ? t("关闭背景音乐", "Pause background music")
     : t("播放背景音乐", "Play background music");
+  const trackName = t("巴赫《哥德堡变奏曲》咏叹调", "Bach · Goldberg Variations, Aria");
   const volumeLabel = t("调节背景音乐音量", "Adjust background music volume");
 
   return (
     <>
       <audio
         ref={audioRef}
-        src="/audio/site-theme.mp3"
+        src={TRACK_SRC}
         loop
-        preload="auto"
+        preload="none"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
@@ -92,45 +114,49 @@ export function MusicPlayer() {
               )}
             </Button>
           </TooltipTrigger>
-          <TooltipContent>{playLabel}</TooltipContent>
+          <TooltipContent>
+            {playLabel} · {trackName}
+          </TooltipContent>
         </Tooltip>
 
-        <Popover>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="chromeless"
-                  size="floating"
-                  aria-label={volumeLabel}
-                >
-                  {volume === 0 ? (
-                    <VolumeX className="size-[17px]" strokeWidth={1.6} />
-                  ) : (
-                    <Volume2 className="size-[17px]" strokeWidth={1.6} />
-                  )}
-                </Button>
-              </PopoverTrigger>
-            </TooltipTrigger>
-            <TooltipContent>{volumeLabel}</TooltipContent>
-          </Tooltip>
+        {showVolume && (
+          <Popover>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="chromeless"
+                    size="floating"
+                    aria-label={volumeLabel}
+                  >
+                    {volume === 0 ? (
+                      <VolumeX className="size-[17px]" strokeWidth={1.6} />
+                    ) : (
+                      <Volume2 className="size-[17px]" strokeWidth={1.6} />
+                    )}
+                  </Button>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              <TooltipContent>{volumeLabel}</TooltipContent>
+            </Tooltip>
 
-          <PopoverContent className="w-44">
-            <div className="flex items-center justify-between pb-2 text-xs text-ink-faint">
-              <span>{t("音量", "Volume")}</span>
-              <span className="tabular text-ink">{Math.round(volume * 100)}</span>
-            </div>
-            <Slider
-              min={0}
-              max={1}
-              step={0.05}
-              value={[volume]}
-              onValueChange={([v]) => setVolume(v ?? 0)}
-              aria-label={volumeLabel}
-            />
-          </PopoverContent>
-        </Popover>
+            <PopoverContent className="w-44">
+              <div className="flex items-center justify-between pb-2 text-xs text-ink-faint">
+                <span>{t("音量", "Volume")}</span>
+                <span className="tabular text-ink">{Math.round(volume * 100)}</span>
+              </div>
+              <Slider
+                min={0}
+                max={1}
+                step={0.05}
+                value={[volume]}
+                onValueChange={([v]) => setVolume(v ?? 0)}
+                aria-label={volumeLabel}
+              />
+            </PopoverContent>
+          </Popover>
+        )}
       </div>
     </>
   );

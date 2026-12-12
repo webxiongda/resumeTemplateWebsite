@@ -21,12 +21,12 @@ export function Hero() {
   const nameTail = name.slice(cut);
 
   // 右侧「履历名片」：全部取自简历数据，不在组件里另写事实
-  const facts = [
-    { label: t("现任", "Now"), value: `${current.company} · ${current.role}` },
-    { label: t("经验", "Experience"), value: yearsOfExperience },
-    { label: t("擅长", "Strengths"), value: titles[2] ?? "" },
-    { label: t("学历", "Education"), value: education.split(" · ").slice(0, 3).join(" · ") },
-    { label: t("城市", "Based in"), value: location },
+  const facts: { label: string; value: readonly string[] }[] = [
+    { label: t("现任", "Now"), value: [current.company, current.role] },
+    { label: t("经验", "Experience"), value: [yearsOfExperience] },
+    { label: t("擅长", "Strengths"), value: (titles[2] ?? "").split(" · ") },
+    { label: t("学历", "Education"), value: education.split(" · ").slice(0, 3) },
+    { label: t("城市", "Based in"), value: [location] },
   ];
 
   return (
@@ -74,7 +74,15 @@ export function Hero() {
           {facts.map((f) => (
             <div key={f.label} className="colophon-row">
               <dt>{f.label}</dt>
-              <dd>{f.value}</dd>
+              {f.value.length > 1 ? (
+                <dd className="sep-list">
+                  {f.value.map((part) => (
+                    <span key={part}>{part}</span>
+                  ))}
+                </dd>
+              ) : (
+                <dd>{f.value[0]}</dd>
+              )}
             </div>
           ))}
           <div className="colophon-row">

@@ -148,7 +148,7 @@ export function Chat() {
               <p className="text-[14px] text-ink-faint">
                 {t("可以从这些问题开始：", "Start with one of these:")}
               </p>
-              <ul className="mt-3 grid gap-2">
+              <ul className="mt-1 grid">
                 {suggestedQuestions.map((q) => (
                   <li key={q}>
                     <button type="button" onClick={() => ask(q)} className="qa-suggest">

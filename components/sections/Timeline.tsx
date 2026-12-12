@@ -24,7 +24,7 @@ export function Timeline() {
       <SectionHeader
         index="02"
         label={t("履历", "Career")}
-        title={t("从中后台到 C 端，再到 AI Agent", "From admin systems to consumer apps, and on to AI agents")}
+        title={t("从中后台到 C\u00a0端，再到 AI\u00a0Agent", "From admin systems to consumer apps, and on to AI\u00a0agents")}
         lede={t(
           `${yearsOfExperience} 研发经历，横跨水利数据、政务热线与出行换电，近两年又把 AI Agent 带进了研发流程。做的始终是同一件事：把复杂的业务，做成稳定好用的产品。`,
           `${yearsOfExperience} across water data, government hotlines, and battery-swap mobility, and for the past two years, bringing AI agents into the engineering workflow. The job has always been the same: turn complex business into products that are stable and pleasant to use.`,

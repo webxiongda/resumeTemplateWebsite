@@ -14,7 +14,7 @@ export function About() {
       <SectionHeader
         index="01"
         label={t("关于", "About")}
-        title={t("前端是本行，AI Agent 是新的手艺", "Frontend is my trade. AI agents are my new craft.")}
+        title={t("前端是本行，AI\u00a0Agent 是新的手艺", "Frontend is my trade. AI\u00a0agents are my new craft.")}
       />
 
       <Reveal>

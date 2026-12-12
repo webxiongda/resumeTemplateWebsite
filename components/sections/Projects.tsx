@@ -29,11 +29,12 @@ export function Projects() {
       <ol className="ledger">
         {projects.map((p) => (
           <Reveal as="li" key={p.anchor} id={p.anchor} className="ledger-row scroll-mt-24">
-            <div className="ledger-aside">
+            {/* 手机上序号、公司、时间排成一行，省出纵向空间；桌面恢复左栏竖排 */}
+            <div className="ledger-aside flex flex-wrap items-baseline gap-x-3 gap-y-1 md:block">
               <p className="numeral">{String(p.index + 1).padStart(2, "0")}</p>
-              <p className="mt-3 text-ink-soft">{p.company}</p>
+              <p className="text-ink-soft md:mt-3">{p.company}</p>
               <p className="tabular">{p.period}</p>
-              {p.highlight && <p className="status-mark mt-2">{t("主线", "Featured")}</p>}
+              {p.highlight && <p className="status-mark md:mt-2">{t("主线", "Featured")}</p>}
             </div>
 
             <div className="min-w-0">
