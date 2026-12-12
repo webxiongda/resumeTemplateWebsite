@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { AudioLines, EighthNote, Volume2, VolumeX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -74,7 +73,7 @@ export function MusicPlayer() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
-      <div className="relative flex items-center gap-2">
+      <div className="relative flex items-center gap-0.5">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -84,25 +83,13 @@ export function MusicPlayer() {
               onClick={togglePlayback}
               aria-label={playLabel}
               aria-pressed={playing}
-              className={`overflow-hidden ${
-                playing
-                  ? "border-rose-300/70 bg-rose-400/10 shadow-[0_0_18px_rgba(251,113,133,0.38)]"
-                  : ""
-              }`}
             >
-              <Image
-                src="/images/music-icon.png"
-                alt=""
-                aria-hidden="true"
-                width={34}
-                height={34}
-                priority
-                className={`rounded-full transition-all duration-300 ${
-                  playing
-                    ? "scale-110 saturate-100"
-                    : "scale-100 opacity-80 saturate-[.72]"
-                }`}
-              />
+              {/* 播放中显示声波、暂停时显示音符；颜色由 aria-pressed 切到墨蓝 */}
+              {playing ? (
+                <AudioLines className="size-[17px]" strokeWidth={1.6} aria-hidden />
+              ) : (
+                <EighthNote className="size-[17px]" strokeWidth={1.6} aria-hidden />
+              )}
             </Button>
           </TooltipTrigger>
           <TooltipContent>{playLabel}</TooltipContent>
@@ -119,9 +106,9 @@ export function MusicPlayer() {
                   aria-label={volumeLabel}
                 >
                   {volume === 0 ? (
-                    <VolumeX className="size-[18px]" />
+                    <VolumeX className="size-[17px]" strokeWidth={1.6} />
                   ) : (
-                    <Volume2 className="size-[18px]" />
+                    <Volume2 className="size-[17px]" strokeWidth={1.6} />
                   )}
                 </Button>
               </PopoverTrigger>
@@ -130,11 +117,9 @@ export function MusicPlayer() {
           </Tooltip>
 
           <PopoverContent className="w-44">
-            <div className="flex items-center justify-between pb-2 font-mono text-[10px] text-fg-muted">
-              <span>VOL</span>
-              <span className="text-accent-glow">
-                {Math.round(volume * 100)}
-              </span>
+            <div className="flex items-center justify-between pb-2 text-xs text-ink-faint">
+              <span>{t("音量", "Volume")}</span>
+              <span className="tabular text-ink">{Math.round(volume * 100)}</span>
             </div>
             <Slider
               min={0}

@@ -198,3 +198,58 @@
 - [x] 修复：Tailwind 自动扫描 PLAN.md 里的 `shadow-[...var()]` 文本导致 dev 500，`globals.css` 加 `@source not "../*.md"` / `"../docs"`。
 - [x] 验证：`npm run verify` 95/95（lint + tsc + 单元 + e2e 真实构建）；Java `mvn test` 7/7（JDK 21）；全局自测 27/27。
 - [ ] 浏览器实测未完成：ego-browser 对所有页面操作返回 `Not allowed`（含 example.com），需用户在 ego lite 里放开 Agent 控制后补测亮/暗、390px、reduced-motion 与四个请求按钮。
+
+## 第六轮：「纸与墨」书写式改造 + 履历文案升级（2026-12-12）
+
+用户反馈：现有 UI 过于花哨；参考 https://mole.fit/ja/ 改成高级、克制的书写式排版；履历要写得更高级，
+定位改为「资深前端工程师 + AI Agent 开发工程师」（用户原话「A键的开发工程师」按 AI / Agent 理解）。
+
+### 参考站结论（mole.fit 样式表实测）
+
+- 暖白纸底 `#fbfaf6`、正文用蓝黑墨色 `#144A74`、标题暖近黑 `#3d3d3a`；全站衬线（中文宋体系、日文明朝系）。
+- 细线分隔（`#dcd9cd` / `#ebe9df`）、大留白（区块间距 90px、内容宽 1000px）、两栏 fcard（左 200px 标签 / 右正文）。
+- 胶囊导航、胶囊按钮（实心墨蓝 / 描边），几乎没有动效；页脚暖深色反白。
+
+### 方案
+
+1. **内容**：`content/resume.ts` / `resume.en.ts` 只改值不改结构（4 段经历、8 个项目、6 项亮点、5 类技能不变），
+   新增 `profile.tagline`；定位、简介、经历 focus、项目 summary / 贡献、亮点全部重写为「动作 + 方法 + 结果」，
+   不新增任何简历里没有的数字或经历；`lib/ai-context.ts` 定位规则同步；`npm run resume:export` 刷新 Java 快照。
+2. **设计系统**：`globals.css` 重写为「纸与墨」token（纸 / 细线 / 墨 / 朱砂印）与排版组件类；
+   字体换成 Source Serif 4 + Noto Serif SC（next/font 自托管，CJK 按 unicode-range 分片按需加载）+ Geist Mono。
+3. **区块**：Hero（名字 + 朱文名章 + 履历名片）、About（简介 + 六项亮点）、履历（两栏账本式）、作品（两栏 + details 折叠贡献）、
+   能力（定义列表）、实验室（保留真实请求测量，去掉抖动 / 数据包 / 天平 / Toast）、问答（问 / 答 访谈体 + 执行记录）、
+   留言簿、联系 + 深色页脚；顶部胶囊导航替换右侧圆点与渐变进度条；开场改为题签式。
+4. **移除**：Playground 闯关游戏、MagneticCursor 自定义光标、Aurora / 粒子 / 跑马灯 / BorderBeam / HoloCard / TextReveal /
+   AnimatedBeam / CardContainer / DitherField / AgentSwarmText / SpringToast / NumberTicker / BlurFade（无引用后删除），卸载 gsap。
+5. **OG 图**：改为纸面衬线版式，重新生成只含所需字形的 Noto Serif SC 子集。
+
+### 步骤与验证
+
+| # | 改动 | 验证方式 |
+|---|---|---|
+| 0 | 备份分支 `backup/pre-paper-ink-2026-12-12` | `git branch --list 'backup/*'` |
+| 1 | 内容重写 + 快照导出 | `npm run test:unit`；`npm run resume:export` 后快照用例通过 |
+| 2 | globals.css + layout 字体 + 导航 | `npx tsc --noEmit`；`npm run build` 能拉取并自托管字体 |
+| 3 | 各区块改造 | `npm run build`；`curl` 首页 SSR 含全部区块 id 与 8 个项目名 |
+| 4 | 删除孤儿组件、卸载 gsap、README / OG | `grep` 无残留引用；`/opengraph-image` 返回 PNG |
+| 5 | 测试随设计调整（e2e 去掉 playground、语言切换用例去掉 GSAP 依赖断言），新增 `tests/unit-projects.test.mjs` | `npm run verify` 全绿；全局自测 `python3 -m unittest discover -s ~/.agents/tests -v` |
+| 6 | 浏览器实测亮 / 暗 / 390px / reduced-motion | ego-browser 截图；若仍返回 `Not allowed` 则如实标注未验证 |
+
+### 约束
+
+- 不改 API / 数据库 / Java 业务逻辑；不新增依赖；`next.config.ts` 的未提交改动不是本轮产生，不动。
+- 文案只重组表达，不虚构指标；需要真实数字的地方在汇报里列出，由用户补充。
+
+### 执行结果（第六轮）
+
+- [x] 内容：定位改为「资深前端工程师 / AI Agent 开发工程师」，新增 `profile.tagline`；简介、4 段经历 focus、8 个项目 summary 与贡献、6 项亮点全部重写（只重组表达，未新增数字）；Java 快照已重新导出。
+- [x] 视觉：`globals.css` 重写为「纸与墨」token + 排版组件类；Source Serif 4 + Noto Serif SC（可变字重，unicode-range 切片按需加载，不 preload）+ Geist Mono；顶部胶囊导航（scroll-spy）替换右侧圆点与渐变进度条。
+- [x] 区块：Hero（姓名 + 白文名章「熊阔彪印」+ 履历名片）、关于、履历（两栏账本，代表项目链接到作品锚点）、作品（原生 details 折叠贡献）、能力、实验室（保留实测逻辑，去掉 Dither / 数据包 / 天平 / Toast）、问答（问 / 答访谈体 + 单色执行记录）、留言簿、联系、深色页脚；开场改为约 1 秒的题签。
+- [x] 移除：Playground 闯关游戏、MagneticCursor 与 13 个无引用动效组件、旧 OG 字体子集；卸载 gsap；音乐按钮改为线性图标（`public/images/music-icon.png` 已无引用，文件保留未删）。
+- [x] 测试：e2e 区块列表去掉 `playground`；语言切换用例的 Timeline 断言由 GSAP 依赖数组改为「经历数据取自语言上下文」，并用反例确认能检出回归；新增 `tests/unit-projects.test.mjs`（5 例，含反例）。
+- [x] 验证：`npm run verify` 100/100（lint + tsc + 单元 + e2e 真实构建）；Java `mvn test` 7/7（JDK 21）；全局自测 27/27。
+- [x] 浏览器实测（ego-browser，Profile 1；默认 Profile 3 对页面操作返回 `Not allowed`）：亮 / 暗、中 / 英、360 / 390 / 768 / 1024 / 1440 五档宽度无横向溢出，名章始终与姓名末行同行；reduced-motion 下 Lenis 不启用、视口内无隐藏元素、首屏无入场动画；实验室「后端体检」与问答预设问题实际走通。
+- [x] 实测中修掉的问题：分隔号列表折行后行首悬挂「·」「/」；英文窄屏名章单独掉行；英文头衔不换行把首屏撑到 445px；名章放进不换行组后印文挤成一列。
+
+> 本地 `npx next start` 时 `/api/visitors` 返回 `count: null`：本地 SQLite 缺 `VisitorStat` 表（Prisma P2021，未跑 `prisma migrate`），属既有环境问题，接口按设计降级；e2e 在独立库上迁移后访客计数用例通过。

@@ -1,16 +1,17 @@
 # 熊阔彪 · 个人技术品牌站
 
-AI 全栈工程师 / AI 应用开发工程师的滚动式作品站，带真实后端、AI 问答与数据面板。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）；「全栈实验室」区块会把同一个真实请求在浏览器与服务端两侧的耗时并排展示。
+资深前端工程师 / AI Agent 开发工程师的个人履历站，书写式排版（参考 [mole.fit](https://mole.fit/ja/)），带真实后端、AI 问答与留言簿。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）；「实验室」区块会把同一个真实请求在浏览器与服务端两侧的耗时并排展示。
 
 ## 技术栈
 
 | 层 | 选型 |
 |---|---|
 | 框架 | Next.js 16（App Router）+ TypeScript（strict） |
-| 样式 | Tailwind CSS v4（自定义 token 单一来源） |
+| 样式 | Tailwind CSS v4（自定义 token 单一来源）；「纸与墨」视觉：暖白纸、蓝黑墨水正文、朱砂名章，细线与留白，不用渐变与光效 |
+| 字体 | Source Serif 4（拉丁）+ Noto Serif SC（汉字，unicode-range 切片按需加载）+ Geist Mono，均经 `next/font` 构建期自托管 |
 | UI 组件 | shadcn/ui 风格源码内联（`components/ui/`：Button / Dialog / Popover / Tooltip / Slider） |
 | 图标 | Lucide |
-| 动画 | Motion + GSAP + Lenis；2026-11~12 GitHub 新动效（Dither、Agent Swarm、Holo Mosaic、弹簧 Toast、Agent Trace）见 [`docs/motion-research-2026-12.md`](docs/motion-research-2026-12.md) |
+| 动画 | Motion + Lenis，只保留克制的入场淡入（首屏纯 CSS、其余 `Reveal` 一次性）与原生 `details` 折叠；reduced-motion 全部关闭 |
 | 状态 | zustand（主题 / 背景音乐 / 终端开关）+ React Context（语言内容层） |
 | 后端 | Next.js API Routes（Node runtime） |
 | 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
@@ -20,19 +21,19 @@ AI 全栈工程师 / AI 应用开发工程师的滚动式作品站，带真实�
 ## 架构决策
 
 - **内容唯一数据源**：所有文案来自 [`content/resume.ts`](content/resume.ts)，组件不硬编码文案；AI system prompt 也由它序列化（`lib/ai-context.ts`）。
-- **设计 token 单一来源**：`app/globals.css` 的 `--bg/--fg/--accent` 是唯一配色来源；shadcn 语义变量（`--primary/--card/--popover/--muted/--ring`）全部指向它们，组件源码不写死颜色。`dark:` 变体通过 `@custom-variant` 绑定 `[data-theme="dark"]`。
+- **设计 token 单一来源**：`app/globals.css` 的 `--paper/--rule/--ink/--brand/--seal` 是唯一配色来源，`--bg/--fg/--accent` 与 shadcn 语义变量（`--primary/--card/--popover/--muted/--ring`）全部指向它们，组件源码不写死颜色。`dark:` 变体通过 `@custom-variant` 绑定 `[data-theme="dark"]`。排版组件类（`.section-head`、`.ledger-row`、`.btn-primary` 等）也在这里，区块组件只做结构。
 - **组件源码可控**：`components/ui/` 里的 Button / Dialog / Popover / Tooltip / Slider 是内联的 shadcn 风格源码，可直接改；`components.json` 指向 `@/components/ui`，后续可用 `npx shadcn add` 增量添加。
 - **不引入无场景依赖**：`react-resizable-panels`（本站无分栏工作区）与 `dnd-kit`（简历内容无拖拽语义）暂不安装，避免空壳依赖。
 - **优雅降级是一等公民**：缺 `DEEPSEEK_API_KEY` → AI 演示模式；缺 `GITHUB_USERNAME` → 隐藏 GitHub 面板；缺 `RESEND_API_KEY` → 联系/邮件静默降级；DB 不可用 → 返回空数据而非崩溃。
 - **可访问性**：全局 `prefers-reduced-motion` context（`useSyncExternalStore`），每个特效组件据此关闭/简化动画；另有全局 CSS 兜底。
-- **性能**：动画只用 transform/opacity；粒子背景用 2D canvas 而非 three.js 以保 Lighthouse；重特效按需挂载。
+- **性能**：动画只用 transform/opacity；汉字字体不 preload，按页面实际用到的字形切片加载；OG 图用随仓库提交的字形子集（`assets/noto-serif-sc-og.ttf`，重新生成命令见 `app/opengraph-image.tsx`）。
 - **写接口防护**：内存限流（`lib/ratelimit.ts`）+ zod 入参校验（`lib/validation.ts`）+ 统一错误响应。
 - **后端可观测**：API 统一写 `Server-Timing`（`lib/server-timing.ts`，desc 只保留 ASCII 防止 Headers 抛错）；只读体检接口 `GET /api/stack` 汇总限流 / 数据库 / AI 上下文三段耗时，供全栈实验室与 AI 执行轨迹展示。
 
 ## 页面区块
 
-终端启动动画 → 首屏介绍 → 关于我 → 技能图谱（前端 ⇄ AI ⇄ 后端对称）→ 全栈实验室 → 职业轨迹 → 项目闯关 → 代表项目 → 实时数据 → AI 问答（带执行轨迹）→ 联系方式。页面使用传统纵向滚动结构，适合快速阅读与移动端浏览。
-彩蛋：按 `~` 唤起命令行终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
+开场题签（每个会话一次，约 1 秒）→ 首屏（姓名 + 名章 + 履历名片）→ 01 关于 → 02 履历 → 03 作品 → 04 能力 → 05 实验室 → 06 问答（问 / 答 + 执行记录）→ 07 留言簿 → 08 联系 → 深色页脚。纵向滚动、两栏账本式排版，适合快速阅读与移动端浏览。
+彩蛋：按 `~` 或点页脚「按 ~ 打开命令行」唤起终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
 
 ## 本地开发
 
@@ -57,7 +58,7 @@ npm run verify     # 验收门控：lint + tsc --noEmit + 全量测试
 
 | 层 | 文件 | 覆盖 |
 |---|---|---|
-| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store、Server-Timing 序列化 / 解析）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
+| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store、Server-Timing 序列化 / 解析、作品列表与履历锚点）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
 | 端到端 | `tests/e2e.test.mjs` | 生产构建 + 两个 `next start` 实例（演示模式 / 全量配置）+ 本地 mock 上游；页面 SSR / 元信息 / sitemap / robots / OG / 404；5 个 API 的正常、降级、鉴权、校验、限流分支与 Server-Timing |
 | 静态契约 | `tests/classic-home.test.mjs`、`tests/language-toggle.test.mjs`、`tests/deploy-standalone.test.mjs` | 页面区块挂载、语言切换接线、ECS 部署脚本关键命令（源码级检查） |
 

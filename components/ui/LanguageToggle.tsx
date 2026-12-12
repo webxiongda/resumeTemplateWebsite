@@ -21,7 +21,7 @@ export function LanguageToggle() {
           size="floating"
           onClick={toggleLanguage}
           aria-label={label}
-          className="font-mono text-[11px] font-semibold tracking-wide"
+          className="text-[14px] font-medium tracking-normal"
         >
           {language === "zh" ? "EN" : "中"}
         </Button>

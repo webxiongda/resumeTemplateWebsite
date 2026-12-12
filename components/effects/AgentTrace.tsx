@@ -5,8 +5,8 @@ import { Check, LoaderCircle, X } from "lucide-react";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 
 /**
- * 灵感：flohoeller/affectui（2026-11）——给 Agent 做的 UI：工具调用、执行轨迹、交接。
- * 每一步标明归属（前端 / 后端 / AI）、状态和真实耗时，耗时条按本次最长一步归一化。
+ * 执行记录：每一步标明归属（前端 / 后端 / AI）、状态和真实耗时，耗时细线按本次最长一步归一化。
+ * 排版按「账本」处理：等宽小字、细线，不用色块徽章；三方各用一种墨色（墨蓝 / 近黑 / 朱砂）。
  */
 export type TraceSide = "fe" | "be" | "ai";
 export type TraceStep = {
@@ -19,9 +19,9 @@ export type TraceStep = {
 };
 
 const SIDE_STYLE: Record<TraceSide, { label: string; color: string }> = {
-  fe: { label: "FE", color: "var(--aurora-2)" },
-  be: { label: "BE", color: "var(--aurora-3)" },
-  ai: { label: "AI", color: "var(--aurora-1)" },
+  fe: { label: "FE", color: "var(--brand)" },
+  be: { label: "BE", color: "var(--ink-strong)" },
+  ai: { label: "AI", color: "var(--seal)" },
 };
 
 export function AgentTrace({ steps, title }: { steps: readonly TraceStep[]; title?: string }) {
@@ -29,11 +29,9 @@ export function AgentTrace({ steps, title }: { steps: readonly TraceStep[]; titl
   const maxMs = Math.max(1, ...steps.map((s) => s.ms ?? 0));
 
   return (
-    <div className="font-mono text-[11px]">
-      {title && <p className="mb-2 uppercase tracking-[0.2em] text-fg-muted">{title}</p>}
-      <div className="relative">
-      <span aria-hidden className="absolute bottom-2 left-[9px] top-2 w-px bg-border" />
-      <ol className="relative space-y-1.5">
+    <div className="font-mono text-[12px] leading-relaxed">
+      {title && <p className="mb-2 text-[11px] tracking-[0.12em] text-ink-faint">{title}</p>}
+      <ol className="divide-y divide-rule">
         <AnimatePresence initial={false}>
           {steps.map((step) => {
             const side = SIDE_STYLE[step.side];
@@ -41,51 +39,44 @@ export function AgentTrace({ steps, title }: { steps: readonly TraceStep[]; titl
               <motion.li
                 key={step.id}
                 layout={!reduced}
-                initial={reduced ? false : { opacity: 0, x: -8 }}
-                animate={{ opacity: step.status === "pending" ? 0.5 : 1, x: 0 }}
-                transition={{ duration: 0.25 }}
-                className="relative flex items-center gap-2 pl-6"
+                initial={reduced ? false : { opacity: 0 }}
+                animate={{ opacity: step.status === "pending" ? 0.5 : 1 }}
+                transition={{ duration: 0.2 }}
+                className="grid grid-cols-[14px_22px_minmax(0,1fr)_auto] items-center gap-2 py-1.5"
               >
-                <span
-                  className="absolute left-0 flex h-[19px] w-[19px] items-center justify-center rounded-full border bg-bg-elevated"
-                  style={{ borderColor: side.color }}
-                >
-                  {step.status === "running" && (
-                    <LoaderCircle size={11} className="animate-spin" style={{ color: side.color }} aria-hidden />
-                  )}
-                  {step.status === "done" && <Check size={11} style={{ color: side.color }} aria-hidden />}
-                  {step.status === "error" && <X size={11} className="text-red-500" aria-hidden />}
+                <span className="flex items-center justify-center text-ink-faint">
+                  {step.status === "running" && <LoaderCircle size={11} className="animate-spin" aria-hidden />}
+                  {step.status === "done" && <Check size={11} aria-hidden />}
+                  {step.status === "error" && <X size={11} className="text-destructive" aria-hidden />}
                 </span>
-                <span
-                  className="rounded px-1 py-px text-[9px] font-semibold text-white"
-                  style={{ background: side.color }}
-                >
+                <span className="text-[10px] font-medium tracking-[0.06em]" style={{ color: side.color }}>
                   {side.label}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-fg">
+                <span className="min-w-0 truncate text-ink-strong">
                   {step.label}
-                  {step.detail && <span className="ml-1.5 text-fg-muted">{step.detail}</span>}
+                  {step.detail && <span className="ml-1.5 text-ink-faint">{step.detail}</span>}
                 </span>
-                {step.ms !== undefined && (
-                  <span className="flex shrink-0 items-center gap-1.5 text-fg-muted">
-                    <span className="hidden h-1 w-14 overflow-hidden rounded-full bg-border sm:block">
+                {step.ms !== undefined ? (
+                  <span className="flex shrink-0 items-center gap-2 text-ink-faint">
+                    <span className="hidden h-px w-14 bg-rule sm:block">
                       <motion.span
-                        className="block h-full rounded-full"
+                        className="block h-px"
                         style={{ background: side.color }}
                         initial={reduced ? false : { width: 0 }}
                         animate={{ width: `${Math.max(4, (step.ms / maxMs) * 100)}%` }}
                         transition={{ duration: 0.4, ease: "easeOut" }}
                       />
                     </span>
-                    {formatMs(step.ms)}
+                    <span className="tabular w-[4.5em] text-right">{formatMs(step.ms)}</span>
                   </span>
+                ) : (
+                  <span />
                 )}
               </motion.li>
             );
           })}
         </AnimatePresence>
       </ol>
-      </div>
     </div>
   );
 }

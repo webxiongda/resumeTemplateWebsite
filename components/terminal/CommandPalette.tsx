@@ -10,7 +10,6 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { useUiStore } from "@/lib/store";
 import type { Resume } from "@/content/resume";
 
@@ -30,8 +29,8 @@ function getHelp(t: (zh: string, en: string) => string) {
     t("  resume    — 经历摘要", "  resume    — experience summary"),
     t("  contact   — 联系方式", "  contact   — contact details"),
     t(
-      "  goto <区> — 跳转区块（about/skills/stack/timeline/playground/panel/ask/contact）",
-      "  goto <id> — jump to section (about/skills/stack/timeline/playground/panel/ask/contact)",
+      "  goto <区> — 跳转区块（about/timeline/projects/skills/stack/ask/panel/contact）",
+      "  goto <id> — jump to section (about/timeline/projects/skills/stack/ask/panel/contact)",
     ),
     t("  clear     — 清屏", "  clear     — clear terminal"),
     t("  help      — 显示本帮助", "  help      — show this help"),
@@ -77,12 +76,12 @@ function run(
       const target = args[0] ?? "";
       const valid = [
         "about",
+        "timeline",
+        "projects",
         "skills",
         "stack",
-        "timeline",
-        "playground",
-        "panel",
         "ask",
+        "panel",
         "contact",
       ];
       if (!valid.includes(target)) {
@@ -173,52 +172,38 @@ export function CommandPalette() {
 
   return (
     <>
-      {/* 提示徽标 */}
-      <Button
-        type="button"
-        variant="ghost"
-        size="xs"
-        onClick={() => setOpen(true)}
-        className="fixed bottom-4 left-4 z-40 hidden rounded-md border border-border bg-bg-elevated/80 font-mono text-[10px] text-fg-muted backdrop-blur hover:border-accent hover:bg-bg-elevated/80 hover:text-fg md:block"
-        aria-label={t("打开命令行终端", "Open command terminal")}
-      >
-        press ~ for terminal
-      </Button>
-
+      {/* 入口：键盘 ~ / `，或页脚的「按 ~ 打开命令行」 */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent showCloseButton={false} aria-describedby={undefined}>
           <DialogTitle className="sr-only">
             {t("命令行终端", "Command terminal")}
           </DialogTitle>
-          <div className="flex items-center gap-1.5 border-b border-border px-4 py-2.5">
-            <span className="h-3 w-3 rounded-full bg-red-500/70" />
-            <span className="h-3 w-3 rounded-full bg-yellow-500/70" />
-            <span className="h-3 w-3 rounded-full bg-green-500/70" />
-            <span className="ml-2 font-mono text-[11px] text-fg-muted">
-              xiongkuobiao@portfolio ~ %
-            </span>
+          <div className="flex items-center justify-between border-b border-rule px-5 py-3">
+            <span className="font-mono text-[11px] text-ink-faint">xiongkuobiao@portfolio ~ %</span>
+            <span className="text-[12px] text-ink-faint">{t("Esc 关闭", "Esc to close")}</span>
           </div>
           <div
             ref={bodyRef}
-            className="max-h-[50vh] space-y-1 overflow-y-auto p-4 font-mono text-xs leading-relaxed"
+            className="max-h-[50vh] space-y-1 overflow-y-auto p-5 font-mono text-xs leading-relaxed"
           >
             {lines.map((l, i) => (
               <div
                 key={i}
-                className={l.type === "in" ? "text-accent-glow" : "text-fg-muted"}
+                className={l.type === "in" ? "text-brand" : "text-ink-soft"}
               >
                 {l.type === "ready" ? getReadyLine(language) : l.text}
               </div>
             ))}
             <form onSubmit={submit} className="flex items-center gap-2 pt-1">
-              <span className="text-accent">$</span>
+              <span className="text-brand">$</span>
               <input
                 ref={inputRef}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 spellCheck={false}
                 autoComplete="off"
-                className="flex-1 bg-transparent font-mono text-xs text-fg outline-none"
+                aria-label={t("输入命令", "Command input")}
+                className="flex-1 bg-transparent font-mono text-xs text-ink-strong outline-none"
               />
             </form>
           </div>

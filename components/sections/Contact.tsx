@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "lucide-react";
+import { Reveal } from "@/components/effects/Reveal";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -36,99 +38,90 @@ export function Contact() {
   }
 
   return (
-    <section
-      id="contact"
-      className="relative mx-auto w-full max-w-5xl scroll-mt-24 px-6 py-20 md:py-28"
-    >
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / {t("联系我", "Contact")}
-      </p>
-      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t("一起做点有意思的东西", "Let's build something interesting")}
-      </h2>
+    <section id="contact" className="page-wrap section">
+      <SectionHeader
+        index="08"
+        label={t("联系", "Contact")}
+        title={t("期待与你聊聊", "Let's talk")}
+        lede={t(
+          "工作机会、项目合作或技术交流，都欢迎来信。",
+          "Job opportunities, collaborations, or a technical conversation are all welcome.",
+        )}
+      />
 
-      <div className="mt-14 grid grid-cols-1 gap-10 md:grid-cols-2">
-        {/* 左：联系方式 */}
-        <ul className="space-y-5">
-          <ContactRow label={t("邮箱", "Email")} value={email} href={`mailto:${email}`} />
-          <ContactRow label={t("电话", "Phone")} value={phone} href={`tel:${phone}`} />
-          <ContactRow label={t("城市", "City")} value={location} />
-          <ContactRow label={t("姓名", "Name")} value={name} />
-        </ul>
+      <div className="grid grid-cols-1 gap-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-20">
+        {/* 左：联系方式，邮箱放大成信头 */}
+        <Reveal>
+          <p className="text-[14px] text-ink-faint">{t("邮箱", "Email")}</p>
+          <a
+            href={`mailto:${email}`}
+            className="ink-link mt-2 inline-block text-[clamp(1.25rem,1rem+1vw,1.75rem)] leading-snug"
+          >
+            {email}
+          </a>
+          <dl className="colophon mt-10">
+            <ContactRow label={t("电话", "Phone")} value={phone} href={`tel:${phone}`} />
+            <ContactRow label={t("城市", "City")} value={location} />
+            <ContactRow label={t("姓名", "Name")} value={name} />
+          </dl>
+        </Reveal>
 
         {/* 右：留言表单 */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Field name="name" label={t("你的称呼", "Your name")} placeholder={t("如何称呼你", "How should I address you?")} />
-          <Field
-            name="email"
-            label={t("联系邮箱", "Email")}
-            type="email"
-            placeholder="you@example.com"
-          />
-          <div>
-            <label
-              htmlFor="message"
-              className="mb-1.5 block font-mono text-xs text-fg-muted"
-            >
-              {t("留言", "Message")}
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              rows={4}
-              required
-              placeholder={t("想聊聊什么？", "What would you like to discuss?")}
-              className="w-full resize-none rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/80 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
-            />
-          </div>
+        <Reveal delay={0.06}>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field name="name" label={t("你的称呼", "Your name")} placeholder={t("如何称呼你", "How should I address you?")} />
+              <Field name="email" label={t("联系邮箱", "Email")} type="email" placeholder="you@example.com" />
+            </div>
+            <div>
+              <label htmlFor="message" className="field-label">
+                {t("留言", "Message")}
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows={5}
+                required
+                placeholder={t("想聊聊什么？", "What would you like to discuss?")}
+                className="field"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={status === "submitting"}
-            className="w-full rounded-xl bg-[linear-gradient(110deg,var(--aurora-1),var(--aurora-3))] px-6 py-3 text-sm font-medium text-white shadow-[0_0_32px_-8px_var(--aurora-1)] transition-all hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {status === "submitting" ? t("发送中…", "Sending…") : t("发送留言", "Send message")}
-          </button>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <button type="submit" disabled={status === "submitting"} className="btn btn-primary">
+                {status === "submitting" ? t("发送中…", "Sending…") : t("发送留言", "Send message")}
+              </button>
 
-          <div aria-live="polite" className="min-h-[1.5rem] text-xs">
-            <AnimatePresence mode="wait">
-              {status === "success" && (
-                <motion.p
-                  key="ok"
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="flex items-center gap-1.5 text-accent-glow"
-                >
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 420, damping: 14 }}
-                    className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white"
-                  >
-                    <Check className="size-2.5" strokeWidth={3} />
-                  </motion.span>
-                  {t("已收到，谢谢你的留言！我会尽快回复。", "Thanks for your message. I will reply soon.")}
-                </motion.p>
-              )}
-              {status === "error" && (
-                <motion.p
-                  key="err"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-red-400"
-                >
-                  {errorMsg}
-                </motion.p>
-              )}
-            </AnimatePresence>
-          </div>
-        </form>
+              <div aria-live="polite" className="min-h-[1.5rem] text-[14px]">
+                <AnimatePresence mode="wait">
+                  {status === "success" && (
+                    <motion.p
+                      key="ok"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="flex items-center gap-2 text-ink"
+                    >
+                      <Check className="size-4 text-brand" strokeWidth={2} aria-hidden />
+                      {t("已收到，谢谢你的留言！我会尽快回复。", "Thanks for your message. I will reply soon.")}
+                    </motion.p>
+                  )}
+                  {status === "error" && (
+                    <motion.p
+                      key="err"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-destructive"
+                    >
+                      {errorMsg}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </form>
+        </Reveal>
       </div>
-
-      <footer className="mt-24 border-t border-border pt-8 text-center font-mono text-xs text-fg-muted">
-        © {new Date().getFullYear()} {name} · Built with Next.js
-      </footer>
     </section>
   );
 }
@@ -142,22 +135,19 @@ function ContactRow({
   value: string;
   href?: string;
 }) {
-  const inner = (
-    <div className="surface-card flex items-baseline justify-between rounded-xl border border-border bg-bg-elevated/50 px-5 py-4 transition-colors hover:border-accent/50">
-      <span className="font-mono text-xs text-fg-muted">{label}</span>
-      <span className="text-sm text-fg">{value}</span>
-    </div>
-  );
   return (
-    <li>
-      {href ? (
-        <a href={href} className="block">
-          {inner}
-        </a>
-      ) : (
-        inner
-      )}
-    </li>
+    <div className="colophon-row">
+      <dt>{label}</dt>
+      <dd>
+        {href ? (
+          <a href={href} className="ink-link">
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
   );
 }
 
@@ -174,10 +164,7 @@ function Field({
 }) {
   return (
     <div>
-      <label
-        htmlFor={name}
-        className="mb-1.5 block font-mono text-xs text-fg-muted"
-      >
+      <label htmlFor={name} className="field-label">
         {label}
       </label>
       <input
@@ -186,7 +173,7 @@ function Field({
         type={type}
         required
         placeholder={placeholder}
-        className="w-full rounded-xl border border-border bg-bg-elevated px-4 py-2.5 text-sm text-fg outline-none transition-all placeholder:text-fg-muted/80 focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent)_22%,transparent)]"
+        className="field"
       />
     </div>
   );

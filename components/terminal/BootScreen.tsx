@@ -2,49 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { Seal } from "@/components/ui/Seal";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
-
-const LINES = [
-  "$ booting xiongkuobiao.dev ...",
-  "› loading profile ............ ok",
-  "› mounting experience ........ ok",
-  "› hydrating skills graph ..... ok",
-  "› starting ai assistant ...... ok",
-  "› ready. welcome.",
-];
+import { EASE } from "@/lib/motion";
 
 /**
- * 开场拟真终端启动动画，逐行打字后淡出。
- * reduced-motion 或本会话已展示过则直接跳过。
+ * 开场题签：纸面上落款姓名与名章，一条细线展开后整页淡出，约 1 秒。
+ * reduced-motion 或本会话已展示过则直接跳过；点击任意处可提前关闭。
  */
 export function BootScreen() {
   const reduced = useReducedMotionPref();
-  const { t } = useLanguage();
+  const { resume, t } = useLanguage();
   const [show, setShow] = useState(false);
-  const [count, setCount] = useState(0);
 
   useEffect(() => {
     if (reduced) return;
     if (sessionStorage.getItem("booted")) return;
     // 推迟到下一帧再触发显示，避免在 effect 体内同步 setState
     const raf = requestAnimationFrame(() => setShow(true));
-
-    let i = 0;
-    const lineTimer = setInterval(() => {
-      i += 1;
-      setCount(i);
-      if (i >= LINES.length) clearInterval(lineTimer);
-    }, 110);
-
     const done = setTimeout(() => {
       sessionStorage.setItem("booted", "1");
       setShow(false);
-    }, 900);
+    }, 1100);
 
     return () => {
       cancelAnimationFrame(raf);
-      clearInterval(lineTimer);
       clearTimeout(done);
     };
   }, [reduced]);
@@ -62,26 +45,32 @@ export function BootScreen() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.6, ease: EASE.outExpo }}
           onClick={dismiss}
-          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-bg"
+          role="presentation"
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center bg-paper"
         >
-          <div className="w-[min(90vw,440px)] rounded-xl border border-border bg-bg-elevated p-5 font-mono text-xs leading-relaxed text-fg-muted shadow-2xl">
-            <div className="mb-3 flex gap-1.5">
-              <span className="h-3 w-3 rounded-full bg-red-500/70" />
-              <span className="h-3 w-3 rounded-full bg-yellow-500/70" />
-              <span className="h-3 w-3 rounded-full bg-green-500/70" />
-            </div>
-            {LINES.slice(0, count).map((l, i) => (
-              <div key={i} className={i === 0 ? "text-accent-glow" : ""}>
-                {l}
-              </div>
-            ))}
-            <span className="inline-block h-3 w-1.5 animate-pulse bg-accent-glow" />
-            <div className="mt-3 text-[10px] text-fg-muted/60">
-              {t("点击任意处跳过 →", "Click anywhere to skip →")}
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: EASE.outExpo }}
+            className="flex items-center gap-4"
+          >
+            <span className="text-[2.25rem] leading-none tracking-[0.18em] text-ink-strong">
+              {resume.profile.name}
+            </span>
+            <Seal size={40} />
+          </motion.div>
+          <motion.span
+            aria-hidden
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ duration: 0.8, delay: 0.15, ease: EASE.outExpo }}
+            className="mt-7 block h-px w-28 origin-center bg-rule-strong"
+          />
+          <p className="mt-5 text-[12px] tracking-[0.12em] text-ink-faint">
+            {t("点击任意处跳过", "Click anywhere to skip")}
+          </p>
         </motion.div>
       )}
     </AnimatePresence>

@@ -222,14 +222,13 @@ describe("页面与元信息", () => {
     for (const id of [
       "hero",
       "about",
-      "skills",
       "timeline",
-      "playground",
       "projects",
-      "panel",
-      "ask",
-      "contact",
+      "skills",
       "stack",
+      "ask",
+      "panel",
+      "contact",
     ]) {
       assert.match(html, new RegExp(`id="${id}"`), `缺少区块 #${id}`);
     }

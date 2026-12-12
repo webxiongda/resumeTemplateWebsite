@@ -2,31 +2,25 @@ import { Suspense } from "react";
 import { GitHubPanel } from "@/components/sections/GitHubPanel";
 import { Guestbook } from "@/components/sections/Guestbook";
 import { LocalizedText } from "@/components/providers/LanguageProvider";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
-/** 数据面板：访客计数 + 留言墙 + GitHub 活跃（GitHub 用 Suspense 流式，慢/未配置不阻塞整段）。 */
+/** 留言簿：访客计数 + 留言墙 + GitHub 活跃（GitHub 用 Suspense 流式，慢 / 未配置不阻塞整段）。 */
 export function DataPanel() {
   return (
-    <section
-      id="panel"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-24 px-6 py-20 md:py-28"
-    >
-      <p className="font-mono text-xs uppercase tracking-[0.3em] text-accent">
-        / <LocalizedText zh="实时数据" en="Live data" />
-      </p>
-      <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        <LocalizedText
-          zh="这个站本身就是一个全栈作品"
-          en="This site is a full-stack project"
-        />
-      </h2>
-      <p className="mt-3 text-sm text-fg-muted">
-        <LocalizedText
-          zh="访客计数与留言墙由 Next.js API Routes + SQLite 驱动，留言带审核闭环。"
-          en="Visitor counts and the guestbook are powered by Next.js API Routes and SQLite, with a moderation workflow."
-        />
-      </p>
+    <section id="panel" className="page-wrap section">
+      <SectionHeader
+        index="07"
+        label={<LocalizedText zh="留言簿" en="Guestbook" />}
+        title={<LocalizedText zh="留下一句话" en="Leave a note" />}
+        lede={
+          <LocalizedText
+            zh="留言与访客计数由 Next.js Route Handlers + Prisma / SQLite 驱动，留言经审核后展示。"
+            en="Notes and visitor counts are powered by Next.js Route Handlers with Prisma and SQLite. Notes appear after moderation."
+          />
+        }
+      />
 
-      <div className="panel-grid mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="panel-grid grid grid-cols-1 gap-12 md:grid-cols-2">
         <Guestbook />
         <Suspense fallback={<GitHubSkeleton />}>
           <GitHubPanel />
@@ -38,11 +32,11 @@ export function DataPanel() {
 
 function GitHubSkeleton() {
   return (
-    <div className="surface-card rounded-2xl border border-border bg-bg-elevated/50 p-6">
-      <div className="h-5 w-24 animate-pulse rounded bg-bg" />
-      <div className="mt-4 grid grid-cols-3 gap-3">
+    <div className="border-t border-rule pt-6">
+      <div className="h-5 w-24 animate-pulse rounded bg-paper-sunk" />
+      <div className="mt-5 grid grid-cols-3 gap-6">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-16 animate-pulse rounded-xl bg-bg" />
+          <div key={i} className="h-12 animate-pulse rounded bg-paper-sunk" />
         ))}
       </div>
     </div>

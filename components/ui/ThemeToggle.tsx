@@ -32,9 +32,9 @@ export function ThemeToggle() {
           aria-label={label}
         >
           {theme === "dark" ? (
-            <Sun className="size-[18px]" />
+            <Sun className="size-[17px]" strokeWidth={1.6} />
           ) : (
-            <Moon className="size-[18px]" />
+            <Moon className="size-[17px]" strokeWidth={1.6} />
           )}
         </Button>
       </TooltipTrigger>

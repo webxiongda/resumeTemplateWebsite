@@ -9,40 +9,37 @@ export async function GitHubPanel() {
   const maxCount = Math.max(1, ...stats.topLanguages.map((l) => l.count));
 
   return (
-    <div className="surface-card rounded-2xl border border-border bg-bg-elevated/50 p-6">
-      <div className="flex items-center justify-between">
-        <h3 className="text-base font-semibold text-fg">
+    <div className="border-t border-rule pt-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="item-title">
           <LocalizedText zh="GitHub 活跃" en="GitHub Activity" />
         </h3>
         <a
           href={`https://github.com/${stats.username}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-mono text-xs text-accent transition-colors hover:text-accent-glow"
+          className="ink-link text-[14px]"
         >
           @{stats.username}
         </a>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+      <dl className="mt-6 grid grid-cols-3 gap-6">
         <Metric label={<LocalizedText zh="仓库" en="Repos" />} value={stats.publicRepos} />
         <Metric label="Stars" value={stats.totalStars} />
         <Metric label="Followers" value={stats.followers} />
-      </div>
+      </dl>
 
       {stats.topLanguages.length > 0 && (
-        <div className="mt-5 space-y-2">
-          <p className="text-xs text-fg-muted">
+        <div className="mt-8 space-y-3">
+          <p className="text-[14px] text-ink-faint">
             <LocalizedText zh="主要语言" en="Top languages" />
           </p>
           {stats.topLanguages.map((l) => (
-            <div key={l.name} className="flex items-center gap-3">
-              <span className="w-24 shrink-0 text-xs text-fg">{l.name}</span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg">
-                <div
-                  className="h-full rounded-full bg-[linear-gradient(90deg,var(--aurora-2),var(--aurora-1),var(--aurora-3))]"
-                  style={{ width: `${(l.count / maxCount) * 100}%` }}
-                />
+            <div key={l.name} className="flex items-center gap-4">
+              <span className="w-28 shrink-0 text-[15px] text-ink">{l.name}</span>
+              <div className="h-px flex-1 bg-rule">
+                <div className="h-px bg-brand" style={{ width: `${(l.count / maxCount) * 100}%` }} />
               </div>
             </div>
           ))}
@@ -54,11 +51,9 @@ export async function GitHubPanel() {
 
 function Metric({ label, value }: { label: React.ReactNode; value: number }) {
   return (
-    <div className="rounded-xl bg-bg p-3">
-      <div className="font-mono text-xl font-semibold text-accent-glow">
-        {value}
-      </div>
-      <div className="mt-1 text-[11px] text-fg-muted">{label}</div>
+    <div>
+      <dt className="text-[13px] text-ink-faint">{label}</dt>
+      <dd className="tabular mt-1 text-[1.75rem] leading-tight text-ink-strong">{value}</dd>
     </div>
   );
 }

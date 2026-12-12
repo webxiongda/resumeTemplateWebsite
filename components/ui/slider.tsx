@@ -20,16 +20,16 @@ function Slider({
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="relative h-1 w-full grow overflow-hidden rounded-full bg-border"
+        className="relative h-1 w-full grow overflow-hidden rounded-full bg-rule"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
-          className="absolute h-full bg-accent"
+          className="absolute h-full bg-brand"
         />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         data-slot="slider-thumb"
-        className="block size-3.5 shrink-0 rounded-full border-2 border-accent bg-white shadow-[0_0_0_3px_rgba(99,102,241,0.2)] outline-none transition-shadow hover:shadow-[0_0_0_5px_rgba(99,102,241,0.25)] focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="block size-3.5 shrink-0 rounded-full border-2 border-brand bg-paper-raised outline-none transition-shadow hover:shadow-[0_0_0_4px_rgba(20,74,116,0.14)] focus-visible:ring-[3px] focus-visible:ring-ring/40"
       />
     </SliderPrimitive.Root>
   );

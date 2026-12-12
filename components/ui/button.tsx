@@ -21,8 +21,9 @@ const buttonVariants = cva(
         secondary:
           "bg-secondary text-secondary-foreground border border-border hover:bg-surface-hover",
         ghost: "text-fg-muted hover:bg-surface-hover hover:text-fg",
+        /** 导航胶囊里的图标开关：无边框、无底色，只在 hover 时浮出浅底 */
         chromeless:
-          "border border-border bg-bg-elevated/80 text-fg-muted backdrop-blur hover:border-accent hover:text-fg",
+          "text-ink-soft hover:bg-surface-hover hover:text-ink-strong aria-pressed:text-brand",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -34,8 +35,8 @@ const buttonVariants = cva(
         "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
-        /** 站点悬浮 chrome 的统一尺寸（主题 / 音乐 / 语言） */
-        floating: "size-11",
+        /** 导航胶囊里开关的统一尺寸（主题 / 音乐 / 语言） */
+        floating: "size-10",
       },
     },
     defaultVariants: {
