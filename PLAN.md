@@ -253,3 +253,24 @@
 - [x] 实测中修掉的问题：分隔号列表折行后行首悬挂「·」「/」；英文窄屏名章单独掉行；英文头衔不换行把首屏撑到 445px；名章放进不换行组后印文挤成一列。
 
 > 本地 `npx next start` 时 `/api/visitors` 返回 `count: null`：本地 SQLite 缺 `VisitorStat` 表（Prisma P2021，未跑 `prisma migrate`），属既有环境问题，接口按设计降级；e2e 在独立库上迁移后访客计数用例通过。
+
+## 第七轮：删去独立开发与实验室，联系区只留邮箱与电话（2026-12-12）
+
+用户要求：去掉「白熊数字科技 · 独立开发」和「同一个请求，前后端各做了什么」（实验室）；「留下一句话」改成可以直接发邮件，只放邮箱和电话。
+
+| # | 改动 | 验证方式 |
+|---|---|---|
+| 1 | 中英简历删除白熊经历（含 3 个项目）与 `profile.github`；简介 / 亮点 / AI 演示答案（TS 与 Java）去掉 reqflow、AI 日报的引用；导出快照 | `npm run test:unit`；新增反例用例：旧数据含「白熊 / reqflow」时应检出 |
+| 2 | 页面删实验室、留言簿（含 GitHub 面板与 `lib/github.ts`）；导航与终端 goto 同步；区块序号顺延；联系区改为 mailto 邮箱 + tel 电话 | `npx tsc --noEmit`；SSR 无 `id="stack"` / `id="panel"` / 白熊字样 |
+| 3 | 清理孤儿样式、README、`.env.example` | `grep` 无残留 |
+| 4 | 测试随内容调整：经历 4→3、项目 8→5，e2e 项目名与缺席断言，Java 演示答案断言 | `npm run verify`、`mvn test`、全局自测；浏览器截图 |
+
+约束：保留 `/api/guestbook`、`/api/visitors`、`/api/contact`、`/api/stack` 四个接口（页面不再调用），是否删除另行确认。
+
+### 执行结果（第七轮）
+
+- [x] 内容：删除白熊经历（含本站、reqflow、AI 日报 3 个项目）与 `profile.github`；简介、亮点 3/4/6、AI 演示答案（TS 与 Java 一字不差）改为只引用哈啰的 AI + Agent 研发工作流与本站 AI 问答；Java 演示答案里残留的「项目闯关」改为「作品」；快照已重新导出。
+- [x] 页面：删除实验室、留言簿（含 GitHub 面板、`lib/github.ts` 与其单元测试）；导航为 关于 / 履历 / 作品 / 能力 / 问答 / 联系，区块序号 01–06；联系区只剩 mailto 邮箱（预填主题）与 tel 电话（按 3-4-4 分组显示），没有表单。
+- [x] 测试：经历 4→3、项目 8→5；新增「已移除经历不再出现」用例并用旧数据确认能检出；e2e 新增「已移除区块缺席」「联系区为 mailto + tel 且无表单」两例；Java 演示答案断言同步。
+- [x] 验证：`npm run verify` 98/98；`mvn test` 7/7；全局自测 27/27；浏览器 1440 / 390 截图确认，390px 无横向溢出。
+- [ ] 待用户决定：`/api/guestbook`、`/api/visitors`、`/api/contact`、`/api/stack` 页面已不再调用，暂时保留。

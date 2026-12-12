@@ -1,6 +1,6 @@
 # 熊阔彪 · 个人技术品牌站
 
-资深前端工程师 / AI Agent 开发工程师的个人履历站，书写式排版（参考 [mole.fit](https://mole.fit/ja/)），带真实后端、AI 问答与留言簿。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）；「实验室」区块会把同一个真实请求在浏览器与服务端两侧的耗时并排展示。
+资深前端工程师 / AI Agent 开发工程师的个人履历站，书写式排版（参考 [mole.fit](https://mole.fit/ja/)），带真实后端与 AI 问答。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）；问答区每次提问都会附上前端、后端与大模型各阶段的真实耗时。
 
 ## 技术栈
 
@@ -14,7 +14,7 @@
 | 动画 | Motion + Lenis，只保留克制的入场淡入（首屏纯 CSS、其余 `Reveal` 一次性）与原生 `details` 折叠；reduced-motion 全部关闭 |
 | 状态 | zustand（主题 / 背景音乐 / 终端开关）+ React Context（语言内容层） |
 | 后端 | Next.js API Routes（Node runtime） |
-| 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
+| 数据库 | SQLite + Prisma（留言 / 访客计数接口；页面当前不调用） |
 | AI 问答 | DeepSeek V4-Pro（思考模式，OpenAI 兼容，流式） |
 | 部署 | 阿里云 ECS + PM2（`output: standalone`） |
 
@@ -24,21 +24,22 @@
 - **设计 token 单一来源**：`app/globals.css` 的 `--paper/--rule/--ink/--brand/--seal` 是唯一配色来源，`--bg/--fg/--accent` 与 shadcn 语义变量（`--primary/--card/--popover/--muted/--ring`）全部指向它们，组件源码不写死颜色。`dark:` 变体通过 `@custom-variant` 绑定 `[data-theme="dark"]`。排版组件类（`.section-head`、`.ledger-row`、`.btn-primary` 等）也在这里，区块组件只做结构。
 - **组件源码可控**：`components/ui/` 里的 Button / Dialog / Popover / Tooltip / Slider 是内联的 shadcn 风格源码，可直接改；`components.json` 指向 `@/components/ui`，后续可用 `npx shadcn add` 增量添加。
 - **不引入无场景依赖**：`react-resizable-panels`（本站无分栏工作区）与 `dnd-kit`（简历内容无拖拽语义）暂不安装，避免空壳依赖。
-- **优雅降级是一等公民**：缺 `DEEPSEEK_API_KEY` → AI 演示模式；缺 `GITHUB_USERNAME` → 隐藏 GitHub 面板；缺 `RESEND_API_KEY` → 联系/邮件静默降级；DB 不可用 → 返回空数据而非崩溃。
+- **优雅降级是一等公民**：缺 `DEEPSEEK_API_KEY` → AI 演示模式；缺 `RESEND_API_KEY` → `/api/contact` 静默降级；DB 不可用 → 返回空数据而非崩溃。
 - **可访问性**：全局 `prefers-reduced-motion` context（`useSyncExternalStore`），每个特效组件据此关闭/简化动画；另有全局 CSS 兜底。
 - **性能**：动画只用 transform/opacity；汉字字体不 preload，按页面实际用到的字形切片加载；OG 图用随仓库提交的字形子集（`assets/noto-serif-sc-og.ttf`，重新生成命令见 `app/opengraph-image.tsx`）。
 - **写接口防护**：内存限流（`lib/ratelimit.ts`）+ zod 入参校验（`lib/validation.ts`）+ 统一错误响应。
-- **后端可观测**：API 统一写 `Server-Timing`（`lib/server-timing.ts`，desc 只保留 ASCII 防止 Headers 抛错）；只读体检接口 `GET /api/stack` 汇总限流 / 数据库 / AI 上下文三段耗时，供全栈实验室与 AI 执行轨迹展示。
+- **后端可观测**：API 统一写 `Server-Timing`（`lib/server-timing.ts`，desc 只保留 ASCII 防止 Headers 抛错）；问答区的执行记录直接读取 `/api/chat` 的这个响应头；只读体检接口 `GET /api/stack` 汇总限流 / 数据库 / AI 上下文三段耗时。
+- **保留但页面不再调用的接口**：`/api/guestbook`、`/api/visitors`、`/api/contact`、`/api/stack` 四个接口与它们的端到端测试原样保留（2026-12-12 页面删去留言簿、实验室与联系表单后），联系方式改为页面上直接给出的 mailto 邮箱与 tel 电话。
 
 ## 页面区块
 
-开场题签（每个会话一次，约 1 秒）→ 首屏（姓名 + 名章 + 履历名片）→ 01 关于 → 02 履历 → 03 作品 → 04 能力 → 05 实验室 → 06 问答（问 / 答 + 执行记录）→ 07 留言簿 → 08 联系 → 深色页脚。纵向滚动、两栏账本式排版，适合快速阅读与移动端浏览。
+开场题签（每个会话一次，约 1 秒）→ 首屏（姓名 + 名章 + 履历名片）→ 01 关于 → 02 履历 → 03 作品 → 04 能力 → 05 问答（问 / 答 + 执行记录）→ 06 联系（邮箱 + 电话）→ 深色页脚。纵向滚动、两栏账本式排版，适合快速阅读与移动端浏览。
 彩蛋：按 `~` 或点页脚「按 ~ 打开命令行」唤起终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
 
 ## 本地开发
 
 ```bash
-cp .env.example .env        # 按需填写 DEEPSEEK_API_KEY / GITHUB_USERNAME 等
+cp .env.example .env        # 按需填写 DEEPSEEK_API_KEY 等
 npm install                 # postinstall 自动 prisma generate
 npx prisma migrate dev      # 初始化 SQLite
 npm run dev                 # http://localhost:3000
@@ -58,7 +59,7 @@ npm run verify     # 验收门控：lint + tsc --noEmit + 全量测试
 
 | 层 | 文件 | 覆盖 |
 |---|---|---|
-| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store、Server-Timing 序列化 / 解析、作品列表与履历锚点）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
+| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、UI store、Server-Timing 序列化 / 解析、作品列表与履历锚点）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
 | 端到端 | `tests/e2e.test.mjs` | 生产构建 + 两个 `next start` 实例（演示模式 / 全量配置）+ 本地 mock 上游；页面 SSR / 元信息 / sitemap / robots / OG / 404；5 个 API 的正常、降级、鉴权、校验、限流分支与 Server-Timing |
 | 静态契约 | `tests/classic-home.test.mjs`、`tests/language-toggle.test.mjs`、`tests/deploy-standalone.test.mjs` | 页面区块挂载、语言切换接线、ECS 部署脚本关键命令（源码级检查） |
 
@@ -95,6 +96,6 @@ PORT=8083 pm2 start "node .next/standalone/server.js" --name portfolio
 
 ## 环境变量
 
-见 [`.env.example`](.env.example)。`DATABASE_URL` / `SITE_URL` / `DEEPSEEK_API_KEY` / `GITHUB_USERNAME` / `GITHUB_TOKEN` / `ADMIN_API_KEY`。
+见 [`.env.example`](.env.example)。`DATABASE_URL` / `SITE_URL` / `DEEPSEEK_API_KEY` / `ADMIN_API_KEY`。
 
-联系表单发信需要 **`RESEND_API_KEY` + `CONTACT_TO_EMAIL` 同时配置**，否则接口走演示模式（访客仍看到成功，内容只进服务端日志）。`CONTACT_FROM_EMAIL` 默认 `onboarding@resend.dev`——Resend 的测试发件人只能投递给注册账号本人邮箱，正式对外发信必须先验证自有域名。`RESEND_API_URL` 可指向本地 mock，便于端到端测试。
+`/api/contact` 发信需要 **`RESEND_API_KEY` + `CONTACT_TO_EMAIL` 同时配置**，否则接口走演示模式（调用方仍看到成功，内容只进服务端日志）；页面已不再调用该接口。`CONTACT_FROM_EMAIL` 默认 `onboarding@resend.dev`——Resend 的测试发件人只能投递给注册账号本人邮箱，正式对外发信必须先验证自有域名。`RESEND_API_URL` 可指向本地 mock，便于端到端测试。

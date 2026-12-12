@@ -1,5 +1,5 @@
 /**
- * Server-Timing 工具：后端把每段耗时写进响应头，前端（全栈实验室 / AI 执行轨迹）解析后可视化。
+ * Server-Timing 工具：后端把每段耗时写进响应头，前端（问答区的执行记录）解析后可视化。
  * 规范：https://www.w3.org/TR/server-timing/
  * HTTP 头只能是 ByteString，name 只保留 token 字符、desc 只保留可打印 ASCII，避免中文导致 Headers 抛错。
  */

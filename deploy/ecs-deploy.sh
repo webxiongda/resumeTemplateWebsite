@@ -71,8 +71,6 @@ DATABASE_URL=\"file:${DATA_DIR}/prod.db\"
 SITE_URL="${SITE_URL}"
 # 如需启用以下能力，填入对应 key 后 pm2 restart ${PM2_NAME}
 DEEPSEEK_API_KEY=
-GITHUB_USERNAME=
-GITHUB_TOKEN=
 RESEND_API_KEY=
 CONTACT_TO_EMAIL=
 CONTACT_FROM_EMAIL="Portfolio <onboarding@resend.dev>"

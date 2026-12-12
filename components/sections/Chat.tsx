@@ -132,7 +132,7 @@ export function Chat() {
   return (
     <section id="ask" className="page-wrap section">
       <SectionHeader
-        index="06"
+        index="05"
         label={t("问答", "Ask")}
         title={t("关于我，可以直接问", "Ask anything about my experience")}
         lede={t(

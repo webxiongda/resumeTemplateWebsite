@@ -288,9 +288,9 @@ public class ChatService {
                     + "本站就是他一个人从页面、接口、zod 校验、限流、Prisma 数据库到阿里云 ECS 部署完整交付的。";
         }
         if (msg.contains("AI") || msg.contains("ai") || msg.contains("提效") || msg.contains("agent")) {
-            return "他把 AI 做成了能上线的功能：本站的 AI 问答以简历为唯一数据源、流式输出、无 Key 或上游失败时自动降级；"
-                    + "白熊 AI 日报流水线每天抓资讯、让大模型改写并做事实校验后推送飞书；"
-                    + "开源的 reqflow 把 PRD 到上线做成带三道质量门禁的 Agent 工作流。";
+            return "两类。一是研发提效：他在哈啰推动 AI + Agent 研发工作流，把 PRD 分析、技术方案、任务拆解、AI Coding、"
+                    + "测试补全、CR 报告到发布复盘串成完整链路，并沉淀为团队模板；"
+                    + "二是能上线的 AI 功能：本站的 AI 问答以简历为唯一数据源、流式输出，无 Key 或上游失败时自动降级。";
         }
         if (msg.contains("擅长") || msg.contains("技能") || msg.contains("技术") || lower.contains("skill")) {
             return "多端合一与 C 端业务：基于 Taro 封装支付、登录、跳转、导航、授权、缓存等跨端核心链路，"
@@ -306,7 +306,7 @@ public class ChatService {
                           .append("（").append(exp.path("company").asText("")).append("）\n");
                     }
                 }
-                return sb.append("\n详细链路可以看页面上的「项目闯关」和 Projects 板块。").toString();
+                return sb.append("\n详细内容可以看页面上的「作品」板块。").toString();
             }
         }
         return "当前为演示模式（未配置 AI 服务）。你可以点击上方示例问题查看预设回答，或直接通过页面底部的方式联系熊阔彪本人。";

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resume } from "../content/resume.ts";
 import { resumeEn } from "../content/resume.en.ts";
+import { DEMO_ANSWERS } from "../lib/ai-context.ts";
 
 /** 只保留结构骨架：对象 key 集合 + 数组长度与嵌套形状，忽略具体值（中英值不同）。 */
 function skeleton(value) {
@@ -65,7 +66,7 @@ describe("content · 中文简历数据完整性", () => {
   });
 
   test("经历与项目结构完整", () => {
-    assert.equal(resume.experience.length, 4);
+    assert.equal(resume.experience.length, 3);
     let projectCount = 0;
     for (const exp of resume.experience) {
       for (const key of ["company", "role", "period", "focus", "projects"]) {
@@ -80,7 +81,7 @@ describe("content · 中文简历数据完整性", () => {
         assert.ok(project.contributions.length > 0);
       }
     }
-    assert.equal(projectCount, 8);
+    assert.equal(projectCount, 5);
   });
 
   test("六大亮点结构完整", () => {
@@ -126,5 +127,25 @@ describe("content · Java 后端快照一致性", () => {
       experience: resume.experience,
       strengths: resume.strengths,
     });
+  });
+});
+
+// 2026-12-12 用户要求去掉「白熊数字科技 · 独立开发」整段经历（含 reqflow、AI 日报两个项目）
+const REMOVED_MARKERS = ["白熊", "Baixiong", "reqflow", "AI 日报", "AI Daily"];
+
+/** 返回文本里出现的已移除标记（空数组表示干净）。 */
+function findRemovedMarkers(text) {
+  return REMOVED_MARKERS.filter((marker) => text.includes(marker));
+}
+
+describe("content · 已移除的独立开发经历", () => {
+  test("中英简历与 AI 演示答案都不再出现白熊 / reqflow / AI 日报", () => {
+    assert.deepEqual(findRemovedMarkers(JSON.stringify(resume)), []);
+    assert.deepEqual(findRemovedMarkers(JSON.stringify(resumeEn)), []);
+    assert.deepEqual(findRemovedMarkers(JSON.stringify(DEMO_ANSWERS)), []);
+  });
+
+  test("反例：带有旧经历的文本会被检出", () => {
+    assert.deepEqual(findRemovedMarkers("白熊数字科技 · 独立开发 / reqflow"), ["白熊", "reqflow"]);
   });
 });

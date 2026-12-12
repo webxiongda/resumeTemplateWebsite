@@ -14,12 +14,11 @@ export const resumeEn: Resume = {
     education:
       "Wuhan University Luojia College · Computer Science and Technology · Bachelor's Degree · 2016.09–2020.06",
     yearsOfExperience: "8+ years",
-    github: "",
     objective: "Senior Frontend Engineer / AI Agent Engineer",
     tagline:
       "For eight years I have turned complex business into stable, pleasant products. For the past two, I have been bringing LLMs and agents into real engineering workflows and production features.",
     summary:
-      "Senior frontend engineer and AI agent engineer with 8+ years of experience. On the frontend I work deeply with React, TypeScript, Taro, and Vue 3; at HelloRide I own the Xiaoha Battery Swap consumer product, one codebase shipped to WeChat, Alipay, mPaaS, H5, and HarmonyOS. On the backend I use Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, so I can carry a feature from page to API, data, and deployment on my own. For the past two years I have focused on AI applications and agent engineering: a streaming AI chat grounded only in my resume that falls back automatically on failure, and a gated agent workflow from PRD analysis to release retrospective, rolled out in my team and open-sourced as reqflow.",
+      "Senior frontend engineer and AI agent engineer with 8+ years of experience. On the frontend I work deeply with React, TypeScript, Taro, and Vue 3; at HelloRide I own the Xiaoha Battery Swap consumer product, one codebase shipped to WeChat, Alipay, mPaaS, H5, and HarmonyOS. On the backend I use Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, so I can carry a feature from page to API, data, and deployment on my own. For the past two years I have focused on AI applications and agent engineering: I drove an AI + agent engineering workflow in my team that connects PRD analysis to release retrospectives through templates and code review reports, and I built this site's streaming AI chat, grounded only in my resume and falling back automatically when the upstream fails.",
   },
   skills: {
     前端工程: [
@@ -140,69 +139,6 @@ export const resumeEn: Resume = {
       ],
     },
     {
-      company: "Baixiong Digital · Independent",
-      role: "Independent · AI Applications & Agent Engineering",
-      period: "Side work · Ongoing",
-      focus:
-        "Design, build, deploy, and operate AI applications, agent workflows, and full-stack products from zero to production on my own.",
-      highlight: false,
-      projects: [
-        {
-          name: "AI Resume Site · Full-Stack Portfolio (this site)",
-          flow: ["Render", "Route Handler", "zod Validation", "Rate Limit", "Prisma / SQLite", "DeepSeek Stream", "ECS Deploy"],
-          stack: [
-            "Next.js 16",
-            "React 19",
-            "TypeScript",
-            "Prisma",
-            "SQLite",
-            "DeepSeek",
-            "Spring Boot",
-            "Nginx",
-            "PM2",
-          ],
-          summary:
-            "A personal site shipped as one repo with frontend and backend: Next.js App Router renders the pages, and Route Handlers serve visitor counts, a moderated guestbook, email contact, and AI chat. A Java Spring Boot backend reads the same resume snapshot, and contract tests keep both sides in sync.",
-          contributions: [
-            "AI chat builds its system prompt from the resume as the only source of truth and forwards only final answers from the upstream SSE stream, never the reasoning",
-            "Falls back to demo mode when the API key is missing or the upstream fails; the x-mode header reports live / demo / fallback",
-            "Every API uses zod validation and in-memory rate limiting and returns Server-Timing, which the lab on this page displays stage by stage",
-            "The guestbook has a moderation loop with x-admin-key lookup for pending entries; the contact form delivers to email through Resend",
-            "The Spring Boot backend reuses the resume.json snapshot, and contract tests stop prompts and experience from drifting",
-            "node:test cases run against a real production build with mocked upstreams and act as the acceptance gate; deployed on Alibaba Cloud ECS with PM2 and Nginx",
-          ],
-        },
-        {
-          name: "reqflow · Agent Workflow from PRD to Release",
-          flow: ["Intake", "Clarify", "Design", "TDD Build", "Code Review", "Verify", "Release", "Close-out"],
-          stack: ["Node.js", "JSON Schema", "Git Hooks", "Agent Skills", "Claude Code", "Codex", "OpenCode"],
-          summary:
-            "An open-source end-to-end requirement workflow for agents: a 4-layer architecture, an 8-stage loop, and 3 quality gates, with portable skill templates, artifact templates, and a zero-dependency CLI that Claude Code, Codex, or custom agents can load directly.",
-          contributions: [
-            "Designed four layers (context input, orchestration, tool execution, feedback learning) so feedback can be distilled back into long-term knowledge",
-            "Made workflow.json the single source of truth, with JSON Schema constraining stages, gates, and artifacts",
-            "Gates G1 (requirements) and G2 (design) need human sign-off; G3 (internal quality) is enforced by a git pre-push hook",
-            "Portable prompt templates for all 8 stages plus 7 artifact templates and a complete worked example",
-            "A zero-dependency Node CLI and an end-to-end self-check that covers passing and failing gate cases",
-          ],
-        },
-        {
-          name: "Baixiong AI Daily Automation Pipeline",
-          flow: ["Fetch News", "Dedupe", "LLM Rewrite", "Fact Check", "Image Cards", "Feishu Push", "Auto Publish"],
-          stack: ["Python", "LLM", "OpenCode", "Feishu CLI", "launchd", "Browser Automation"],
-          summary:
-            "Fetches RSS feeds, official blogs, and papers on a daily schedule, has an LLM pick and rewrite items in plain language, generates image cards and platform copy, pushes them to Feishu, and publishes automatically.",
-          contributions: [
-            "The model may only cite facts from candidate items; source links are filled back by code, so sources cannot be invented",
-            "Output passes length, tag, and citation checks and is retried automatically when it fails",
-            "A seen-items store plus publish marker files guarantee one post per day",
-            "launchd schedules the run, a Feishu bot delivers the results, and failures go to monthly logs",
-            "Offline unit tests cover selection, validation, and publish dry runs",
-          ],
-        },
-      ],
-    },
-    {
       company: "GeoStar",
       role: "Senior Frontend Engineer",
       period: "2022.07 – 2025.06",
@@ -290,11 +226,11 @@ export const resumeEn: Resume = {
     },
     {
       title: "AI Agent Workflows",
-      desc: "Turned PRD → design → AI coding → testing → code review → retrospective into a gated agent workflow, rolled it out in team development, and open-sourced it as reqflow.",
+      desc: "Drove an AI + agent engineering workflow in the team: PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives, each backed by executable templates and practices.",
     },
     {
       title: "Shipping AI Features",
-      desc: "Streaming chat and content pipelines on DeepSeek and similar models: grounding against invented facts, SSE parsing, and automatic fallbacks when keys are missing or upstreams fail. AI features that actually ship.",
+      desc: "The AI chat on this site is one example: DeepSeek streaming grounded only in my resume, forwarding final answers only, with automatic fallbacks when the key is missing or the upstream fails. AI features that actually ship.",
     },
     {
       title: "End-to-end Delivery",
@@ -302,7 +238,7 @@ export const resumeEn: Resume = {
     },
     {
       title: "Engineering Rigor",
-      desc: "Tests as acceptance, CI/CD, hard Git Hook gates, Server-Timing observability, and ECS operations. Verified first, called done second.",
+      desc: "Tests as acceptance, CI/CD, ESLint and Git Hook conventions, Server-Timing observability, and ECS deployment and operations. Verified first, called done second.",
     },
   ],
 };

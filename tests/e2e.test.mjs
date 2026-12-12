@@ -178,7 +178,6 @@ before(async () => {
     DEEPSEEK_API_KEY: "",
     RESEND_API_KEY: "",
     CONTACT_TO_EMAIL: "",
-    GITHUB_USERNAME: "",
     ADMIN_API_KEY: "test-admin-key",
     SITE_URL: `http://127.0.0.1:${DEMO_PORT}`,
   });
@@ -192,7 +191,6 @@ before(async () => {
     RESEND_API_URL: `${mock.url}/emails`,
     CONTACT_TO_EMAIL: "owner@example.com",
     CONTACT_FROM_EMAIL: "Portfolio <onboarding@resend.dev>",
-    GITHUB_USERNAME: "",
     ADMIN_API_KEY: "test-admin-key",
     SITE_URL: `http://127.0.0.1:${LIVE_PORT}`,
   });
@@ -219,17 +217,7 @@ describe("页面与元信息", () => {
     assert.equal(res.status, 200);
     const html = await res.text();
 
-    for (const id of [
-      "hero",
-      "about",
-      "timeline",
-      "projects",
-      "skills",
-      "stack",
-      "ask",
-      "panel",
-      "contact",
-    ]) {
+    for (const id of ["hero", "about", "timeline", "projects", "skills", "ask", "contact"]) {
       assert.match(html, new RegExp(`id="${id}"`), `缺少区块 #${id}`);
     }
 
@@ -237,9 +225,6 @@ describe("页面与元信息", () => {
     for (const name of [
       "小哈换电 C 端多端合一业务",
       "AI + Agent 研发工作流落地",
-      "AI 简历站 · 全栈作品集（本站）",
-      "reqflow · 从 PRD 到上线的 Agent 工作流",
-      "白熊 AI 日报自动化流水线",
       "武汉市民热线后台管理系统",
       "武汉市民热线多端移动平台",
       "水利开发后台与年报系统",
@@ -294,7 +279,7 @@ describe("访客计数 /api/visitors", () => {
     assert.equal(readOnly.count, afterPost.count);
   });
 
-  test("响应带 Server-Timing（db 段），供全栈实验室展示后端耗时", async () => {
+  test("响应带 Server-Timing（db 段）", async () => {
     const res = await fetch(`${live.base}/api/visitors`);
     assert.match(res.headers.get("server-timing") ?? "", /^db;dur=[\d.]+/);
   });
@@ -611,9 +596,22 @@ describe("AI 问答 /api/chat", () => {
 });
 
 describe("可选能力的降级", () => {
-  test("未配置 GitHub 用户时不渲染 GitHub 面板", async () => {
-    const html = await (await fetch(`${demo.base}/`)).text();
-    assert.ok(!html.includes("GitHub 活跃"), "未配置时应隐藏 GitHub 面板");
+  test("已移除的区块与经历不再出现在首页", async () => {
+    const html = await (await fetch(`${live.base}/`)).text();
+    for (const id of ["stack", "panel", "playground"]) {
+      assert.doesNotMatch(html, new RegExp(`id="${id}"`), `不应再有区块 #${id}`);
+    }
+    for (const text of ["白熊数字科技", "reqflow", "同一个请求，前后端各做了什么", "留下一句话"]) {
+      assert.ok(!html.includes(text), `首页不应再出现：${text}`);
+    }
+  });
+
+  test("联系区直接给出 mailto 邮箱与 tel 电话，不再有表单", async () => {
+    const html = await (await fetch(`${live.base}/`)).text();
+    const contact = html.slice(html.indexOf('id="contact"'));
+    assert.match(contact, /href="mailto:17671724747@163\.com\?subject=/);
+    assert.match(contact, /href="tel:17671724747"/);
+    assert.doesNotMatch(contact, /<form/);
   });
 
   test("首页不包含未审核留言", async () => {

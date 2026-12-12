@@ -29,8 +29,8 @@ function getHelp(t: (zh: string, en: string) => string) {
     t("  resume    — 经历摘要", "  resume    — experience summary"),
     t("  contact   — 联系方式", "  contact   — contact details"),
     t(
-      "  goto <区> — 跳转区块（about/timeline/projects/skills/stack/ask/panel/contact）",
-      "  goto <id> — jump to section (about/timeline/projects/skills/stack/ask/panel/contact)",
+      "  goto <区> — 跳转区块（about/timeline/projects/skills/ask/contact）",
+      "  goto <id> — jump to section (about/timeline/projects/skills/ask/contact)",
     ),
     t("  clear     — 清屏", "  clear     — clear terminal"),
     t("  help      — 显示本帮助", "  help      — show this help"),
@@ -79,9 +79,7 @@ function run(
         "timeline",
         "projects",
         "skills",
-        "stack",
         "ask",
-        "panel",
         "contact",
       ];
       if (!valid.includes(target)) {

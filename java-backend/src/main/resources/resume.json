@@ -11,10 +11,9 @@
     "location": "武汉",
     "education": "武汉大学珞珈学院 · 计算机科学与技术 · 统招全日制本科 · 2016.09–2020.06",
     "yearsOfExperience": "8 年+",
-    "github": "",
     "objective": "资深前端工程师 / AI Agent 开发工程师",
     "tagline": "八年来，把复杂业务做成稳定、好用的产品；近两年，把大模型与 Agent 带进真实的研发流程与线上功能。",
-    "summary": "资深前端工程师，也是 AI Agent 开发工程师，8 年+ 研发经验。前端深耕 React / TypeScript / Taro / Vue3，现于哈啰出行负责小哈换电 C 端多端合一业务，以一套代码交付微信、支付宝、mPaaS、H5 与鸿蒙五端；后端熟悉 Node.js（Next.js Route Handlers、Hono）与 Java Spring Boot，能独立打通页面、接口、数据与部署。近两年专注 AI 应用与 Agent 工程：上线以简历为唯一知识来源、失败可自动降级的流式 AI 问答；把 PRD 分析到发布复盘的研发链路沉淀为带质量门禁的 Agent 工作流，在团队落地并开源为 reqflow。"
+    "summary": "资深前端工程师，也是 AI Agent 开发工程师，8 年+ 研发经验。前端深耕 React / TypeScript / Taro / Vue3，现于哈啰出行负责小哈换电 C 端多端合一业务，以一套代码交付微信、支付宝、mPaaS、H5 与鸿蒙五端；后端熟悉 Node.js（Next.js Route Handlers、Hono）与 Java Spring Boot，能独立打通页面、接口、数据与部署。近两年专注 AI 应用与 Agent 工程：在团队推动 AI + Agent 研发工作流落地，把 PRD 分析到发布复盘串成一条有模板、有 CR 机制的完整链路；本站的流式 AI 问答也出自他手，以简历为唯一知识来源，上游失败时自动降级。"
   },
   "skills": {
     "前端工程": [
@@ -147,105 +146,6 @@
       ]
     },
     {
-      "company": "白熊数字科技 · 独立开发",
-      "role": "独立开发 · AI 应用与 Agent 工程",
-      "period": "业余 · 持续迭代",
-      "focus": "从 0 到 1 独立完成 AI 应用、Agent 工作流与全栈产品的设计、开发、部署与运维。",
-      "highlight": false,
-      "projects": [
-        {
-          "name": "AI 简历站 · 全栈作品集（本站）",
-          "flow": [
-            "页面渲染",
-            "Route Handler",
-            "zod 校验",
-            "限流",
-            "Prisma / SQLite",
-            "DeepSeek 流式",
-            "ECS 部署"
-          ],
-          "stack": [
-            "Next.js 16",
-            "React 19",
-            "TypeScript",
-            "Prisma",
-            "SQLite",
-            "DeepSeek",
-            "Spring Boot",
-            "Nginx",
-            "PM2"
-          ],
-          "summary": "前后端同仓交付的个人站：Next.js App Router 渲染页面，Route Handlers 提供访客计数、留言审核、邮件联系与 AI 问答四类接口；另有一套 Java Spring Boot 后端读取同一份简历快照，由契约测试保证两端一致。",
-          "contributions": [
-            "AI 问答以简历为唯一数据源拼装 system prompt，解析上游 SSE 只透传最终答案，不暴露推理过程",
-            "无 API Key 或上游失败时自动降级为演示模式，响应头 x-mode 标明 live / demo / fallback",
-            "接口层统一 zod 校验与内存限流并回写 Server-Timing，页面上的实验室直接展示每一段耗时",
-            "留言墙带审核闭环，站长凭 x-admin-key 检索待审核留言；联系表单经 Resend 投递到邮箱",
-            "Java Spring Boot 备用后端复用 resume.json 快照，以契约测试防止提示词与经历漂移",
-            "node:test 用例跑在真实生产构建与 mock 上游之上，全绿才算交付；部署于阿里云 ECS（PM2 + Nginx）"
-          ]
-        },
-        {
-          "name": "reqflow · 从 PRD 到上线的 Agent 工作流",
-          "flow": [
-            "需求进入",
-            "需求澄清",
-            "技术方案",
-            "TDD 实现",
-            "CR 协同",
-            "验收验证",
-            "发布观察",
-            "结项沉淀"
-          ],
-          "stack": [
-            "Node.js",
-            "JSON Schema",
-            "Git Hooks",
-            "Agent Skills",
-            "Claude Code",
-            "Codex",
-            "OpenCode"
-          ],
-          "summary": "开源的端到端需求 Agent 工作流：4 层能力架构、8 个阶段闭环、3 道质量门禁，配套可移植的 Skill 模板、产物模板与零依赖 CLI，可被 Claude Code、Codex 或自研 Agent 直接加载。",
-          "contributions": [
-            "设计上下文输入、业务编排、工具执行、反馈学习四层架构，反馈可蒸馏回长期知识",
-            "以 workflow.json 为唯一事实源，用 JSON Schema 约束阶段、门禁与产物",
-            "G1 需求澄清门、G2 技术方案门由人确认，G3 内部质量门由 git pre-push hook 硬卡口",
-            "提供 8 个阶段的可移植提示词模板与 7 份过程产物模板，并附完整示例需求",
-            "零依赖 Node CLI 与端到端自检脚本，门禁的正例与反例都纳入自检"
-          ]
-        },
-        {
-          "name": "白熊 AI 日报自动化流水线",
-          "flow": [
-            "资讯抓取",
-            "去重",
-            "LLM 选题改写",
-            "事实校验",
-            "图文卡片",
-            "飞书推送",
-            "自动发布"
-          ],
-          "stack": [
-            "Python",
-            "LLM",
-            "OpenCode",
-            "飞书 CLI",
-            "launchd",
-            "浏览器自动化"
-          ],
-          "summary": "每天定时抓取 RSS、官方博客与论文，交由大模型选题并改写为通俗表达，生成图文卡片与多平台文案，推送飞书后自动发布。",
-          "contributions": [
-            "模型改写只允许引用候选资讯中的事实，原文链接由程序从候选回填，杜绝编造来源",
-            "输出经长度、标签、引用三重校验，不合格自动重试",
-            "seen 去重库加发布标记文件，保证同一天只发一次",
-            "launchd 定时调度，飞书机器人推送成品，失败写入月度日志",
-            "离线单元测试覆盖选题、校验与发布预演流程"
-          ]
-        }
-      ]
-    },
-    {
       "company": "吉奥时空股份有限公司",
       "role": "高级前端开发工程师",
       "period": "2022.07 – 2025.06",
@@ -366,11 +266,11 @@
     },
     {
       "title": "AI Agent 工作流",
-      "desc": "把 PRD → 方案 → AI Coding → 测试 → CR → 发布复盘做成带质量门禁的 Agent 工作流，在团队研发中落地，并开源为 reqflow。"
+      "desc": "在团队推动 AI + Agent 研发工作流：PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘，每一步都有可执行的模板与机制。"
     },
     {
       "title": "AI 应用落地",
-      "desc": "接入 DeepSeek 等大模型做流式问答与内容流水线：以知识约束防止编造，解析 SSE，在无 Key 或上游失败时自动降级。做的是能上线的 AI 功能。"
+      "desc": "本站的 AI 问答就是一例：接入 DeepSeek 流式输出，以简历为唯一知识来源防止编造，只透传最终答案，无 Key 或上游失败时自动降级。做的是能上线的 AI 功能。"
     },
     {
       "title": "全栈闭环",
@@ -378,7 +278,7 @@
     },
     {
       "title": "工程质量",
-      "desc": "测试即验收、CI/CD、Git Hook 硬卡口、Server-Timing 可观测与 ECS 运维：先有验证，再说完成。"
+      "desc": "测试即验收、CI/CD、ESLint 与 Git Hook 规范、Server-Timing 可观测与 ECS 部署运维：先有验证，再说完成。"
     }
   ]
 }

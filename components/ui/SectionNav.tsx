@@ -3,13 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
-// 与 app/page.tsx 的 section id 一一对应（按滚动顺序）；首屏与留言簿不进导航
+// 与 app/page.tsx 的 section id 一一对应（按滚动顺序）；首屏不进导航
 const LINKS = [
   { id: "about", zh: "关于", en: "About" },
   { id: "timeline", zh: "履历", en: "Career" },
   { id: "projects", zh: "作品", en: "Work" },
   { id: "skills", zh: "能力", en: "Skills" },
-  { id: "stack", zh: "实验室", en: "Lab" },
   { id: "ask", zh: "问答", en: "Ask" },
   { id: "contact", zh: "联系", en: "Contact" },
 ];

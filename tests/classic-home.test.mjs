@@ -15,7 +15,6 @@ test("master renders the classic scrolling portfolio instead of the Nexus entryp
     "Skills",
     "Timeline",
     "Projects",
-    "DataPanel",
     "Chat",
     "Contact",
   ]) {

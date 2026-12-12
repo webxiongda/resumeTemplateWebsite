@@ -7,7 +7,7 @@ import { createTimings } from "@/lib/server-timing";
 export const dynamic = "force-dynamic";
 
 /**
- * 全栈实验室用的只读体检接口：一次请求走完「限流 → 数据库 → AI 上下文」三段，
+ * 只读体检接口（页面已不再调用，保留供运维自检）：一次请求走完「限流 → 数据库 → AI 上下文」三段，
  * 每段耗时写进 Server-Timing，前端据此画出后端面板。不写库、不暴露任何密钥。
  */
 export async function GET(request: Request) {

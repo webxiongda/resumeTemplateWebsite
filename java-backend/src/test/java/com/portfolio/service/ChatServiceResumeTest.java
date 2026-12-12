@@ -52,8 +52,13 @@ class ChatServiceResumeTest {
         String projects = invoke("demoAnswerFor", "他做过哪些项目？");
         assertTrue(projects.contains("小哈换电 C 端多端合一业务"), projects);
         assertTrue(projects.contains("水利开发后台与年报系统"), projects);
-        assertTrue(projects.contains("reqflow · 从 PRD 到上线的 Agent 工作流"), projects);
+        assertTrue(projects.contains("武汉市民热线多端移动平台"), projects);
         assertFalse(projects.contains("实时协作白板"), "不应出现虚构项目");
+        assertFalse(projects.contains("白熊数字科技"), "已移除的独立开发经历不应出现");
+
+        String ai = invoke("demoAnswerFor", "他做过哪些 AI 应用？");
+        assertTrue(ai.contains("AI + Agent 研发工作流"), ai);
+        assertFalse(ai.contains("reqflow"), "已移除的项目不应出现在演示答案里");
 
         String fallback = invoke("demoAnswerFor", "薪资期望多少？");
         assertTrue(fallback.contains("演示模式"));
