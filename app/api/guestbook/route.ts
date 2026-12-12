@@ -2,23 +2,33 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { guestbookSchema } from "@/lib/validation";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { createTimings } from "@/lib/server-timing";
 
 export const dynamic = "force-dynamic";
 
 /** 访客只读已审核留言；站长带 x-admin-key 可检索全部（含待审核），便于查收与审核。 */
 export async function GET(request: Request) {
+  const timings = createTimings();
   try {
     const adminKey = process.env.ADMIN_API_KEY;
     const isAdmin = Boolean(
       adminKey && request.headers.get("x-admin-key") === adminKey,
     );
-    const entries = await prisma.guestbookEntry.findMany({
-      where: isAdmin ? {} : { approved: true },
-      orderBy: { createdAt: "desc" },
-      take: 50,
-      select: { id: true, name: true, message: true, createdAt: true, approved: true },
-    });
-    return NextResponse.json({ ok: true, entries });
+    const entries = await timings.time(
+      "db",
+      () =>
+        prisma.guestbookEntry.findMany({
+          where: isAdmin ? {} : { approved: true },
+          orderBy: { createdAt: "desc" },
+          take: 50,
+          select: { id: true, name: true, message: true, createdAt: true, approved: true },
+        }),
+      "Prisma findMany",
+    );
+    return NextResponse.json(
+      { ok: true, entries },
+      { headers: { "Server-Timing": timings.header() } },
+    );
   } catch (err) {
     console.error("[guestbook] GET failed:", err);
     return NextResponse.json({ ok: true, entries: [] });

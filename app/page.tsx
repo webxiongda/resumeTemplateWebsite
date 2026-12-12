@@ -6,6 +6,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Playground } from "@/components/sections/Playground";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
+import { StackLab } from "@/components/sections/StackLab";
 import { Timeline } from "@/components/sections/Timeline";
 
 export default function Home() {
@@ -14,6 +15,7 @@ export default function Home() {
       <Hero />
       <About />
       <Skills />
+      <StackLab />
       <Timeline />
       <Playground />
       <Projects />

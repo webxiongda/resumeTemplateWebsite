@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* 文档里会写到类名片段（如 PLAN.md 里的 shadow-[...var()]），Tailwind 自动扫描会生成坏 CSS，排除掉 */
+@source not "../*.md";
+@source not "../docs";
+
 /* ============================================================
    Design Tokens — 工程师审美 "clean but alive"
    单一高饱和强调色（电光紫蓝）、大量留白
@@ -366,4 +370,96 @@ body {
 }
 .hub-glow-active {
   box-shadow: 0 0 60px -6px var(--accent-glow);
+}
+
+/* ============================================================
+   HoloCard（灵感：React Bits Holo Mosaic / Heatwave，2026-11~12）
+   全息色带 = 跟随指针的锥形渐变 × 瓷砖网格遮罩；倾斜与色带都只读 CSS 变量
+   ============================================================ */
+.holo-card {
+  --holo-x: 50%;
+  --holo-y: 50%;
+  --holo-angle: 0deg;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition: transform 0.25s ease-out, border-color 0.3s ease;
+  will-change: transform;
+}
+.holo-layer {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: conic-gradient(
+    from var(--holo-angle) at var(--holo-x) var(--holo-y),
+    var(--aurora-2),
+    var(--aurora-1),
+    var(--aurora-3),
+    oklch(0.85 0.15 95),
+    var(--aurora-2)
+  );
+  /* 瓷砖：两组 1px 缝隙相交，留出 18px 的方块 */
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 calc(100% - 1.5px), transparent 0),
+    linear-gradient(#000 calc(100% - 1.5px), transparent 0),
+    radial-gradient(240px circle at var(--holo-x) var(--holo-y), #000, transparent 72%);
+  -webkit-mask-size: 18px 18px, 18px 18px, 100% 100%;
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(90deg, #000 calc(100% - 1.5px), transparent 0),
+    linear-gradient(#000 calc(100% - 1.5px), transparent 0),
+    radial-gradient(240px circle at var(--holo-x) var(--holo-y), #000, transparent 72%);
+  mask-size: 18px 18px, 18px 18px, 100% 100%;
+  mask-composite: intersect;
+  mix-blend-mode: soft-light;
+}
+[data-theme="dark"] .holo-layer {
+  mix-blend-mode: screen;
+}
+.holo-sheen {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: linear-gradient(
+    calc(var(--holo-angle) + 90deg),
+    transparent 35%,
+    color-mix(in oklab, white 28%, transparent) 50%,
+    transparent 65%
+  );
+  mix-blend-mode: overlay;
+}
+.holo-card:hover .holo-layer {
+  opacity: 0.55;
+}
+.holo-card:hover .holo-sheen {
+  opacity: 0.6;
+}
+[data-theme="dark"] .holo-card:hover .holo-layer {
+  opacity: 0.3;
+}
+@keyframes holo-ripple {
+  from {
+    width: 0;
+    height: 0;
+    opacity: 0.55;
+  }
+  to {
+    width: 520px;
+    height: 520px;
+    opacity: 0;
+  }
+}
+.holo-ripple {
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--aurora-1);
+  box-shadow: 0 0 24px var(--aurora-1), inset 0 0 18px var(--aurora-3);
+  animation: holo-ripple 0.8s ease-out forwards;
+}
+@media (hover: none) {
+  .holo-card {
+    transform: none;
+  }
+  /* 触屏点按后 :hover 会粘住，全息层直接关掉，只保留点击波纹 */
+  .holo-card:hover .holo-layer,
+  .holo-card:hover .holo-sheen {
+    opacity: 0;
+  }
 }

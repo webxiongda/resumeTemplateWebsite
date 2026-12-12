@@ -173,3 +173,28 @@
 - `DEEPSEEK_API_KEY`：填入 `.env` 后 AI 即切 `x-mode: live`；若上游报模型不存在，用 `DEEPSEEK_MODEL` 覆盖。
 - `RESEND_API_KEY`：填入后联系表单即发信到 163；若 Resend 账号邮箱不是该 163，需验证域名并配 `CONTACT_FROM_EMAIL`。
 - 凭据一律只放 `.env` / 环境变量，不写进代码、文档、提交历史。
+
+## 第五轮：AI 全栈定位 + 2026-12 GitHub 新动效 + 前后端对等交互（2026-12-12）
+
+目标：① 收集近期 GitHub 新动效并在站内落地；② 把简历定位改为「AI 全栈工程师 + AI 应用开发工程师」，用真实的个人开源项目补充；③ 新增前后端对等、可交互的全栈实验室区块。零新增依赖。
+
+| # | 改动 | 验证方式 |
+|---|---|---|
+| 1 | `content/resume.ts` / `resume.en.ts` 重写定位、技能（前端 2 类 / AI 中枢 / 后端 2 类）、新增「白熊数字科技 · 独立开发」经历与 3 个真实项目（本站、reqflow、白熊 AI 日报）；`npm run resume:export` 同步 Java 快照 | `npm run test:unit`；`mvn test` |
+| 2 | `lib/server-timing.ts` + `/api/stack` 健康检查；visitors / guestbook / chat 回写 `Server-Timing` | 单元测试解析 / 格式化；e2e 断言 header 与 JSON |
+| 3 | 新动效组件：AgentSwarmText、DitherField、HoloCard、SpringToast、AgentTrace（全部接 reduced-motion） | `tsc`、lint；浏览器实测 + reduced-motion |
+| 4 | 新区块 `StackLab`（#stack）：前端面板 ⇄ 数据包 ⇄ 后端面板 + 天平，调用真实 API；Skills 改为前后端对称拓扑；Chat 接 Agent 执行轨迹；About 卡片接 HoloCard | 浏览器点击四个请求、亮/暗/移动端截图 |
+| 5 | `docs/motion-research-2026-12.md` 记录动效来源；README 同步 | 链接可访问 |
+| 6 | 全量 | `npm run verify`、`npm run build`、`mvn test`、全局自测 |
+
+前置修复：`tests/e2e.test.mjs` 的 `ROOT` 用 `URL.pathname` 取路径，仓库位于「GitHub项目」中文目录时被百分号编码，`spawnSync` 找不到 cwd → e2e 全挂；改为 `fileURLToPath`，基线 82/82 通过。
+
+### 执行结果（第五轮）
+
+- [x] 内容：定位改为 AI 全栈 / AI 应用开发；技能 5 类按「前端 ×2 · AI 中枢 · 后端 ×2」排列；新增「白熊数字科技 · 独立开发」经历（本站、reqflow、白熊 AI 日报三个项目，事实取自各仓库 README）；Java 快照已重新导出。
+- [x] 后端：`lib/server-timing.ts`、`GET /api/stack`；visitors / guestbook / chat 写 `Server-Timing`。
+- [x] 动效：AgentSwarmText、DitherField、HoloCard、SpringToast、AgentTrace；来源见 `docs/motion-research-2026-12.md`。
+- [x] 区块：StackLab（#stack）、Skills 对称拓扑、Chat 执行轨迹、About 全息卡；SectionNav / 终端 goto 已接入。
+- [x] 修复：Tailwind 自动扫描 PLAN.md 里的 `shadow-[...var()]` 文本导致 dev 500，`globals.css` 加 `@source not "../*.md"` / `"../docs"`。
+- [x] 验证：`npm run verify` 95/95（lint + tsc + 单元 + e2e 真实构建）；Java `mvn test` 7/7（JDK 21）；全局自测 27/27。
+- [ ] 浏览器实测未完成：ego-browser 对所有页面操作返回 `Not allowed`（含 example.com），需用户在 ego lite 里放开 Agent 控制后补测亮/暗、390px、reduced-motion 与四个请求按钮。

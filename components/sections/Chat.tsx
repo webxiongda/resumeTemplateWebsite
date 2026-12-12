@@ -3,13 +3,15 @@
 import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { SUGGESTED_QUESTIONS } from "@/lib/ai-context";
+import { parseServerTiming } from "@/lib/server-timing";
+import { AgentTrace, formatMs, stageLabel, type TraceStep } from "@/components/effects/AgentTrace";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 const EN_SUGGESTED_QUESTIONS = [
   "Can he build HarmonyOS apps?",
-  "What AI engineering practices has he implemented?",
-  "What multi-platform projects has he worked on?",
+  "What AI applications has he built?",
+  "Can he deliver full-stack on his own?",
 ];
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -18,6 +20,8 @@ export function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
+  // 最近一次提问的执行轨迹：前端发送 → 后端各阶段（Server-Timing）→ AI 流式生成
+  const [trace, setTrace] = useState<TraceStep[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotionPref();
   const { language, t } = useLanguage();
@@ -34,6 +38,10 @@ export function Chat() {
       { role: "assistant", content: "" },
     ]);
     setStreaming(true);
+    const t0 = performance.now();
+    setTrace([
+      { id: "send", side: "fe", label: "POST /api/chat", detail: t("发送问题", "send question"), status: "running" },
+    ]);
 
     try {
       const res = await fetch("/api/chat", {
@@ -41,15 +49,43 @@ export function Chat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: q }),
       });
+      const tHeaders = performance.now();
+      const mode = res.headers.get("x-mode") ?? "?";
+      const stages: TraceStep[] = parseServerTiming(res.headers.get("server-timing")).map((s) => ({
+        id: `be-${s.name}`,
+        side: s.name === "upstream" || s.name === "answer" ? "ai" : "be",
+        label: stageLabel(s.name, t),
+        detail: s.desc,
+        status: "done",
+        ms: s.dur,
+      }));
+      setTrace([
+        {
+          id: "send",
+          side: "fe",
+          label: "POST /api/chat",
+          detail: `${res.status}`,
+          status: res.ok ? "done" : "error",
+          ms: tHeaders - t0,
+        },
+        ...stages,
+        ...(res.ok
+          ? [{ id: "stream", side: "ai", label: t("流式生成", "streaming"), detail: mode, status: "running" } as TraceStep]
+          : []),
+      ]);
       if (!res.ok || !res.body) {
         throw new Error(await res.text());
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
+      let firstChunkAt = 0;
+      let chars = 0;
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
         const chunk = decoder.decode(value, { stream: true });
+        chars += Array.from(chunk).length;
+        if (!firstChunkAt) firstChunkAt = performance.now();
         setMessages((m) => {
           const next = [...m];
           next[next.length - 1] = {
@@ -60,7 +96,21 @@ export function Chat() {
         });
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
       }
+      const tEnd = performance.now();
+      setTrace((steps) =>
+        steps.map((step) =>
+          step.id === "stream"
+            ? {
+                ...step,
+                status: "done",
+                ms: tEnd - tHeaders,
+                detail: `${mode} · ${chars} chars · TTFT ${formatMs((firstChunkAt || tEnd) - t0)}`,
+              }
+            : step,
+        ),
+      );
     } catch (err) {
+      setTrace((steps) => steps.map((step) => (step.status === "running" ? { ...step, status: "error" } : step)));
       setMessages((m) => {
         const next = [...m];
         next[next.length - 1] = {
@@ -90,8 +140,8 @@ export function Chat() {
       </h2>
       <p className="mt-3 text-sm text-fg-muted">
         {t(
-          "基于真实简历回答（如「他会不会鸿蒙开发」）。未配置 AI 服务时进入演示模式。",
-          "Answers are grounded in my resume. If the AI service is unavailable, the site falls back to demo mode.",
+          "基于真实简历回答（如「他能独立做全栈吗」）。每次提问都会展示执行轨迹：前端发送、后端校验与组装上下文、大模型流式生成各花了多久。未配置 AI 服务时进入演示模式。",
+          "Answers are grounded in my resume. Each question shows its trace: how long the frontend request, backend validation and context building, and LLM streaming took. Without an AI service the site falls back to demo mode.",
         )}
       </p>
 
@@ -141,6 +191,12 @@ export function Chat() {
             ))
           )}
         </div>
+
+        {trace.length > 0 && (
+          <div className="border-t border-border bg-bg/40 px-5 py-3">
+            <AgentTrace steps={trace} title={t("Agent 执行轨迹", "Agent trace")} />
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {

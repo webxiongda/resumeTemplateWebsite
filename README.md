@@ -1,6 +1,6 @@
 # 熊阔彪 · 个人技术品牌站
 
-面向前端工程师个人品牌展示的滚动式作品站，带真实后端与数据面板。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）。
+AI 全栈工程师 / AI 应用开发工程师的滚动式作品站，带真实后端、AI 问答与数据面板。网站本身即一份可被审查的全栈作品（DevTools / Lighthouse / 源码皆可查）；「全栈实验室」区块会把同一个真实请求在浏览器与服务端两侧的耗时并排展示。
 
 ## 技术栈
 
@@ -10,7 +10,7 @@
 | 样式 | Tailwind CSS v4（自定义 token 单一来源） |
 | UI 组件 | shadcn/ui 风格源码内联（`components/ui/`：Button / Dialog / Popover / Tooltip / Slider） |
 | 图标 | Lucide |
-| 动画 | Motion + GSAP + Lenis |
+| 动画 | Motion + GSAP + Lenis；2026-11~12 GitHub 新动效（Dither、Agent Swarm、Holo Mosaic、弹簧 Toast、Agent Trace）见 [`docs/motion-research-2026-12.md`](docs/motion-research-2026-12.md) |
 | 状态 | zustand（主题 / 背景音乐 / 终端开关）+ React Context（语言内容层） |
 | 后端 | Next.js API Routes（Node runtime） |
 | 数据库 | SQLite + Prisma（留言墙 + 访客计数） |
@@ -27,10 +27,11 @@
 - **可访问性**：全局 `prefers-reduced-motion` context（`useSyncExternalStore`），每个特效组件据此关闭/简化动画；另有全局 CSS 兜底。
 - **性能**：动画只用 transform/opacity；粒子背景用 2D canvas 而非 three.js 以保 Lighthouse；重特效按需挂载。
 - **写接口防护**：内存限流（`lib/ratelimit.ts`）+ zod 入参校验（`lib/validation.ts`）+ 统一错误响应。
+- **后端可观测**：API 统一写 `Server-Timing`（`lib/server-timing.ts`，desc 只保留 ASCII 防止 Headers 抛错）；只读体检接口 `GET /api/stack` 汇总限流 / 数据库 / AI 上下文三段耗时，供全栈实验室与 AI 执行轨迹展示。
 
 ## 页面区块
 
-终端启动动画 → 首屏介绍 → 关于我 → 技能图谱 → 职业轨迹 → 代表项目 → 实时数据 → AI 问答 → 联系方式。页面使用传统纵向滚动结构，适合快速阅读与移动端浏览。
+终端启动动画 → 首屏介绍 → 关于我 → 技能图谱（前端 ⇄ AI ⇄ 后端对称）→ 全栈实验室 → 职业轨迹 → 项目闯关 → 代表项目 → 实时数据 → AI 问答（带执行轨迹）→ 联系方式。页面使用传统纵向滚动结构，适合快速阅读与移动端浏览。
 彩蛋：按 `~` 唤起命令行终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
 
 ## 本地开发
@@ -56,8 +57,8 @@ npm run verify     # 验收门控：lint + tsc --noEmit + 全量测试
 
 | 层 | 文件 | 覆盖 |
 |---|---|---|
-| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
-| 端到端 | `tests/e2e.test.mjs` | 生产构建 + 两个 `next start` 实例（演示模式 / 全量配置）+ 本地 mock 上游；页面 SSR / 元信息 / sitemap / robots / OG / 404；4 个 API 的正常、降级、鉴权、校验、限流分支 |
+| 单元测试 | `tests/unit-*.test.mjs` | `lib/` 纯逻辑（类名合并、zod 校验、限流 / 客户端 IP、AI 提示词与演示答案、动效 token、GitHub 聚合、UI store、Server-Timing 序列化 / 解析）、中英简历数据一致性、`resume.json` 快照、元数据路由 |
+| 端到端 | `tests/e2e.test.mjs` | 生产构建 + 两个 `next start` 实例（演示模式 / 全量配置）+ 本地 mock 上游；页面 SSR / 元信息 / sitemap / robots / OG / 404；5 个 API 的正常、降级、鉴权、校验、限流分支与 Server-Timing |
 | 静态契约 | `tests/classic-home.test.mjs`、`tests/language-toggle.test.mjs`、`tests/deploy-standalone.test.mjs` | 页面区块挂载、语言切换接线、ECS 部署脚本关键命令（源码级检查） |
 
 `tests/e2e.test.mjs` 用 `NEXT_DIST_DIR=.next-e2e` 独立构建，不依赖真实密钥与外网。

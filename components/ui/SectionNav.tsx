@@ -9,6 +9,7 @@ const SECTIONS = [
   { id: "hero", zh: "首页", en: "Home" },
   { id: "about", zh: "关于", en: "About" },
   { id: "skills", zh: "技能", en: "Skills" },
+  { id: "stack", zh: "全栈", en: "Full-stack" },
   { id: "timeline", zh: "轨迹", en: "Career" },
   { id: "playground", zh: "闯关", en: "Journey" },
   { id: "projects", zh: "项目", en: "Projects" },

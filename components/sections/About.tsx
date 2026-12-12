@@ -1,7 +1,7 @@
 "use client";
 
 import { BlurFade } from "@/components/effects/BlurFade";
-import { GlowCard } from "@/components/effects/GlowCard";
+import { HoloCard } from "@/components/effects/HoloCard";
 import { TextReveal } from "@/components/effects/TextReveal";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -43,7 +43,7 @@ export function About() {
             delay={0.08 + i * 0.06}
             className={BENTO_SPANS[i % BENTO_SPANS.length]}
           >
-            <GlowCard className="h-full rounded-2xl border border-border bg-bg-elevated/70 p-6 transition-colors hover:border-accent/50">
+            <HoloCard className="h-full rounded-2xl border border-border bg-bg-elevated/70 p-6 hover:border-accent/50">
               <span
                 aria-hidden
                 className="hairline-glow absolute left-6 right-6 top-0 h-px opacity-60"
@@ -55,7 +55,7 @@ export function About() {
                 <h3 className="text-base font-semibold text-fg">{s.title}</h3>
               </div>
               <p className="text-sm leading-relaxed text-fg-muted">{s.desc}</p>
-            </GlowCard>
+            </HoloCard>
           </BlurFade>
         ))}
       </div>

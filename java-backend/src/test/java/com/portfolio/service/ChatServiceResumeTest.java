@@ -35,7 +35,7 @@ class ChatServiceResumeTest {
         assertTrue(prompt.contains("哈啰出行"), "应包含真实公司");
         assertTrue(prompt.contains("小哈换电"), "应包含真实项目");
         assertTrue(prompt.contains("鸿蒙"), "应包含真实技术栈");
-        assertTrue(prompt.contains("7 年+"), "应包含真实经验年限");
+        assertTrue(prompt.contains("8 年+"), "应包含真实经验年限");
 
         // 旧的虚构内容必须彻底消失
         assertFalse(prompt.contains("5+ years"), "不应保留虚构年限");
@@ -52,6 +52,7 @@ class ChatServiceResumeTest {
         String projects = invoke("demoAnswerFor", "他做过哪些项目？");
         assertTrue(projects.contains("小哈换电 C 端多端合一业务"), projects);
         assertTrue(projects.contains("水利开发后台与年报系统"), projects);
+        assertTrue(projects.contains("reqflow · 从 PRD 到上线的 Agent 工作流"), projects);
         assertFalse(projects.contains("实时协作白板"), "不应出现虚构项目");
 
         String fallback = invoke("demoAnswerFor", "薪资期望多少？");

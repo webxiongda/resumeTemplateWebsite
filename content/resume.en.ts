@@ -4,32 +4,32 @@ export const resumeEn: Resume = {
   profile: {
     name: "Xiong Kuobiao",
     titles: [
-      "Senior Frontend Engineer",
-      "AI-Enhanced Frontend Engineer",
-      "Full-Stack Growth Engineer",
+      "AI Full-Stack Engineer",
+      "AI Application Engineer",
+      "Senior Frontend · Multi-platform",
     ],
     phone: "17671724747",
     email: "17671724747@163.com",
     location: "Wuhan",
     education:
       "Wuhan University Luojia College · Computer Science and Technology · Bachelor's Degree · 2016.09–2020.06",
-    yearsOfExperience: "7+ years",
+    yearsOfExperience: "8+ years",
     github: "",
-    objective:
-      "Senior Frontend Engineer / AI Application Frontend Engineer / Full-Stack Frontend Engineer",
+    objective: "AI Full-Stack Engineer / AI Application Engineer",
     summary:
-      "7+ years of frontend engineering experience with React 18, TypeScript, Taro, and Vue 3. At HelloRide, I work on the multi-platform consumer experience for Xiaoha Battery Swap across WeChat Mini Program, Alipay Mini Program, HelloRide App mPaaS Mini Program, H5, and HarmonyOS App. I specialize in platform adapters for payments, routing, navigation bars, tab bars, authorization, and caching. Recently, I have been building an AI + Agent-assisted development workflow covering PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives.",
+      "8+ years of engineering experience. On the frontend I work deeply with React, TypeScript, Taro, and Vue 3; on the backend I use Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, so I can take a feature from page to API, database, and production deployment on my own. For the past two years I have focused on AI applications: streaming LLM chat on DeepSeek, grounding answers in source data so the model does not invent facts, and fallbacks for missing keys or upstream failures. I turned PRD analysis → technical design → AI coding → testing → code review → release retrospectives into a gated Agent workflow and open-sourced it as reqflow. At HelloRide I own the Xiaoha Battery Swap consumer product, one codebase running on WeChat, Alipay, mPaaS, H5, and HarmonyOS.",
   },
   skills: {
-    前端: [
-      "React18",
-      "Hooks",
-      "Redux Toolkit",
-      "Zustand",
+    前端工程: [
+      "React19",
+      "Next.js 16",
+      "TypeScript",
       "Vue3",
       "Pinia",
-      "TypeScript",
-      "ES6+",
+      "Zustand",
+      "Redux Toolkit",
+      "Tailwind CSS",
+      "Motion / GSAP",
     ],
     多端移动端: [
       "Taro",
@@ -40,31 +40,38 @@ export const resumeEn: Resume = {
       "H5",
       "HarmonyOS App",
     ],
-    工程化: [
-      "Webpack",
-      "Vite",
-      "Babel",
-      "ESLint",
-      "Prettier",
-      "GitLab CI",
-      "GitHub Actions",
-      "semantic-release",
-    ],
-    AI提效: [
+    AI应用开发: [
+      "DeepSeek / OpenAI-compatible APIs",
+      "SSE Streaming",
+      "Prompt Engineering",
+      "Grounding against hallucination",
+      "Agent Workflows",
+      "MCP",
+      "Agent Skills",
       "Claude Code",
       "Codex",
-      "DeepSeek",
-      "Cursor",
-      "Kiro CLI",
-      "Superpowers",
-      "CodeGraph",
+      "OpenCode / Kiro",
     ],
-    后端基础: [
+    后端服务: [
+      "Node.js",
+      "Next.js Route Handlers",
+      "Hono",
       "Java",
       "Spring Boot",
-      "API Design",
-      "Database CRUD",
-      "Frontend-Backend Integration",
+      "RESTful API Design",
+      "zod Validation",
+      "Rate Limiting & Fallbacks",
+    ],
+    数据与DevOps: [
+      "Prisma",
+      "SQLite",
+      "MySQL",
+      "Nginx",
+      "PM2",
+      "Alibaba Cloud ECS",
+      "GitHub Actions",
+      "GitLab CI",
+      "node:test / JUnit",
     ],
   },
   experience: [
@@ -73,7 +80,7 @@ export const resumeEn: Resume = {
       role: "Senior Frontend Engineer",
       period: "2025.06 – Present",
       focus:
-        "Xiaoha Battery Swap Consumer Product / Multi-platform Architecture / AI Engineering Efficiency",
+        "Xiaoha Battery Swap Multi-platform Product / AI Agent Engineering Workflow / Frontend-Backend API Collaboration",
       highlight: true,
       projects: [
         {
@@ -102,10 +109,11 @@ export const resumeEn: Resume = {
             "Created reusable Hooks and components for payments, login, authorization, dialogs, analytics, and capability detection",
             "Improved performance through code splitting, lazy loading, request merging, caching, skeleton screens, and state reuse",
             "Used logs, analytics, and exception monitoring to diagnose platform-specific issues and strengthen fallback behavior",
+            "Aligned payment callbacks, order state transitions, and error codes with the backend, sharing state enums across both sides to cut integration rework",
           ],
         },
         {
-          name: "AI + Agent Frontend Engineering Workflow",
+          name: "AI + Agent Engineering Workflow",
           flow: ["PRD Analysis", "Tech Design", "Task Breakdown", "AI Coding", "Test Gen", "CR Report", "Retro"],
           stack: [
             "Claude Code",
@@ -126,6 +134,69 @@ export const resumeEn: Resume = {
             "Created templates for PRD analysis, technical designs, and task breakdowns",
             "Promoted AI-generated tests for happy paths, exceptions, boundaries, platform differences, payment failures, weak networks, and permissions",
             "Established code review reports summarizing branch changes, impact, risks, and omissions",
+            "Extended the workflow to both sides of the API: AI generates the request layer, mocks, and integration cases from API docs, and frontend and backend changes enter code review together",
+          ],
+        },
+      ],
+    },
+    {
+      company: "Baixiong Digital · Independent",
+      role: "AI Full-Stack Engineer / AI Application Developer",
+      period: "Side work · Ongoing",
+      focus: "AI applications / Agent workflows / Full-stack products from zero to production",
+      highlight: false,
+      projects: [
+        {
+          name: "AI Resume Site · Full-Stack Portfolio (this site)",
+          flow: ["Render", "Route Handler", "zod Validation", "Rate Limit", "Prisma / SQLite", "DeepSeek Stream", "ECS Deploy"],
+          stack: [
+            "Next.js 16",
+            "React19",
+            "TypeScript",
+            "Prisma",
+            "SQLite",
+            "DeepSeek",
+            "Spring Boot",
+            "Nginx",
+            "PM2",
+          ],
+          summary:
+            "A personal site shipped as one repo with frontend and backend: Next.js App Router renders the pages, and Route Handlers serve visitor counts, a moderated guestbook, email contact, and AI chat. A Java Spring Boot backend reads the same resume snapshot, and tests keep both contracts in sync.",
+          contributions: [
+            "AI chat builds its system prompt from the resume as the only source of truth and forwards only final answers from the upstream SSE stream, never the reasoning",
+            "Falls back to demo mode when the API key is missing or the upstream fails; the x-mode header reports live / demo / fallback",
+            "Every API uses zod validation and in-memory rate limiting and returns Server-Timing, which the full-stack lab on this page displays stage by stage",
+            "The guestbook has a moderation loop with x-admin-key lookup for pending entries; the contact form delivers to email through Resend",
+            "The Spring Boot backend reuses the resume.json snapshot, and contract tests stop prompts and experience from drifting",
+            "node:test cases run against a real production build with mocked upstreams and act as the acceptance gate; deployed on Alibaba Cloud ECS with PM2 and Nginx",
+          ],
+        },
+        {
+          name: "reqflow · Agent Workflow from PRD to Release",
+          flow: ["Intake", "Clarify", "Design", "TDD Build", "Code Review", "Verify", "Release", "Close-out"],
+          stack: ["Node.js", "JSON Schema", "Git Hooks", "Agent Skills", "Claude Code", "Codex", "OpenCode"],
+          summary:
+            "An open-source end-to-end requirement workflow for agents: a 4-layer architecture, an 8-stage loop, and 3 quality gates, with portable skill templates, artifact templates, and a zero-dependency CLI that Claude Code, Codex, or custom agents can load.",
+          contributions: [
+            "Designed four layers (context input, orchestration, tool execution, feedback learning) so feedback can be distilled back into long-term knowledge",
+            "Made workflow.json the single source of truth, with JSON Schema constraining stages, gates, and artifacts",
+            "Gates G1 (requirements) and G2 (design) need human sign-off; G3 (internal quality) is enforced by a git pre-push hook",
+            "Portable prompt templates for all 8 stages plus 7 artifact templates and a complete worked example",
+            "A zero-dependency Node CLI and an end-to-end self-check that covers passing and failing gate cases",
+          ],
+        },
+        {
+          name: "Baixiong AI Daily Automation Pipeline",
+          flow: ["Fetch News", "Dedupe", "LLM Rewrite", "Fact Check", "Image Cards", "Feishu Push", "Auto Publish"],
+          stack: ["Python", "LLM", "OpenCode", "Feishu CLI", "launchd", "Browser Automation"],
+          summary:
+            "Fetches RSS feeds, official blogs, and papers on a daily schedule, has an LLM pick and rewrite items in plain language, generates image cards and platform copy, pushes them to Feishu, and publishes automatically.",
+          contributions: [
+            "The model may only cite facts from candidate items; source links are filled back by code, so sources cannot be invented",
+            "Output passes length, tag, and citation checks and is retried when it fails",
+            "A seen-items store plus publish marker files guarantee one post per day",
+            "launchd schedules the run, a Feishu bot delivers the results, and failures go to monthly logs",
+            "Offline unit tests cover selection, validation, and publish dry runs",
           ],
         },
       ],
@@ -158,6 +229,7 @@ export const resumeEn: Resume = {
             "Applied React 18 concurrency features to improve interactions with large datasets",
             "Integrated frontend exception monitoring and WeCom alerts",
             "Automated builds and deployments with GitLab CI, GitHub Actions, ESLint, Prettier, and Git Hooks",
+            "Designed ticket state-transition APIs and permission fields with the Java backend team, rendering actions by role on the frontend",
           ],
         },
         {
@@ -206,28 +278,28 @@ export const resumeEn: Resume = {
   ],
   strengths: [
     {
+      title: "AI Application Development",
+      desc: "Streaming LLM chat and content pipelines on DeepSeek and similar models: grounding against invented facts, SSE parsing, and automatic fallbacks for missing keys or upstream failures. AI features that actually ship.",
+    },
+    {
+      title: "Agent Workflow Engineering",
+      desc: "Turned PRD → design → AI coding → testing → code review → retrospective into a gated Agent workflow (open-source reqflow) and rolled it out in team development.",
+    },
+    {
+      title: "Balanced Frontend & Backend",
+      desc: "React, Next.js, and Taro on the frontend; Node.js, Hono, and Spring Boot on the backend. API contracts, validation, rate limiting, databases, and deployment handled end to end.",
+    },
+    {
       title: "Multi-platform Architecture",
       desc: "Hands-on Taro experience across Mini Programs, Alipay, mPaaS, apps, H5, and HarmonyOS, with shared adapters for payments, login, routing, navigation, authorization, caching, and lifecycle behavior.",
     },
     {
-      title: "Consumer Product Experience",
-      desc: "Built core consumer flows for battery-swap scanning, payments, orders, stations, packages, benefits, and issue reporting with a strong focus on experience and reliability.",
+      title: "Consumer & Complex Products",
+      desc: "Core consumer flows for Xiaoha Battery Swap plus complex government hotline admin systems: reusable components, state management, performance tuning, and monitoring with a focus on reliability.",
     },
     {
-      title: "AI Engineering Efficiency",
-      desc: "Applied AI tools to real engineering workflows: PRD analysis, technical design, task breakdown, code generation, test cases, and code review reports.",
-    },
-    {
-      title: "Complex React Applications",
-      desc: "Long-term React 18, Hooks, and Redux Toolkit experience across admin and mobile applications, including reusable components, state management, performance, monitoring, and tooling.",
-    },
-    {
-      title: "Engineering Quality",
-      desc: "Experience with CI/CD, ESLint, Prettier, Git Hooks, semantic-release, exception monitoring, and code review practices.",
-    },
-    {
-      title: "Full-Stack Growth",
-      desc: "Frontend-led with Java backend fundamentals and API integration experience, growing toward AI application full-stack engineering.",
+      title: "Engineering Quality Gates",
+      desc: "Tests as acceptance, CI/CD, hard Git Hook gates, Server-Timing observability, and ECS operations. Changes are verified before they are called done.",
     },
   ],
 };

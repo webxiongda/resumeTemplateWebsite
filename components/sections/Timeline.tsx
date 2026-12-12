@@ -77,7 +77,7 @@ export function Timeline() {
         / {t("职业轨迹", "Career")}
       </p>
       <h2 className="section-heading mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t("七年 · 三段经历", "Seven years · Three chapters")}
+        {t("从前端深耕到 AI 全栈", "From frontend depth to AI full-stack")}
       </h2>
 
       <div ref={rootRef} className="relative mt-14 pl-8 sm:pl-10">

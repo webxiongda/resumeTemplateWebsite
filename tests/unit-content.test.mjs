@@ -54,8 +54,18 @@ describe("content · 中文简历数据完整性", () => {
     }
   });
 
+  test("技能按「前端 ×2 · AI 中枢 · 后端 ×2」对称排列（Skills 拓扑依赖此顺序）", () => {
+    assert.deepEqual(Object.keys(resume.skills), [
+      "前端工程",
+      "多端移动端",
+      "AI应用开发",
+      "后端服务",
+      "数据与DevOps",
+    ]);
+  });
+
   test("经历与项目结构完整", () => {
-    assert.equal(resume.experience.length, 3);
+    assert.equal(resume.experience.length, 4);
     let projectCount = 0;
     for (const exp of resume.experience) {
       for (const key of ["company", "role", "period", "focus", "projects"]) {
@@ -70,7 +80,7 @@ describe("content · 中文简历数据完整性", () => {
         assert.ok(project.contributions.length > 0);
       }
     }
-    assert.equal(projectCount, 5);
+    assert.equal(projectCount, 8);
   });
 
   test("六大亮点结构完整", () => {

@@ -12,8 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+// 用 fileURLToPath 解码路径：仓库位于含中文的目录时，URL.pathname 会是百分号编码，spawn 的 cwd 会找不到
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const DEMO_PORT = 3210;
 const LIVE_PORT = 3211;
 // 独立产物目录：不与本地 dev server 的 .next 争用
@@ -227,6 +229,7 @@ describe("页面与元信息", () => {
       "panel",
       "ask",
       "contact",
+      "stack",
     ]) {
       assert.match(html, new RegExp(`id="${id}"`), `缺少区块 #${id}`);
     }
@@ -234,7 +237,10 @@ describe("页面与元信息", () => {
     // 内容唯一数据源：项目名来自 content/resume.ts
     for (const name of [
       "小哈换电 C 端多端合一业务",
-      "AI + Agent 前端研发工作流落地",
+      "AI + Agent 研发工作流落地",
+      "AI 简历站 · 全栈作品集（本站）",
+      "reqflow · 从 PRD 到上线的 Agent 工作流",
+      "白熊 AI 日报自动化流水线",
       "武汉市民热线后台管理系统",
       "武汉市民热线多端移动平台",
       "水利开发后台与年报系统",
@@ -287,6 +293,56 @@ describe("访客计数 /api/visitors", () => {
 
     const readOnly = await json(await fetch(`${live.base}/api/visitors`));
     assert.equal(readOnly.count, afterPost.count);
+  });
+
+  test("响应带 Server-Timing（db 段），供全栈实验室展示后端耗时", async () => {
+    const res = await fetch(`${live.base}/api/visitors`);
+    assert.match(res.headers.get("server-timing") ?? "", /^db;dur=[\d.]+/);
+  });
+});
+
+describe("全栈体检 /api/stack", () => {
+  test("只读返回运行时 / 数据库 / AI 上下文，并逐段写 Server-Timing", async () => {
+    const before = await json(await fetch(`${live.base}/api/visitors`));
+    const res = await fetch(`${live.base}/api/stack`, {
+      headers: { "x-forwarded-for": "10.9.0.1" },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    const timing = res.headers.get("server-timing") ?? "";
+    for (const name of ["ratelimit", "db", "prompt"]) {
+      assert.match(timing, new RegExp(`${name};dur=`), `缺少 ${name} 段`);
+    }
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.db.ok, true);
+    assert.equal(body.db.visitors, before.count, "体检不应改动访客数");
+    assert.equal(typeof body.db.approvedMessages, "number");
+    assert.equal(body.ai.mode, "live");
+    assert.ok(body.ai.promptChars > 500, "AI 上下文应来自完整简历");
+    assert.match(body.runtime.node, /^\d+\./);
+    assert.ok(!JSON.stringify(body).includes("test-deepseek-key"), "不得泄露密钥");
+
+    const after = await json(await fetch(`${live.base}/api/visitors`));
+    assert.equal(after.count, before.count);
+  });
+
+  test("未配置 AI 时如实报告 demo 模式", async () => {
+    const body = await json(
+      await fetch(`${demo.base}/api/stack`, { headers: { "x-forwarded-for": "10.9.0.2" } }),
+    );
+    assert.equal(body.ai.mode, "demo");
+  });
+
+  test("超过限流阈值返回 429 且仍带 Server-Timing", async () => {
+    const headers = { "x-forwarded-for": "10.9.0.3" };
+    let last;
+    for (let i = 0; i < 21; i += 1) {
+      last = await fetch(`${live.base}/api/stack`, { headers });
+      if (i < 20) assert.equal(last.status, 200);
+    }
+    assert.equal(last.status, 429);
+    assert.match(last.headers.get("server-timing") ?? "", /ratelimit;dur=/);
   });
 });
 
@@ -486,6 +542,10 @@ describe("AI 问答 /api/chat", () => {
     );
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("x-mode"), "live");
+    const timing = res.headers.get("server-timing") ?? "";
+    for (const name of ["validate", "prompt", "upstream"]) {
+      assert.match(timing, new RegExp(`${name};dur=`), `缺少 ${name} 段`);
+    }
 
     const text = await res.text();
     assert.equal(text, "你好，世界");
@@ -510,6 +570,7 @@ describe("AI 问答 /api/chat", () => {
     );
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("x-mode"), "demo");
+    assert.match(res.headers.get("server-timing") ?? "", /validate;dur=.*answer;dur=/);
     const text = await res.text();
     assert.match(text, /鸿蒙/);
     assert.match(text, /哈啰小哈换电/);

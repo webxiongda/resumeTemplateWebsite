@@ -283,9 +283,14 @@ public class ChatService {
             return "会。熊阔彪在哈啰小哈换电的多端合一业务中，让一套代码运行在微信/支付宝小程序、mPaaS、H5 和鸿蒙 App 上，"
                     + "处理过鸿蒙容器的 API、生命周期与返回行为差异。";
         }
+        if (msg.contains("全栈") || lower.contains("full-stack") || lower.contains("fullstack") || msg.contains("后端")) {
+            return "能。前端用 React / Next.js / Taro，后端用 Node.js（Next.js Route Handlers、Hono）和 Java Spring Boot，"
+                    + "本站就是他一个人从页面、接口、zod 校验、限流、Prisma 数据库到阿里云 ECS 部署完整交付的。";
+        }
         if (msg.contains("AI") || msg.contains("ai") || msg.contains("提效") || msg.contains("agent")) {
-            return "他在团队落地了 AI + Agent 研发工作流，覆盖 PRD 分析、技术方案、任务拆解、AI Coding、测试用例补全到 CR 报告的完整链路，"
-                    + "常用 Claude Code、Codex、DeepSeek 等工具。";
+            return "他把 AI 做成了能上线的功能：本站的 AI 问答以简历为唯一数据源、流式输出、无 Key 或上游失败时自动降级；"
+                    + "白熊 AI 日报流水线每天抓资讯、让大模型改写并做事实校验后推送飞书；"
+                    + "开源的 reqflow 把 PRD 到上线做成带三道质量门禁的 Agent 工作流。";
         }
         if (msg.contains("擅长") || msg.contains("技能") || msg.contains("技术") || lower.contains("skill")) {
             return "多端合一与 C 端业务：基于 Taro 封装支付、登录、跳转、导航、授权、缓存等跨端核心链路，"

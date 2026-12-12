@@ -1,6 +1,7 @@
 import { buildSystemPrompt, demoAnswerFor } from "@/lib/ai-context";
 import { chatSchema } from "@/lib/validation";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { createTimings } from "@/lib/server-timing";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,9 @@ function textToStream(text: string): ReadableStream {
 }
 
 export async function POST(request: Request) {
+  // 每段耗时写进 Server-Timing，前端「Agent 执行轨迹」据此展示后端各阶段
+  const timings = createTimings();
+  const validateStart = performance.now();
   const limit = rateLimit(`chat:${clientIp(request)}`, {
     limit: 8,
     windowMs: 60_000,
@@ -53,16 +57,23 @@ export async function POST(request: Request) {
     });
   }
   const { message } = parsed.data;
+  timings.add("validate", performance.now() - validateStart, "ratelimit + zod");
 
   // —— 降级：未配置 DEEPSEEK_API_KEY → 演示模式，绝不崩 ——
   if (!process.env.DEEPSEEK_API_KEY) {
-    return new Response(textToStream(demoAnswerFor(message)), {
-      headers: { "Content-Type": "text/plain; charset=utf-8", "x-mode": "demo" },
+    const answer = await timings.time("answer", () => demoAnswerFor(message), "demo preset");
+    return new Response(textToStream(answer), {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "x-mode": "demo",
+        "Server-Timing": timings.header(),
+      },
     });
   }
 
   try {
-    const upstream = await fetch(DEEPSEEK_ENDPOINT, {
+    const systemPrompt = await timings.time("prompt", () => buildSystemPrompt(), "resume context");
+    const upstream = await timings.time("upstream", () => fetch(DEEPSEEK_ENDPOINT, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
@@ -74,11 +85,11 @@ export async function POST(request: Request) {
         reasoning_effort: "high",
         stream: true,
         messages: [
-          { role: "system", content: buildSystemPrompt() },
+          { role: "system", content: systemPrompt },
           { role: "user", content: message },
         ],
       }),
-    });
+    }), "LLM time to headers");
 
     if (!upstream.ok || !upstream.body) {
       throw new Error(`deepseek ${upstream.status}`);
@@ -123,6 +134,7 @@ export async function POST(request: Request) {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "x-mode": "live",
+        "Server-Timing": timings.header(),
       },
     });
   } catch (err) {
@@ -131,6 +143,7 @@ export async function POST(request: Request) {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
         "x-mode": "fallback",
+        "Server-Timing": timings.header(),
       },
     });
   }
