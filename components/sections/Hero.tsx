@@ -39,13 +39,35 @@ export function Hero() {
             <span>{location}</span>
           </p>
 
-          {/* 最后一个词与名章放进同一个不换行组：名字折行时名章跟着末词走，不会单独掉到下一行 */}
-          <div className="rise hero-name-line mt-7" style={delay(DELAY.name)}>
-            <h1 className="hero-name">
-              {nameHead}
-              <span className="whitespace-nowrap">
-                {nameTail}
-                <Seal size={56} className="hero-seal" />
+          {/* 姓名逐字揭示：每个字复用纯 CSS 的 rise 动画、递增 --rise-delay。
+              外层不再整行 rise，避免与逐字动画叠加；SSR 输出完整文字，水合前即可播完 */}
+          <div className="hero-name-line mt-7">
+            <h1 className="hero-name" aria-label={name}>
+              <span aria-hidden>
+                {Array.from(nameHead).map((ch, i) => (
+                  <span
+                    className="hero-char"
+                    key={`head-${i}`}
+                    style={delay(DELAY.name + i * 55)}
+                  >
+                    {ch === " " ? "\u00A0" : ch}
+                  </span>
+                ))}
+              </span>
+              <span aria-hidden className="whitespace-nowrap">
+                {Array.from(nameTail).map((ch, i) => (
+                  <span
+                    className="hero-char"
+                    key={`tail-${i}`}
+                    style={delay(DELAY.name + (nameHead.length + i) * 55)}
+                  >
+                    {ch}
+                    {/* 名章随末字一起入场，保持原来「紧跟最后一个字」的位置关系 */}
+                    {i === nameTail.length - 1 && (
+                      <Seal size={56} className="hero-seal" />
+                    )}
+                  </span>
+                ))}
               </span>
             </h1>
           </div>

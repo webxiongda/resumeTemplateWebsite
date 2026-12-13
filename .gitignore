@@ -54,3 +54,6 @@ next-env.d.ts
 
 # e2e build output
 /.next-e2e/
+
+# 本地调研素材与验证截图（参考站视频/帧、trial 截图、改动前备份），不进仓库
+/.research/

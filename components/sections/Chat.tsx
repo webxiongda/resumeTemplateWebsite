@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { SUGGESTED_QUESTIONS } from "@/lib/ai-context";
 import { parseServerTiming } from "@/lib/server-timing";
@@ -17,6 +17,23 @@ const EN_SUGGESTED_QUESTIONS = [
 ];
 
 type Msg = { role: "user" | "assistant"; content: string };
+
+/** 把模型文本里的 **加粗** 渲染成真实加粗；全程 React 节点，不注入 HTML。 */
+function RichText({ text }: { text: string }) {
+  // 流式未结束时会残留单个未闭合的 **，先去掉，避免闪烁出裸星号
+  const clean = text.replace(/\*\*$/, "");
+  return (
+    <>
+      {clean.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+          <strong key={i}>{part.slice(2, -2)}</strong>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
 
 export function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -172,7 +189,9 @@ export function Chat() {
                     {m.role === "user" ? t("问", "Q") : t("答", "A")}
                   </dt>
                   <dd className={`qa-text ${m.role === "user" ? "qa-text--q" : "qa-text--a"}`}>
-                    {m.content || (
+                    {m.content ? (
+                      m.role === "assistant" ? <RichText text={m.content} /> : m.content
+                    ) : (
                       <span aria-label={t("正在生成", "Generating")}>
                         <Dot /> <Dot /> <Dot />
                       </span>
