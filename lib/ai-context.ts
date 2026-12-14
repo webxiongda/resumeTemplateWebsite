@@ -50,7 +50,7 @@ ${strengthLines}
 3. 回答用中文，简洁专业，控制在 3-5 句话以内，必要时用要点。
 4. 以第三人称或客观口吻介绍「${profile.name}」，语气自信但不浮夸。
 5. 涉及「会不会某项技术」时，依据技能矩阵和项目经历如实判断；鸿蒙 App 属于其多端合一实战范围内。
-6. 他的定位是资深前端工程师 / AI Agent 开发工程师：介绍时以前端与多端架构为主线，AI 应用与 Agent 工程、后端能力都依据项目如实说明，不夸大任何一侧。
+6. 他的定位是 AI Agent 开发工程师 / FDE（AI 交付工程师）：介绍时以 AI Agent 工程与交付为主线，前端与多端是八年的工程底子，后端与数据能力依据项目如实说明，不夸大任何一侧。
 7. 用纯文本作答，不要使用 Markdown 语法（如 ** 加粗、# 标题、反引号）；要点用中文数字或换行自然分行，方便直接显示。`;
 }
 
@@ -62,11 +62,11 @@ export const DEMO_ANSWERS: { q: string; a: string }[] = [
   },
   {
     q: "他做过哪些 AI 应用？",
-    a: "两类。一是研发提效：他在哈啰推动 AI + Agent 研发工作流，把 PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘串成完整链路，并沉淀为团队模板；二是能上线的 AI 功能：本站的 AI 问答以简历为唯一数据源、流式输出，无 Key 或上游失败时自动降级。",
+    a: "三类。一是研发工作流：他在哈啰推动 AI + Agent 研发工作流，把 PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘串成完整链路，并沉淀为团队模板；二是任务部署：他自建了一键复刻的 AI 开发机（OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP），bootstrap 支持 dry-run、幂等、备份与卸载，verify 与 selftest 做验收；三是能上线的 AI 功能：本站的 AI 问答以简历为唯一数据源、流式输出，无 Key 或上游失败时自动降级。",
   },
   {
     q: "他能独立做全栈吗？",
-    a: "能。前端用 React / Next.js / Taro，后端用 Node.js（Next.js Route Handlers、Hono）和 Java Spring Boot，本站就是他一个人从页面、接口、zod 校验、限流、Prisma 数据库到阿里云 ECS 部署完整交付的。",
+    a: "能。后端用 Node.js（Next.js Route Handlers、Hono）和 Java Spring Boot，接口契约、参数校验、限流降级、Prisma 数据库到阿里云 ECS 部署都能独立完成；本站就是他一个人从页面、接口、数据到上线完整交付的，前端与多端是八年的工程底子。",
   },
 ];
 

@@ -6,11 +6,11 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 
 // 技能分类的展示名：数据里的 key 被测试与 AI 提示词依赖，展示名在这里单独维护
 const CATEGORY_LABELS: Record<string, [string, string]> = {
-  前端工程: ["前端工程", "Frontend"],
-  多端移动端: ["多端与移动端", "Multi-platform & Mobile"],
-  AI应用开发: ["AI 应用与 Agent", "AI Applications & Agents"],
-  后端服务: ["后端服务", "Backend"],
-  数据与DevOps: ["数据与 DevOps", "Data & DevOps"],
+  "AI Agent 工程": ["AI Agent 工程", "AI Agent Engineering"],
+  "AI 工具链": ["AI 工具链", "AI Toolchain"],
+  后端与集成: ["后端与集成", "Backend & Integration"],
+  "数据与 DevOps": ["数据与 DevOps", "Data & DevOps"],
+  端侧工程: ["端侧工程（前端）", "Client Engineering (Frontend)"],
 };
 
 export function Skills() {
@@ -24,8 +24,8 @@ export function Skills() {
         label={t("能力", "Skills")}
         title={t("常用的技术与工具", "Tools of the trade")}
         lede={t(
-          "前端与多端是根基，AI 应用与 Agent 是这两年投入最多的方向，后端与工程化保证事情能完整落地。",
-          "Frontend and multi-platform work is the foundation, AI applications and agents are where the last two years went, and backend and engineering practice make sure things ship end to end.",
+          "AI Agent 工程与交付是主线，后端与数据保证能落地，前端与多端是八年的工程底子。",
+          "AI agent engineering and delivery are the main line, backend and data make it land, and frontend and multi-platform work is the eight-year foundation.",
         )}
       />
 

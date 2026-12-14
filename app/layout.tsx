@@ -71,9 +71,11 @@ export const metadata: Metadata = {
   description: summary,
   keywords: [
     name,
-    "资深前端工程师",
     "AI Agent 开发工程师",
+    "FDE",
+    "AI 交付工程师",
     "AI 应用开发",
+    "Agent 工作流",
     "React",
     "Next.js",
     "TypeScript",

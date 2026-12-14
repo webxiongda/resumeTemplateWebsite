@@ -14,14 +14,14 @@ export function About() {
       <SectionHeader
         index="01"
         label={t("关于", "About")}
-        title={t("前端是本行，AI\u00a0Agent 是新的手艺", "Frontend is my trade. AI\u00a0agents are my new craft.")}
+        title={t("把 AI\u00a0Agent 做成能交付的工程", "Turning AI\u00a0agents into work that ships")}
       />
 
       <Reveal>
         <p className="about-summary">{summary}</p>
       </Reveal>
 
-      {/* 六项亮点：前端两项、AI 两项、工程两项，三列细线排版 */}
+      {/* 六项亮点：AI 工作流、任务部署、FDE 交付、AI 上线、全栈闭环、工程质量，三列细线排版 */}
       <ol className="strengths mt-16 md:mt-24">
         {strengths.map((s, i) => (
           <Reveal as="li" key={i} delay={(i % 3) * 0.06} className="strength">

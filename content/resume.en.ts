@@ -4,9 +4,9 @@ export const resumeEn: Resume = {
   profile: {
     name: "Xiong Kuobiao",
     titles: [
-      "Senior Frontend Engineer",
       "AI Agent Engineer",
-      "Multi-platform · Full-stack",
+      "Forward Deployed Engineer",
+      "Full-stack · End-to-end Delivery",
     ],
     phone: "17671724747",
     email: "17671724747@163.com",
@@ -14,56 +14,48 @@ export const resumeEn: Resume = {
     education:
       "Wuhan University Luojia College · Computer Science and Technology · Bachelor's Degree · 2016.09–2020.06",
     yearsOfExperience: "8+ years",
-    objective: "Senior Frontend Engineer / AI Agent Engineer",
+    objective: "AI Agent Engineer / Forward Deployed Engineer (FDE)",
     tagline:
-      "For eight years I have turned complex business into stable, pleasant products. For the past two, I have been bringing LLMs and agents into real engineering workflows and production features.",
+      "Eight years of engineering fundamentals; the last two spent turning AI agents into something that can be deployed, verified, and handed over.",
     summary:
-      "Senior frontend engineer and AI agent engineer with 8+ years of experience. On the frontend I work deeply with React, TypeScript, Taro, and Vue 3; at HelloRide I own the Xiaoha Battery Swap consumer product, one codebase shipped to WeChat, Alipay, mPaaS, H5, and HarmonyOS. On the backend I use Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, so I can carry a feature from page to API, data, and deployment on my own. For the past two years I have focused on AI applications and agent engineering: I drove an AI + agent engineering workflow in my team that connects PRD analysis to release retrospectives through templates and code review reports, and I built this site's streaming AI chat, grounded only in my resume and falling back automatically when the upstream fails.",
+      "AI agent engineer and forward deployed engineer with 8+ years of experience. For the past two years I have focused on agent engineering and delivery: at HelloRide I drove an AI + agent engineering workflow that connects PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives into one chain with templates and review practices; I also built a one-command AI workstation that can be replicated from scratch (OpenCode + Orca + Magpie + 68 skills + 18 subagents + 6 MCP), with dry-run, idempotent installs, backups, uninstall, verification through verify and selftest, 14 chapters of documentation, a seven-day onboarding plan, and a troubleshooting handbook. I work the way an FDE does: sit with the business, break the problem down, land the solution on real machines, accounts, and processes, then train, verify, and review. The engineering foundation comes from eight years of full-stack and multi-platform delivery: Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, API contracts, validation, rate limiting and fallbacks, Prisma / MySQL, Nginx + PM2 + Alibaba Cloud ECS. Frontend work in React, TypeScript, and Taro is a delivery capability, no longer the main role. The streaming AI chat on this site is also my work.",
   },
   skills: {
-    前端工程: [
-      "React 19",
-      "Next.js 16",
-      "TypeScript",
-      "Vue 3",
-      "Pinia",
-      "Zustand",
-      "Redux Toolkit",
-      "Tailwind CSS",
-      "Motion / GSAP",
-    ],
-    多端移动端: [
-      "Taro",
-      "uni-app",
-      "WeChat Mini Program",
-      "Alipay Mini Program",
-      "mPaaS Mini Program",
-      "H5",
-      "HarmonyOS App",
-    ],
-    AI应用开发: [
+    "AI Agent 工程": [
       "Agent Workflows",
+      "Task Orchestration & Deployment",
+      "Multi-agent Division of Labor",
       "MCP",
       "Agent Skills",
+      "Global Rules (AGENTS.md)",
       "Prompt Engineering",
-      "Grounding against hallucination",
+      "Grounding against Hallucination",
       "SSE Streaming",
-      "DeepSeek / OpenAI-compatible APIs",
+    ],
+    "AI 工具链": [
       "Claude Code",
       "Codex",
+      "DeepSeek / OpenAI-compatible APIs",
       "OpenCode / Kiro",
+      "Orca",
+      "Magpie",
+      "Superpowers",
+      "CodeGraph",
+      "Cursor",
     ],
-    后端服务: [
+    后端与集成: [
       "Node.js",
       "Next.js Route Handlers",
       "Hono",
       "Java",
       "Spring Boot",
       "RESTful API Design",
+      "API Contracts",
       "zod Validation",
       "Rate Limiting & Fallbacks",
+      "JWT & Permissions",
     ],
-    数据与DevOps: [
+    "数据与 DevOps": [
       "Prisma",
       "SQLite",
       "MySQL",
@@ -73,6 +65,17 @@ export const resumeEn: Resume = {
       "GitHub Actions",
       "GitLab CI",
       "node:test / JUnit",
+      "Server-Timing Observability",
+    ],
+    端侧工程: [
+      "React 19",
+      "Next.js 16",
+      "TypeScript",
+      "Vue 3",
+      "Taro",
+      "WeChat / Alipay / mPaaS Mini Program",
+      "HarmonyOS App",
+      "Tailwind CSS",
     ],
   },
   experience: [
@@ -81,7 +84,7 @@ export const resumeEn: Resume = {
       role: "Senior Frontend Engineer",
       period: "2025.06 – Present",
       focus:
-        "Own the core flows and multi-platform architecture of the Xiaoha Battery Swap consumer product, drive an AI + agent engineering workflow in the team, and co-design API contracts with the backend.",
+        "Own end-to-end delivery and multi-platform architecture for the core Xiaoha Battery Swap consumer flows, drive an AI + agent engineering workflow in the team, and co-design API contracts with the backend.",
       highlight: true,
       projects: [
         {
@@ -101,15 +104,13 @@ export const resumeEn: Resume = {
           summary:
             "One codebase runs on WeChat Mini Program, Alipay Mini Program, the HelloRide app's mPaaS Mini Program, H5, and the HarmonyOS app. The five platforms differ in APIs, payments, routing, navigation bars, tab bars, authorization, and lifecycle; a shared adapter layer absorbs those differences so business code is written once.",
           contributions: [
-            "Built and iterated on the core flows: battery-swap scanning, payments, package purchase, station search, user benefits, order management, and issue reporting",
-            "Designed a Taro-based adapter layer that unifies capability detection and platform handling, keeping platform divergence at the bottom of the stack",
-            "Unified the payment flow: invocation, callbacks, status checks, and fallbacks for WeChat, Alipay, in-app, and H5 payments in one implementation",
-            "Unified routing and navigation: navigateTo / redirectTo / switchTab, H5 and app-container jumps, plus navigation-bar and TabBar height, safe areas, back buttons, and visibility rules",
-            "Resolved compatibility issues across Mini Program, mPaaS, and HarmonyOS containers in APIs, lifecycle, and back behavior",
-            "Built shared Hooks and components for payments, login, authorization, dialogs, analytics, and capability detection, reused across business modules",
-            "Improved performance through code splitting, lazy components, request merging, caching, skeleton screens, and state reuse",
-            "Diagnosed platform-specific issues from logs, analytics, and exception monitoring, then filled in fallback, retry, and degradation paths",
+            "Delivered and iterated on the core flows: battery-swap scanning, payments, package purchase, station search, user benefits, order management, and issue reporting, with one codebase covering five platforms",
             "Aligned payment callbacks, order state transitions, and error codes with the backend, sharing state enums across both sides to cut integration rework",
+            "Unified the payment flow: invocation, callbacks, status checks, and fallbacks for WeChat, Alipay, in-app, and H5 payments",
+            "Kept platform differences in one adapter layer: API capabilities, routing, navigation bars, tab bars, authorization, and lifecycle, so the business keeps a single implementation",
+            "Improved performance through code splitting, lazy components, request merging, caching, and skeleton screens",
+            "Diagnosed production issues from logs, analytics, and exception monitoring, then filled in fallback, retry, and degradation paths",
+            "Built shared Hooks and components for payments, login, authorization, dialogs, analytics, and capability detection, reused across business modules",
           ],
         },
         {
@@ -134,6 +135,7 @@ export const resumeEn: Resume = {
             "Drove AI-generated tests covering happy paths, exceptions, boundaries, platform differences, payment failures, weak networks, and permissions",
             "Established code review reports that compare branches and summarize changes, impact, risks, and omissions",
             "Extended the workflow to both sides of the API: AI generates the request layer, mocks, and integration cases from API docs, and frontend and backend changes enter review together",
+            "Turned the templates, rules, and acceptance checks into a repeatable practice so new team members onboard on the same workflow",
           ],
         },
       ],
@@ -143,7 +145,7 @@ export const resumeEn: Resume = {
       role: "Senior Frontend Engineer",
       period: "2022.07 – 2025.06",
       focus:
-        "Owned frontend development of the Wuhan Citizen Hotline admin system and the citizen-facing multi-platform app, serving government departments, district units, commissions, and sub-district offices.",
+        "Owned delivery of the Wuhan Citizen Hotline admin system and the citizen-facing multi-platform app, from API contracts and permission models to the implementation, serving government departments, district units, commissions, and sub-district offices.",
       highlight: false,
       projects: [
         {
@@ -161,13 +163,13 @@ export const resumeEn: Resume = {
           summary:
             "A hotline platform for government departments, district units, commissions, and sub-district offices, covering the full ticket lifecycle, dispatching, telephony, analytics, and performance evaluation.",
           contributions: [
-            "Built the full ticket flow: creation, routing, dispatching, handling, feedback, evaluation, and assessment",
+            "Delivered the full ticket flow: creation, routing, dispatching, handling, feedback, evaluation, and assessment",
+            "Designed ticket state-transition APIs and permission fields with the Java backend team, rendering actions by role on the frontend",
             "Created shared business components and Hooks for table queries, modal forms, state transitions, permissions, and CRUD",
             "Improved React rendering through component splitting, state granularity, and useSelector comparison strategies",
             "Applied React 18 concurrent features to keep interactions responsive on large datasets",
             "Integrated frontend exception monitoring with WeCom alerts, shortening the path from failure to diagnosis",
             "Automated builds and deployments with GitLab CI and GitHub Actions, with ESLint, Prettier, and Git Hooks enforcing conventions",
-            "Designed ticket state-transition APIs and permission fields with the Java backend team, rendering actions by role on the frontend",
           ],
         },
         {
@@ -177,13 +179,12 @@ export const resumeEn: Resume = {
           summary:
             "A citizen-facing multi-platform app built with Taro: one codebase covers H5 and WeChat Mini Program for issue reporting, case tracking, feedback, and public information, so citizens can file requests anywhere.",
           contributions: [
-            "Adopted a Taro multi-platform architecture that outputs H5 and WeChat Mini Program from one codebase with unified UI and interactions",
             "Built a shared request layer: token injection, error-code mapping, auto-redirect on session expiry, and retries",
+            "Built WeChat authorization, real-name verification, and JWT-based permission control",
             "Implemented offline form caching so user input survives weak networks and interruptions",
             "Delivered media uploads through native Mini Program APIs and a backend CDN, handling platform differences in file selection and upload",
-            "Built WeChat authorization, real-name verification, and JWT-based permission control",
+            "Adopted a Taro multi-platform architecture that outputs H5 and WeChat Mini Program from one codebase with unified UI and interactions",
             "Kept the Mini Program main package small through subpackages, compression, and on-demand imports",
-            "Sped up the first screen with lazy routes, on-demand loading, and deferred non-critical resources",
             "Covered weak-network and failure cases: retries, loading states, empty states, and timeout fallbacks",
           ],
         },
@@ -194,7 +195,7 @@ export const resumeEn: Resume = {
       role: "Frontend Engineer",
       period: "2020.03 – 2022.07",
       focus:
-        "Built admin modules for a water-data platform and annual reporting system: data collection, monitoring, audit reporting, and visualization.",
+        "Built business modules and system integrations for a water-data platform and annual reporting system: data collection, audit reporting, and visualization.",
       highlight: false,
       projects: [
         {
@@ -204,12 +205,12 @@ export const resumeEn: Resume = {
           summary:
             "Supports collection, monitoring, audit reporting, annual statistics, anomaly alerts, and visual analysis of water-resource data.",
           contributions: [
-            "Built business modules with Vue 3, Pinia, and Vite",
+            "Delivered business modules for collection, monitoring, audit reporting, annual statistics, and anomaly alerts",
+            "Designed an API compatibility layer so the old and new systems could migrate without touching existing pages",
+            "Used postMessage for iframe host-child communication and login-state sync",
+            "Integrated Sentry error monitoring with unified reporting and attribution",
             "Implemented dynamic search with live results, suggestions, and persistent history (Pinia)",
             "Fixed the screen flash when the main page redirected to login",
-            "Integrated Sentry error monitoring",
-            "Used postMessage for iframe host-child communication and login-state sync",
-            "Designed an API compatibility layer for a smooth migration between the old and new systems",
           ],
         },
       ],
@@ -217,16 +218,16 @@ export const resumeEn: Resume = {
   ],
   strengths: [
     {
-      title: "Multi-platform Architecture",
-      desc: "Hands-on Taro across WeChat, Alipay, mPaaS, H5, and HarmonyOS: platform differences absorbed into one adapter layer, with payments, login, routing, navigation, authorization, caching, and lifecycle built once and reused everywhere.",
-    },
-    {
-      title: "Consumer-grade Quality",
-      desc: "Owner of the Xiaoha Battery Swap consumer flows, with a background in complex government admin systems: reusable components, state management, performance tuning, and monitoring, held to a high bar for experience and stability.",
-    },
-    {
       title: "AI Agent Workflows",
-      desc: "Drove an AI + agent engineering workflow in the team: PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives, each backed by executable templates and practices.",
+      desc: "Drove an AI + agent engineering workflow in the team: PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives, each backed by executable templates and practices so agents work the team's way instead of one-off chats.",
+    },
+    {
+      title: "AI Agent Task Deployment",
+      desc: "Built a one-command AI workstation: OpenCode + Orca + Magpie model gateway + 68 skills + 18 subagents + 6 MCP. Bootstrap supports dry runs, idempotent installs, backups, and uninstall; verify and selftest handle acceptance; 14 chapters of documentation and a seven-day onboarding plan keep environment, behavior, and acceptance consistent.",
+    },
+    {
+      title: "FDE-style Delivery",
+      desc: "Sit with the business, break the problem down, and translate it into a deployable plan: machines, accounts, and processes set up together, then training, acceptance, and review, following through until people actually use it.",
     },
     {
       title: "Shipping AI Features",
@@ -234,7 +235,7 @@ export const resumeEn: Resume = {
     },
     {
       title: "End-to-end Delivery",
-      desc: "React, Next.js, and Taro on the frontend; Node.js, Hono, and Spring Boot on the backend. API contracts, validation, rate limiting, databases, and deployment, carried end to end by one person.",
+      desc: "Backend in Node.js, Hono, and Spring Boot: API contracts, validation, rate limiting, Prisma databases, and ECS deployment. Frontend in React, Next.js, and Taro with multi-platform experience is the eight-year foundation, not the role I am applying for.",
     },
     {
       title: "Engineering Rigor",

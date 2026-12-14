@@ -55,13 +55,13 @@ describe("content · 中文简历数据完整性", () => {
     }
   });
 
-  test("技能按「前端 ×2 · AI 中枢 · 后端 ×2」对称排列（Skills 拓扑依赖此顺序）", () => {
+  test("技能按「AI 工程 · 工具链 · 后端 · 数据 · 端侧」排列（Skills 拓扑依赖此顺序）", () => {
     assert.deepEqual(Object.keys(resume.skills), [
-      "前端工程",
-      "多端移动端",
-      "AI应用开发",
-      "后端服务",
-      "数据与DevOps",
+      "AI Agent 工程",
+      "AI 工具链",
+      "后端与集成",
+      "数据与 DevOps",
+      "端侧工程",
     ]);
   });
 
@@ -107,8 +107,8 @@ describe("content · 中英双份数据一致性", () => {
   test("技能分类 key 保持双语共用，值已翻译", () => {
     assert.deepEqual(Object.keys(resumeEn.skills), Object.keys(resume.skills));
     assert.notDeepEqual(
-      resumeEn.skills["多端移动端"],
-      resume.skills["多端移动端"],
+      resumeEn.skills["端侧工程"],
+      resume.skills["端侧工程"],
     );
   });
 });
