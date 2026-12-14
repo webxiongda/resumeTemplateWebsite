@@ -19,6 +19,7 @@ APP="portfolio"
 SITE_DIR="/www/wwwroot/${APP}"
 DATA_DIR="${SITE_DIR}/data"            # SQLite 持久化目录（重新部署不覆盖）
 INTERNAL_PORT="3003"                   # Next 内网端口
+PUBLIC_PORT="8085"                     # Nginx 对外端口
 SITE_URL="${SITE_URL:-http://resume.xiongdada.com:8085}"      # 对外域名（metadata/sitemap/OG 使用）
 PM2_NAME="portfolio"
 SWAP_FILE="/swapfile-deploy"           # 低内存机器构建期临时 swap（防 OOM）
@@ -132,6 +133,9 @@ server {
     error_log   /www/wwwlogs/${APP}.error.log;
 
     location / {
+        # 宝塔全局 proxy.conf 开了 proxy_cache（cache_one），这里必须显式关掉，
+        # 否则重部署后 Nginx 会一直返回旧版 HTML（构建产物已更新但页面不变）。
+        proxy_cache off;
         proxy_pass         http://127.0.0.1:${INTERNAL_PORT};
         proxy_http_version 1.1;
         proxy_set_header   Upgrade           \$http_upgrade;
