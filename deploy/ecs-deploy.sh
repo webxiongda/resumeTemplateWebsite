@@ -115,7 +115,9 @@ ${SSH} "
   set -e
   cd ${SITE_DIR}
   pm2 delete ${PM2_NAME} 2>/dev/null || true
-  PORT=${INTERNAL_PORT} HOSTNAME=127.0.0.1 pm2 start 'node .next/standalone/server.js' --name ${PM2_NAME} --cwd ${SITE_DIR}
+  # Next standalone 不会自动读 .env，必须用 Node 原生 --env-file 注入，
+  # 否则 DEEPSEEK_API_KEY 等服务端变量全部读不到（问答区会退化成演示模式）。
+  PORT=${INTERNAL_PORT} HOSTNAME=127.0.0.1 pm2 start 'node --env-file=${SITE_DIR}/.env .next/standalone/server.js' --name ${PM2_NAME} --cwd ${SITE_DIR}
   pm2 save --force
   sleep 2
   pm2 list | grep ${PM2_NAME} || true
