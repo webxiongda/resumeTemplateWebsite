@@ -669,6 +669,49 @@ html[lang="en"] .hero-seal {
   max-width: 31em;
 }
 
+/* 首屏三个关键词：小标签 + 细线之上的三栏；移动端纵向排列，桌面端用竖线分隔 */
+.keyword-block-label {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+}
+.keyword-strip {
+  display: grid;
+  gap: 18px;
+  margin-top: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 768px) {
+  .keyword-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 28px;
+  }
+  .keyword-strip-item + .keyword-strip-item {
+    padding-left: 28px;
+    border-left: 1px solid var(--rule);
+  }
+}
+.keyword-strip-word {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  font-size: clamp(1.25rem, 1.1rem + 0.35vw, 1.5rem);
+  line-height: 1.35;
+  letter-spacing: 0.06em;
+  color: var(--ink-strong);
+}
+html[lang="en"] .keyword-strip-word {
+  letter-spacing: 0;
+  font-size: 1.1875rem;
+}
+.keyword-strip-gloss {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
 /* 履历名片：像书末的版权页，标签 + 值 + 细线 */
 .colophon {
   border-top: 1px solid var(--rule);
@@ -746,33 +789,53 @@ html[lang="en"] .colophon-row {
   max-width: 36em;
 }
 
-.strengths {
-  display: grid;
-  gap: 0 56px;
-  grid-template-columns: minmax(0, 1fr);
+.keyword-groups {
+  display: flex;
+  flex-direction: column;
 }
-@media (min-width: 640px) {
-  .strengths {
+.keyword-group {
+  display: grid;
+  gap: 20px 56px;
+  padding-block: 32px 40px;
+  border-top: 1px solid var(--rule);
+}
+@media (min-width: 1024px) {
+  .keyword-group {
+    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  }
+}
+.keyword-group-word {
+  margin-top: 10px;
+  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: var(--ink-strong);
+}
+html[lang="en"] .keyword-group-word {
+  letter-spacing: 0;
+}
+.keyword-group-thesis {
+  margin-top: 10px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+.keyword-group-points {
+  display: grid;
+  gap: 26px 40px;
+}
+@media (min-width: 768px) {
+  .keyword-group-points {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 1024px) {
-  .strengths {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.strength {
-  padding-block: 28px 36px;
-  border-top: 1px solid var(--rule);
-}
-.strength-title {
-  margin-top: 14px;
-  font-size: 1.25rem;
+.keyword-point-title {
+  font-size: 1.125rem;
   line-height: 1.45;
   color: var(--ink-strong);
 }
-.strength-desc {
-  margin-top: 12px;
+.keyword-point-desc {
+  margin-top: 10px;
   font-size: 15.5px;
   line-height: 1.85;
   color: var(--ink-soft);
@@ -1056,6 +1119,26 @@ html[lang="en"] .colophon-row {
 .site-footer {
   background: var(--footer-bg);
   color: var(--footer-ink);
+}
+/* 页脚收尾：三个关键词 + 主题句，让访客带着同一组词离开 */
+.footer-closing {
+  margin-bottom: 28px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid color-mix(in srgb, var(--footer-ink) 14%, transparent);
+}
+.footer-closing-words {
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  line-height: 1.35;
+  letter-spacing: 0.1em;
+  color: var(--footer-ink);
+}
+html[lang="en"] .footer-closing-words {
+  letter-spacing: 0;
+}
+.footer-closing-theme {
+  margin-top: 8px;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
 }
 .site-footer .footer-muted {
   color: color-mix(in srgb, var(--footer-ink) 58%, transparent);

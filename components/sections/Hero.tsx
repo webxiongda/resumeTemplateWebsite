@@ -4,7 +4,7 @@ import { Seal } from "@/components/ui/Seal";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 // 首屏各行的入场错峰（毫秒），纯 CSS 动画，水合前就会播放
-const DELAY = { eyebrow: 0, name: 40, role: 100, tagline: 150, cta: 200, facts: 240 };
+const DELAY = { eyebrow: 0, name: 40, role: 100, tagline: 150, keywords: 185, cta: 230, facts: 250 };
 
 function delay(ms: number) {
   return { "--rise-delay": `${ms}ms` } as React.CSSProperties;
@@ -14,6 +14,7 @@ export function Hero() {
   const { resume, t } = useLanguage();
   const { name, titles, tagline, location, yearsOfExperience, education, email } =
     resume.profile;
+  const keywords = resume.profile.keywords;
   const current = resume.experience[0]!;
   // 英文名「Xiong Kuobiao」拆成「Xiong 」+「Kuobiao」；中文名没有空格，整体作为末词
   const cut = name.lastIndexOf(" ") + 1;
@@ -81,6 +82,24 @@ export function Hero() {
           <p className="rise hero-tagline mt-5" style={delay(DELAY.tagline)}>
             {tagline}
           </p>
+
+          {/* 三个关键词：首屏亮出，01 关于逐词展开，页脚回扣主题 */}
+          <div className="rise keyword-block mt-9" style={delay(DELAY.keywords)}>
+            <p className="keyword-block-label">{t("三个关键词", "In three words")}</p>
+            <ul className="keyword-strip">
+              {keywords.map((k, i) => (
+                <li key={k.word} className="keyword-strip-item">
+                  <p className="keyword-strip-word">
+                    <span className="numeral" aria-hidden>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {k.word}
+                  </p>
+                  <p className="keyword-strip-gloss">{k.thesis}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <div className="rise mt-10 flex flex-wrap gap-3" style={delay(DELAY.cta)}>
             <a href="#contact" className="btn btn-primary">

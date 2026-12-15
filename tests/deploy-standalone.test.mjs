@@ -16,8 +16,10 @@ test("ECS deployment starts the Next.js standalone server with static assets", a
   );
   assert.match(
     source,
-    /pm2 start 'node \.next\/standalone\/server\.js' --name \$\{PM2_NAME\}/,
+    /pm2 start 'node --env-file=\$\{SITE_DIR\}\/\.env \.next\/standalone\/server\.js' --name \$\{PM2_NAME\}/,
   );
+  // 反例：standalone 不会自动读 .env，直接 node 起会丢掉 DEEPSEEK_API_KEY 等服务端变量
+  assert.doesNotMatch(source, /pm2 start 'node \.next\/standalone\/server\.js'/);
   assert.doesNotMatch(source, /pm2 start 'npm run start'/);
 });
 

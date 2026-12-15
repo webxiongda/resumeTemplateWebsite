@@ -6,8 +6,13 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function About() {
   const { resume, t } = useLanguage();
-  const { summary } = resume.profile;
+  const { summary, keywords } = resume.profile;
   const { strengths } = resume;
+  // 六项亮点按关键词归组（2+2+2）：每个关键词先亮论点，再给两条证据
+  const groups = keywords.map((k) => ({
+    ...k,
+    points: strengths.filter((s) => s.keyword === k.word),
+  }));
 
   return (
     <section id="about" className="page-wrap section">
@@ -21,14 +26,24 @@ export function About() {
         <p className="about-summary">{summary}</p>
       </Reveal>
 
-      {/* 六项亮点：AI 工作流、任务部署、FDE 交付、AI 上线、全栈闭环、工程质量，三列细线排版 */}
-      <ol className="strengths mt-16 md:mt-24">
-        {strengths.map((s, i) => (
-          <Reveal as="li" key={i} delay={(i % 3) * 0.06} className="strength">
-            <span className="numeral">{String(i + 1).padStart(2, "0")}</span>
-            <h3 className="strength-title">{s.title}</h3>
-            <p className="strength-desc">{s.desc}</p>
-          </Reveal>
+      {/* 三个关键词逐词展开：每个词领两条亮点，最后在页脚回扣主题 */}
+      <ol className="keyword-groups mt-16 md:mt-24">
+        {groups.map((g, gi) => (
+          <li key={g.word} className="keyword-group">
+            <Reveal className="keyword-group-head">
+              <p className="numeral">{String(gi + 1).padStart(2, "0")}</p>
+              <h3 className="keyword-group-word">{g.word}</h3>
+              <p className="keyword-group-thesis">{g.thesis}</p>
+            </Reveal>
+            <ol className="keyword-group-points">
+              {g.points.map((s, i) => (
+                <Reveal as="li" key={s.title} delay={i * 0.06} className="keyword-point">
+                  <h4 className="keyword-point-title">{s.title}</h4>
+                  <p className="keyword-point-desc">{s.desc}</p>
+                </Reveal>
+              ))}
+            </ol>
+          </li>
         ))}
       </ol>
     </section>

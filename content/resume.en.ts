@@ -15,6 +15,20 @@ export const resumeEn: Resume = {
       "Wuhan University Luojia College · Computer Science and Technology · Bachelor's Degree · 2016.09–2020.06",
     yearsOfExperience: "8+ years",
     objective: "AI Agent Engineer / Forward Deployed Engineer (FDE)",
+    keywords: [
+      {
+        word: "Systematic",
+        thesis: "Tools into reproducible systems",
+      },
+      {
+        word: "End-to-End",
+        thesis: "UI to production, one owner",
+      },
+      {
+        word: "Ship-ready",
+        thesis: "On-site, verified, reviewed",
+      },
+    ],
     tagline:
       "Eight years of engineering fundamentals; the last two spent turning AI agents into something that can be deployed, verified, and handed over.",
     summary:
@@ -218,26 +232,32 @@ export const resumeEn: Resume = {
   ],
   strengths: [
     {
+      keyword: "Systematic",
       title: "AI Agent Workflows",
       desc: "Drove an AI + agent engineering workflow in the team: PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives, each backed by executable templates and practices so agents work the team's way instead of one-off chats.",
     },
     {
+      keyword: "Systematic",
       title: "AI Agent Task Deployment",
       desc: "Built a one-command AI workstation: OpenCode + Orca + Magpie model gateway + 68 skills + 18 subagents + 6 MCP. Bootstrap supports dry runs, idempotent installs, backups, and uninstall; verify and selftest handle acceptance; 14 chapters of documentation and a seven-day onboarding plan keep environment, behavior, and acceptance consistent.",
     },
     {
-      title: "FDE-style Delivery",
-      desc: "Sit with the business, break the problem down, and translate it into a deployable plan: machines, accounts, and processes set up together, then training, acceptance, and review, following through until people actually use it.",
-    },
-    {
-      title: "Shipping AI Features",
-      desc: "The AI chat on this site is one example: DeepSeek streaming grounded only in my resume, forwarding final answers only, with automatic fallbacks when the key is missing or the upstream fails. AI features that actually ship.",
-    },
-    {
+      keyword: "End-to-End",
       title: "End-to-end Delivery",
       desc: "Backend in Node.js, Hono, and Spring Boot: API contracts, validation, rate limiting, Prisma databases, and ECS deployment. Frontend in React, Next.js, and Taro with multi-platform experience is the eight-year foundation, not the role I am applying for.",
     },
     {
+      keyword: "End-to-End",
+      title: "Shipping AI Features",
+      desc: "The AI chat on this site is one example: DeepSeek streaming grounded only in my resume, forwarding final answers only, with automatic fallbacks when the key is missing or the upstream fails. AI features that actually ship.",
+    },
+    {
+      keyword: "Ship-ready",
+      title: "FDE-style Delivery",
+      desc: "Sit with the business, break the problem down, and translate it into a deployable plan: machines, accounts, and processes set up together, then training, acceptance, and review, following through until people actually use it.",
+    },
+    {
+      keyword: "Ship-ready",
       title: "Engineering Rigor",
       desc: "Tests as acceptance, CI/CD, ESLint and Git Hook conventions, Server-Timing observability, and ECS deployment and operations. Verified first, called done second.",
     },

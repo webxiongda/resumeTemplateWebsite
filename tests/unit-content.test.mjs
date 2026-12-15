@@ -39,12 +39,32 @@ describe("content · 中文简历数据完整性", () => {
       "education",
       "yearsOfExperience",
       "objective",
+      "keywords",
       "summary",
     ]) {
       assert.ok(profile[key], `profile.${key} 为空`);
     }
     assert.equal(profile.name, "熊阔彪");
     assert.ok(profile.titles.length >= 3);
+  });
+
+  test("三个关键词各自非空，且覆盖全部六项亮点（2+2+2）", () => {
+    const { keywords } = resume.profile;
+    assert.equal(keywords.length, 3);
+    const words = keywords.map((k) => k.word);
+    assert.equal(new Set(words).size, 3, "三个关键词不能重复");
+    for (const k of keywords) {
+      assert.ok(k.word && k.thesis, `关键词 ${k.word} 缺少论点`);
+    }
+    const counts = Object.fromEntries(words.map((w) => [w, 0]));
+    for (const strength of resume.strengths) {
+      assert.ok(
+        words.includes(strength.keyword),
+        `亮点「${strength.title}」归属的关键词「${strength.keyword}」不在 profile.keywords 里`,
+      );
+      counts[strength.keyword] += 1;
+    }
+    assert.deepEqual(Object.values(counts), [2, 2, 2], "每个关键词应领两项亮点");
   });
 
   test("skills 五个分类且每类非空", () => {
@@ -102,6 +122,14 @@ describe("content · 中英双份数据一致性", () => {
     assert.notEqual(resumeEn.profile.name, resume.profile.name);
     assert.notEqual(resumeEn.profile.summary, resume.profile.summary);
     assert.notEqual(resumeEn.experience[0].projects[0].summary, resume.experience[0].projects[0].summary);
+  });
+
+  test("英文三个关键词与亮点归属同样完整", () => {
+    const words = resumeEn.profile.keywords.map((k) => k.word);
+    assert.equal(words.length, 3);
+    for (const strength of resumeEn.strengths) {
+      assert.ok(words.includes(strength.keyword), `英文亮点「${strength.title}」归属无效`);
+    }
   });
 
   test("技能分类 key 保持双语共用，值已翻译", () => {

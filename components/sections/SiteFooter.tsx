@@ -7,12 +7,22 @@ import { useUiStore } from "@/lib/store";
 /** 页脚：暖深色反白，署名 + 名章、定位、版权与技术说明；命令行终端的入口也放在这里。 */
 export function SiteFooter() {
   const { resume, t } = useLanguage();
-  const { name, titles, email, location } = resume.profile;
+  const { name, titles, email, location, keywords } = resume.profile;
   const setPaletteOpen = useUiStore((s) => s.setPaletteOpen);
 
   return (
     <footer className="site-footer">
       <div className="page-wrap py-16 md:py-20">
+        {/* 收尾回扣：三个关键词 + 关于区主题句，让访客带着同一组词离开 */}
+        <div className="footer-closing">
+          <p className="footer-closing-words">
+            {keywords.map((k) => k.word).join(" · ")}
+          </p>
+          <p className="footer-closing-theme footer-muted">
+            {t("把 AI\u00a0Agent 做成能交付的工程", "Turning AI\u00a0agents into work that ships")}
+          </p>
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-8">
           <div className="flex items-center gap-4">
             <Seal size={40} />

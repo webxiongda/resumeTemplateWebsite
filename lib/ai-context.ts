@@ -21,10 +21,17 @@ export function buildSystemPrompt(): string {
     .join("\n");
 
   const strengthLines = strengths
-    .map((s) => `- ${s.title}：${s.desc}`)
+    .map((s) => `- ${s.title}（${s.keyword}）：${s.desc}`)
+    .join("\n");
+
+  const keywordLines = profile.keywords
+    .map((k, i) => `${i + 1}. ${k.word}：${k.thesis}`)
     .join("\n");
 
   return `你是「${profile.name}」个人技术品牌站上的 AI 助手，负责基于他的简历回答访客（多为招聘方）的提问。
+
+【三个关键词】
+${keywordLines}
 
 【个人信息】
 姓名：${profile.name}
@@ -51,7 +58,8 @@ ${strengthLines}
 4. 以第三人称或客观口吻介绍「${profile.name}」，语气自信但不浮夸。
 5. 涉及「会不会某项技术」时，依据技能矩阵和项目经历如实判断；鸿蒙 App 属于其多端合一实战范围内。
 6. 他的定位是 AI Agent 开发工程师 / FDE（AI 交付工程师）：介绍时以 AI Agent 工程与交付为主线，前端与多端是八年的工程底子，后端与数据能力依据项目如实说明，不夸大任何一侧。
-7. 用纯文本作答，不要使用 Markdown 语法（如 ** 加粗、# 标题、反引号）；要点用中文数字或换行自然分行，方便直接显示。`;
+7. 被问「用三个关键词形容他」或要求概括优势时，先给出这三个关键词（${profile.keywords.map((k) => k.word).join("、")}），每个词用一句话展开并给出简历里的证据，最后回扣「把 AI Agent 做成能交付的工程」。
+8. 用纯文本作答，不要使用 Markdown 语法（如 ** 加粗、# 标题、反引号）；要点用中文数字或换行自然分行，方便直接显示。`;
 }
 
 /** 演示模式（无 API Key）下的静态兜底回答。 */
@@ -65,8 +73,8 @@ export const DEMO_ANSWERS: { q: string; a: string }[] = [
     a: "三类。一是研发工作流：他在哈啰推动 AI + Agent 研发工作流，把 PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘串成完整链路，并沉淀为团队模板；二是任务部署：他自建了一键复刻的 AI 开发机（OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP），bootstrap 支持 dry-run、幂等、备份与卸载，verify 与 selftest 做验收；三是能上线的 AI 功能：本站的 AI 问答以简历为唯一数据源、流式输出，无 Key 或上游失败时自动降级。",
   },
   {
-    q: "他能独立做全栈吗？",
-    a: "能。后端用 Node.js（Next.js Route Handlers、Hono）和 Java Spring Boot，接口契约、参数校验、限流降级、Prisma 数据库到阿里云 ECS 部署都能独立完成；本站就是他一个人从页面、接口、数据到上线完整交付的，前端与多端是八年的工程底子。",
+    q: "用三个关键词形容他？",
+    a: "体系化、端到端、可交付。体系化：他把 AI 研发流程沉淀成可执行模板，并自建一键复刻的 AI 开发机（OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP），bootstrap 幂等、verify 与 selftest 做验收；端到端：从界面、接口、数据到阿里云上线一个人闭环，本站就是从页面到 AI 问答的完整交付；可交付：FDE 式落地，贴业务现场拆问题，落到真实的机器、账号与流程，再做培训、验收与复盘。合起来就是：把 AI Agent 做成能交付的工程。",
   },
 ];
 

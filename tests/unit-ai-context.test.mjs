@@ -60,6 +60,15 @@ describe("lib/ai-context · buildSystemPrompt", () => {
     assert.match(prompt, /鸿蒙 App 属于其多端合一实战范围内/);
   });
 
+  test("三个关键词进入 prompt，并带有按词展开的规则", () => {
+    for (const keyword of resume.profile.keywords) {
+      assert.ok(prompt.includes(keyword.word), `缺少关键词 ${keyword.word}`);
+      assert.ok(prompt.includes(keyword.thesis), `缺少关键词论点 ${keyword.word}`);
+    }
+    assert.match(prompt, /用三个关键词形容他/);
+    assert.match(prompt, /把 AI Agent 做成能交付的工程/);
+  });
+
   test("纯函数：多次调用结果一致", () => {
     assert.equal(buildSystemPrompt(), prompt);
   });

@@ -13,7 +13,7 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 const EN_SUGGESTED_QUESTIONS = [
   "Can he build HarmonyOS apps?",
   "What AI applications has he built?",
-  "Can he deliver full-stack on his own?",
+  "Describe him in three keywords?",
 ];
 
 type Msg = { role: "user" | "assistant"; content: string };

@@ -21,6 +21,7 @@
 ## 架构决策
 
 - **内容唯一数据源**：所有文案来自 [`content/resume.ts`](content/resume.ts)，组件不硬编码文案；AI system prompt 也由它序列化（`lib/ai-context.ts`）。
+- **三个关键词是叙事骨架**：`profile.keywords`（体系化 / 端到端 / 可交付）同时驱动首屏关键词条、01 关于的分组展开、页脚回扣与 AI 提示词；`strengths[].keyword` 必须与词表对应，单测校验每词各领两项亮点。
 - **设计 token 单一来源**：`app/globals.css` 的 `--paper/--rule/--ink/--brand/--seal` 是唯一配色来源，`--bg/--fg/--accent` 与 shadcn 语义变量（`--primary/--card/--popover/--muted/--ring`）全部指向它们，组件源码不写死颜色。`dark:` 变体通过 `@custom-variant` 绑定 `[data-theme="dark"]`。排版组件类（`.section-head`、`.ledger-row`、`.btn-primary` 等）也在这里，区块组件只做结构。
 - **组件源码可控**：`components/ui/` 里的 Button / Dialog / Popover / Tooltip / Slider 是内联的 shadcn 风格源码，可直接改；`components.json` 指向 `@/components/ui`，后续可用 `npx shadcn add` 增量添加。
 - **不引入无场景依赖**：`react-resizable-panels`（本站无分栏工作区）与 `dnd-kit`（简历内容无拖拽语义）暂不安装，避免空壳依赖。
@@ -35,7 +36,7 @@
 
 ## 页面区块
 
-开场题签（每个会话一次，约 1 秒）→ 首屏（姓名 + 名章 + 履历名片）→ 01 关于 → 02 履历 → 03 作品 → 04 能力 → 05 问答（问 / 答 + 执行记录）→ 06 联系（邮箱 + 电话）→ 深色页脚。纵向滚动、两栏账本式排版，适合快速阅读与移动端浏览。
+开场题签（每个会话一次，约 1 秒）→ 首屏（姓名 + 名章 + 三个关键词 + 履历名片）→ 01 关于（三个关键词各领两项亮点）→ 02 履历 → 03 作品 → 04 能力 → 05 问答（问 / 答 + 执行记录）→ 06 联系（邮箱 + 电话）→ 深色页脚（三词回扣主题）。纵向滚动、两栏账本式排版，适合快速阅读与移动端浏览。
 彩蛋：按 `~` 或点页脚「按 ~ 打开命令行」唤起终端（`whoami` / `skills` / `resume` / `contact` / `goto` / `help`）。
 
 ## 本地开发

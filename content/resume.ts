@@ -13,6 +13,15 @@ export const resume = {
       "武汉大学珞珈学院 · 计算机科学与技术 · 统招全日制本科 · 2016.09–2020.06",
     yearsOfExperience: "8 年+",
     objective: "AI Agent 开发 / FDE（AI 交付工程师）",
+    /**
+     * 三个关键词：全站叙事骨架，Hero 首屏亮出、关于区逐词展开、页脚回扣主题。
+     * strengths[].keyword 必须与这里的 word 一一对应（单测校验）。
+     */
+    keywords: [
+      { word: "体系化", thesis: "把零散工具沉淀成系统" },
+      { word: "端到端", thesis: "从界面到上线，一人闭环" },
+      { word: "可交付", thesis: "贴现场落地，验收复盘" },
+    ],
     // Hero 区的一句话标语
     tagline:
       "八年工程底子，近两年把 AI Agent 做成可部署、可验收、可交付的能力。",
@@ -217,29 +226,36 @@ export const resume = {
       ],
     },
   ],
-  // 六项亮点：AI 工作流、任务部署、FDE 交付、AI 上线、全栈闭环、工程质量（About 区按此顺序排版）
+  // 六项亮点按三个关键词分组（2+2+2），顺序被 About 分组与测试依赖：
+  // 体系化 → AI Agent 工作流 / AI Agent 任务部署；端到端 → 全栈闭环 / AI 能力上线；可交付 → FDE 式交付 / 工程质量
   strengths: [
     {
+      keyword: "体系化",
       title: "AI Agent 工作流",
       desc: "在团队推动 AI + Agent 研发工作流：PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘，每一步都有可执行的模板与机制，AI 按团队方式干活而不是一次性聊天。",
     },
     {
+      keyword: "体系化",
       title: "AI Agent 任务部署",
       desc: "自建一键复刻的 AI 开发机：OpenCode + Orca + Magpie 模型网关 + 68 Skills + 18 子代理 + 6 MCP。bootstrap 支持 dry-run、幂等、备份与卸载，verify / selftest 做验收，配 14 章文档与 7 天上手计划，做到环境一致、行为一致、验收一致。",
     },
     {
-      title: "FDE 式交付",
-      desc: "贴业务现场拆问题，把需求翻译成可部署的方案：环境、账号、流程一起落地，做上手培训、验收与复盘，交付后跟到真正用起来。",
-    },
-    {
-      title: "AI 能力上线",
-      desc: "本站的 AI 问答就是一例：接入 DeepSeek 流式输出，以简历为唯一知识来源防止编造，只透传最终答案，无 Key 或上游失败时自动降级。做的是能上线的 AI 功能。",
-    },
-    {
+      keyword: "端到端",
       title: "全栈闭环",
       desc: "后端 Node.js / Hono / Spring Boot，接口契约、参数校验、限流、Prisma 数据库与 ECS 部署；前端 React / Next.js / Taro 与多端是八年的工程底子，不当作主岗位。",
     },
     {
+      keyword: "端到端",
+      title: "AI 能力上线",
+      desc: "本站的 AI 问答就是一例：接入 DeepSeek 流式输出，以简历为唯一知识来源防止编造，只透传最终答案，无 Key 或上游失败时自动降级。做的是能上线的 AI 功能。",
+    },
+    {
+      keyword: "可交付",
+      title: "FDE 式交付",
+      desc: "贴业务现场拆问题，把需求翻译成可部署的方案：环境、账号、流程一起落地，做上手培训、验收与复盘，交付后跟到真正用起来。",
+    },
+    {
+      keyword: "可交付",
       title: "工程质量",
       desc: "测试即验收、CI/CD、ESLint 与 Git Hook 规范、Server-Timing 可观测与 ECS 部署运维：先有验证，再说完成。",
     },
