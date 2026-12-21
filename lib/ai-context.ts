@@ -2,26 +2,25 @@ import { resume } from "@/content/resume";
 
 /** 把简历对象序列化成结构化中文文本，作为 AI 的 system prompt。 */
 export function buildSystemPrompt(): string {
-  const { profile, skills, experience, strengths } = resume;
+  const { profile, skills, experience, projects } = resume;
 
   const skillLines = Object.entries(skills)
     .map(([k, v]) => `- ${k}：${v.join("、")}`)
     .join("\n");
 
   const expLines = experience
-    .map((e) => {
-      const projects = e.projects
-        .map(
-          (p) =>
-            `    · ${p.name}（${p.stack.join("、")}）：${p.summary} 主要工作：${p.contributions.join("；")}`,
-        )
-        .join("\n");
-      return `- ${e.company}｜${e.role}｜${e.period}｜方向：${e.focus}\n${projects}`;
-    })
+    .map((e) => `- ${e.company}｜${e.role}｜${e.period}｜方向：${e.focus}`)
     .join("\n");
 
-  const strengthLines = strengths
-    .map((s) => `- ${s.title}（${s.keyword}）：${s.desc}`)
+  // 项目按「痛点 / 难点 / 亮点」三段展开，和页面上的写法一致
+  const projectLines = projects
+    .map(
+      (p) =>
+        `- ${p.name}（${p.org}｜${p.period}｜印证关键词：${p.keyword}｜技术栈：${p.stack.join("、")}）：${p.summary}\n` +
+        `    痛点：${p.pain}\n` +
+        `    难点：${p.challenges.join("；")}\n` +
+        `    亮点：${p.highlights.join("；")}`,
+    )
     .join("\n");
 
   const keywordLines = profile.keywords
@@ -45,11 +44,11 @@ ${keywordLines}
 【技能矩阵】
 ${skillLines}
 
-【工作经历与项目】
+【工作经历】
 ${expLines}
 
-【六大亮点】
-${strengthLines}
+【代表项目（痛点 / 难点 / 亮点）】
+${projectLines}
 
 【回答规则】
 1. 只能基于以上简历信息回答，不要编造简历里没有的经历、公司或技能。

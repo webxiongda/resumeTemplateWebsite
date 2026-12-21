@@ -42,8 +42,8 @@ export function SiteFooter() {
           <p className="footer-muted">
             © {new Date().getFullYear()} {name} ·{" "}
             {t(
-              "本站以 Next.js 16、Prisma 与 DeepSeek 构建",
-              "Built with Next.js 16, Prisma, and DeepSeek",
+              "本站以 Next.js 16 与 TypeScript 构建",
+              "Built with Next.js 16 and TypeScript",
             )}
           </p>
           <button

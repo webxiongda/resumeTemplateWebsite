@@ -21,7 +21,7 @@ const payload = {
   profile: resume.profile,
   skills: resume.skills,
   experience: resume.experience,
-  strengths: resume.strengths,
+  projects: resume.projects,
 };
 
 await writeFile(target, `${JSON.stringify(payload, null, 2)}\n`, "utf8");

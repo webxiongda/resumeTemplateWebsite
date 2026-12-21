@@ -34,30 +34,34 @@ describe("lib/ai-context · buildSystemPrompt", () => {
     }
   });
 
-  test("每段经历与每个项目都进入 prompt", () => {
+  test("每段经历都进入 prompt", () => {
     for (const exp of resume.experience) {
       for (const field of [exp.company, exp.role, exp.period, exp.focus]) {
         assert.ok(prompt.includes(field), `缺少经历字段 ${field}`);
       }
-      for (const project of exp.projects) {
-        assert.ok(prompt.includes(project.name), `缺少项目 ${project.name}`);
-        assert.ok(prompt.includes(project.summary));
-        for (const contribution of project.contributions) {
-          assert.ok(prompt.includes(contribution), `缺少项目贡献 ${contribution}`);
-        }
-      }
     }
   });
 
-  test("六大亮点与回答规则齐全", () => {
-    for (const strength of resume.strengths) {
-      assert.ok(prompt.includes(strength.title));
-      assert.ok(prompt.includes(strength.desc));
+  test("每个项目的痛点、难点、亮点都进入 prompt", () => {
+    for (const project of resume.projects) {
+      for (const field of [project.name, project.org, project.period, project.summary, project.pain]) {
+        assert.ok(prompt.includes(field), `项目「${project.name}」缺少字段 ${field}`);
+      }
+      for (const item of [...project.challenges, ...project.highlights, ...project.stack]) {
+        assert.ok(prompt.includes(item), `项目「${project.name}」缺少 ${item}`);
+      }
     }
+    for (const label of ["痛点：", "难点：", "亮点："]) {
+      assert.ok(prompt.includes(label), `缺少分段 ${label}`);
+    }
+  });
+
+  test("回答规则齐全，且不再引用已删除的六大亮点", () => {
     assert.match(prompt, /不要编造/);
     assert.match(prompt, /回答用中文/);
     assert.match(prompt, /第三人称或客观口吻/);
     assert.match(prompt, /鸿蒙 App 属于其多端合一实战范围内/);
+    assert.doesNotMatch(prompt, /六大亮点/);
   });
 
   test("三个关键词进入 prompt，并带有按词展开的规则", () => {

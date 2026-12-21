@@ -1,6 +1,8 @@
 /**
  * 全站唯一数据源。所有 section 组件从此对象渲染，禁止把内容写死在 JSX 里。
  * 文案原则：只重组表达，不虚构简历里没有的数字、职级与经历。
+ * 页面结构（2026-12-22 起）：首屏 → 项目 → 联系。项目按「痛点 / 难点 / 亮点」三段写，只收有难度的；
+ * skills 与 experience[].focus 不再单列成区块，仍供 JSON-LD、终端命令与 AI 提示词使用。
  */
 export const resume = {
   profile: {
@@ -14,8 +16,8 @@ export const resume = {
     yearsOfExperience: "8 年+",
     objective: "AI Agent 开发 / FDE（AI 交付工程师）",
     /**
-     * 三个关键词：全站叙事骨架，Hero 首屏亮出、关于区逐词展开、页脚回扣主题。
-     * strengths[].keyword 必须与这里的 word 一一对应（单测校验）。
+     * 三个关键词：首屏亮出、每个项目标出它印证哪个词、页脚回扣主题。
+     * projects[].keyword 必须是这里的某个 word，且每个词至少有一个项目印证（单测校验）。
      */
     keywords: [
       { word: "体系化", thesis: "把零散工具沉淀成系统" },
@@ -26,19 +28,9 @@ export const resume = {
     tagline:
       "八年工程底子，近两年把 AI Agent 做成可部署、可验收、可交付的能力。",
     summary:
-      "AI Agent 开发工程师 / FDE（AI 交付工程师），8 年+ 研发经验。近两年专注 Agent 工程与交付：在哈啰推动 AI + Agent 研发工作流落地，把 PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘串成有模板、有 CR 机制的链路；自建一键复刻的 AI 开发机（OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP），bootstrap 支持 dry-run、幂等、备份与卸载，verify / selftest 做验收，配套 14 章文档、7 天上手计划与排错手册。以 FDE 的方式交付：贴业务现场拆问题，把方案落到真实的机器、账号与流程里，再培训、验收、复盘。工程底子来自八年全栈与多端交付：Node.js（Next.js Route Handlers、Hono）与 Java Spring Boot，接口契约、参数校验、限流降级、Prisma / MySQL、Nginx + PM2 + 阿里云 ECS；前端 React / TypeScript / Taro 是端侧能力，不是主岗位。本站的流式 AI 问答也出自他手。",
-    /** 关于区逐行速览；**…** 在页面上渲染为加粗（见 RichText） */
-    summaryPoints: [
-      "**定位**：AI Agent 开发工程师 / FDE（AI 交付工程师），**8 年+** 研发经验，近两年专注 **Agent 工程与交付**。",
-      "**哈啰 · AI + Agent 研发工作流**：把 **PRD 分析 → 技术方案 → 任务拆解 → AI Coding → 测试补全 → CR 报告 → 发布复盘**串成一条链路，有模板、有 CR 机制。",
-      "**自建 AI 开发机**：**OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP**，一键复刻。",
-      "**安装与验收**：bootstrap 支持 **dry-run、幂等、备份与卸载**；verify / selftest 做验收；配套 **14 章文档、7 天上手计划与排错手册**。",
-      "**FDE 式交付**：贴业务现场拆问题，把方案落到**真实机器、账号与流程**，再培训、验收、复盘。",
-      "**工程底子**：**Node.js（Next.js Route Handlers、Hono）与 Java Spring Boot**；接口契约、参数校验、限流降级、**Prisma / MySQL**、**Nginx + PM2 + 阿里云 ECS**。",
-      "**端侧能力**：**React / TypeScript / Taro** 是八年全栈底子，**不是主岗位**；**本站的流式 AI 问答**也出自他手。",
-    ],
+      "AI Agent 开发工程师 / FDE（AI 交付工程师），8 年+ 研发经验。近两年专注 Agent 工程与交付：在哈啰推动 AI + Agent 研发工作流落地，把 PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘串成有模板、有 CR 机制的链路；自建一键复刻的 AI 开发机（OpenCode + Orca + Magpie + 68 Skills + 18 子代理 + 6 MCP），bootstrap 支持 dry-run、幂等、备份与卸载，verify / selftest 做验收，配套 14 章文档、7 天上手计划与排错手册。以 FDE 的方式交付：贴业务现场拆问题，把方案落到真实的机器、账号与流程里，再培训、验收、复盘。工程底子来自八年全栈与多端交付：Node.js（Next.js Route Handlers、Hono）与 Java Spring Boot，接口契约、参数校验、限流降级、Prisma / MySQL、Nginx + PM2 + 阿里云 ECS；前端 React / TypeScript / Taro 是端侧能力，不是主岗位。",
   },
-  // 技能矩阵：AI 工程为主、后端与数据为辅、端侧工程垫底（顺序被测试与 AI 提示词依赖，改 key 需同步组件与测试）
+  // 技能矩阵：AI 工程为主、后端与数据为辅、端侧工程垫底。页面不再单列，供 JSON-LD、终端 skills 与 AI 提示词使用（顺序被测试依赖）
   skills: {
     "AI Agent 工程": [
       "Agent 工作流",
@@ -97,7 +89,7 @@ export const resume = {
       "Tailwind CSS",
     ],
   },
-  // 经历时间轴（新 → 旧）
+  // 经历（新 → 旧）：页面上只在首屏名片列出，项目各自写明所属公司
   experience: [
     {
       company: "哈啰出行",
@@ -105,60 +97,7 @@ export const resume = {
       period: "2025.06 – 至今",
       focus:
         "负责**小哈换电 C 端核心链路**的**端到端交付与多端架构**；在团队推动 **AI + Agent 研发工作流**落地，并与后端共建**接口契约**。",
-      highlight: true, // 标记为主线，UI 上重点突出
-      projects: [
-        {
-          name: "小哈换电 C 端多端合一业务",
-          flow: ["扫码换电", "下单支付", "订单管理", "站点查询", "套餐权益", "异常反馈"],
-          stack: [
-            "React 18",
-            "TypeScript",
-            "Taro",
-            "Redux Toolkit",
-            "微信小程序",
-            "支付宝小程序",
-            "mPaaS 小程序",
-            "H5",
-            "鸿蒙 App",
-          ],
-          summary:
-            "一套代码同时运行在**微信小程序、支付宝小程序、mPaaS 小程序、H5 与鸿蒙 App 五端**。\n五端在 **API 能力、支付、路由、导航栏、TabBar、授权与生命周期**上各有差异。\n通过一层**统一的多端适配层**收敛在底层，**业务代码只写一次**。",
-          contributions: [
-            "负责扫码换电、下单支付、套餐购买、站点查询、用户权益、订单管理与异常反馈等核心链路的交付与迭代，一套代码覆盖五端",
-            "与后端对齐支付回调、订单状态流转与错误码契约，前后端共用状态枚举，减少联调返工",
-            "支付链路统一封装：微信、支付宝、App 内与 H5 支付的调起、回调、状态查询与异常兜底",
-            "把端侧差异收敛在统一适配层：API 能力、路由、导航栏、TabBar、授权与生命周期，业务只维护一份实现",
-            "从分包、组件懒加载、接口合并、数据缓存与骨架屏入手优化性能",
-            "以日志、埋点与异常监控定位线上问题，补齐兜底、重试与降级策略",
-            "沉淀支付、登录、授权、弹窗、埋点、端能力判断等通用 Hooks 与组件，供各业务模块复用",
-          ],
-        },
-        {
-          name: "AI + Agent 研发工作流落地",
-          flow: ["PRD 分析", "技术方案", "任务拆解", "AI Coding", "测试补全", "CR 报告", "发布复盘"],
-          stack: [
-            "Claude Code",
-            "Codex",
-            "DeepSeek",
-            "Cursor",
-            "Kiro CLI",
-            "Superpowers",
-            "CodeGraph",
-            "GitLab",
-          ],
-          summary:
-            "在团队推动 **AI 辅助研发**，把 **PRD 分析、技术方案、任务拆解、AI Coding、测试补全、CR 报告到发布复盘**串成一条**完整链路**。\n沉淀为**可复用的模板与机制**，让 AI 按团队方式干活，而不是一次性聊天。",
-          contributions: [
-            "梳理 AI 辅助研发流程，落地为 PRD 分析、技术方案与任务拆解三套可执行模板",
-            "以 Claude Code、Codex、DeepSeek 参与代码生成、组件封装、重构与问题排查",
-            "引入 Superpowers 与 CodeGraph，为 AI 补齐结构索引、依赖与调用链等项目上下文",
-            "推动 AI 生成测试用例，覆盖主流程、异常、边界、多端差异、支付失败、弱网与权限场景",
-            "建立 CR 报告机制：按分支对比，总结变更点、影响范围、风险点与遗漏项",
-            "把工作流延伸到接口两侧：AI 依据接口文档生成请求层、Mock 与联调用例，前后端变更一并进入 CR",
-            "把模板、规则与验收方式沉淀成团队可复用的做法，新人按同一套流程上手",
-          ],
-        },
-      ],
+      highlight: true, // 现任
     },
     {
       company: "吉奥时空股份有限公司",
@@ -167,48 +106,6 @@ export const resume = {
       focus:
         "负责**武汉市民热线后台管理系统**与**市民端多端平台**的交付，从**接口契约、权限模型到页面实现**端到端负责，服务政府部门、区级单位、委办局与街道办。",
       highlight: false,
-      projects: [
-        {
-          name: "武汉市民热线后台管理系统",
-          flow: ["工单创建", "流转", "派发", "处理", "反馈", "评价", "考核"],
-          stack: [
-            "React 18",
-            "Hooks",
-            "React Router 6",
-            "Redux Toolkit",
-            "Ant Design",
-            "Webpack",
-            "GitLab CI",
-          ],
-          summary:
-            "面向**政府部门、区级单位、委办局与街道办**的政务热线平台。\n覆盖**工单全生命周期、办件派发、话务、统计分析与考核评价**。",
-          contributions: [
-            "负责工单创建、流转、派发、处理、反馈、评价到考核的全流程模块交付",
-            "与 Java 后端共同设计工单状态流转接口与权限字段，前端按角色渲染操作项",
-            "封装表格查询、弹窗表单、状态流转、权限、CRUD 等通用业务组件与 Hooks",
-            "从组件拆分、状态粒度与 useSelector 比较方式入手优化 React 渲染性能",
-            "大数据量列表结合 React 18 并发特性优化交互响应",
-            "接入前端异常监控与企业微信告警，缩短问题发现与定位的链路",
-            "以 GitLab CI / GitHub Actions 自动构建部署，配合 ESLint、Prettier 与 Git Hook 统一规范",
-          ],
-        },
-        {
-          name: "武汉市民热线多端移动平台",
-          flow: ["实名授权", "诉求上报", "办件追踪", "评价反馈", "工单处理", "数据查询", "政务资讯"],
-          stack: ["Taro", "React", "Redux Toolkit", "H5", "微信小程序", "JWT", "CDN"],
-          summary:
-            "基于 **Taro** 构建的**市民端多端移动平台**，一套代码覆盖 **H5 与微信小程序**。\n承载**诉求上报、办件追踪、评价反馈与政务资讯**，让市民随时随地办理诉求。",
-          contributions: [
-            "封装统一请求中间层：Token 注入、错误码映射、登录态失效自动重定向与请求重试",
-            "搭建微信授权登录、实名认证与 JWT 权限控制体系",
-            "实现表单离线缓存，弱网或中断时不丢失用户输入",
-            "打通多媒体上传（小程序原生 API + 后端 CDN），兼容多端文件选择与上传差异",
-            "采用 Taro 多端架构，一套代码同时输出 H5 与微信小程序，统一 UI 与交互逻辑",
-            "通过分包策略、资源压缩与按需引入控制小程序主包体积",
-            "覆盖弱网与异常场景：重试、加载态、空状态与超时兜底",
-          ],
-        },
-      ],
     },
     {
       company: "东深智水科技（深圳）股份有限公司",
@@ -217,57 +114,138 @@ export const resume = {
       focus:
         "参与**水利数据平台与年报系统**建设，负责**数据采集、审核上报、可视化**等业务模块与系统集成。",
       highlight: false,
-      projects: [
-        {
-          name: "水利开发后台与年报系统",
-          flow: ["数据采集", "数据监控", "审核上报", "年报统计", "异常预警", "可视化分析"],
-          stack: ["Vue 3", "Pinia", "Vite", "iframe", "postMessage", "Element Plus"],
-          summary:
-            "支撑**水资源数据**的**采集、监控、审核上报、年报统计、异常预警与可视化分析**。",
-          contributions: [
-            "承接数据采集、监控、审核上报、年报统计与异常预警等业务模块的交付",
-            "设计接口兼容层，支撑新旧系统平滑迁移，存量页面不改动即可切换",
-            "以 postMessage 实现 iframe 主子应用通信与登录态同步",
-            "接入 Sentry 错误监控，统一上报与归因前端异常",
-            "实现动态搜索：实时搜索、下拉联想与历史记录（Pinia 持久化）",
-            "解决主页面跳转登录页时的闪屏问题",
-          ],
-        },
-      ],
     },
   ],
-  // 六项亮点按三个关键词分组（2+2+2），顺序被 About 分组与测试依赖：
-  // 体系化 → AI Agent 工作流 / AI Agent 任务部署；端到端 → 全栈闭环 / AI 能力上线；可交付 → FDE 式交付 / 工程质量
-  strengths: [
+  /**
+   * 代表项目：按对目标岗位的价值排序（AI Agent 在前），只收有难度的。
+   * 每个项目三段：pain 痛点（一句话）、challenges 难点（2–3 条）、highlights 亮点（2–4 条，带加粗）。
+   * org 是 experience 里的公司名，个人项目写「个人项目」；link 只给可公开核验的地址，没有就是 null。
+   */
+  projects: [
     {
+      name: "AI + Agent 研发工作流落地",
+      org: "哈啰出行",
+      period: "2025.06 – 至今",
       keyword: "体系化",
-      title: "AI Agent 工作流",
-      desc: "在团队推动 **AI + Agent 研发工作流**：**PRD 分析 → 技术方案 → 任务拆解 → AI Coding → 测试补全 → CR 报告 → 发布复盘**，每一步都有可执行的模板与机制，AI 按团队方式干活，而不是一次性聊天。",
+      summary:
+        "在团队推动 **AI 辅助研发**：把 PRD 到发布复盘串成一条**有模板、有 CR 机制**的链路，让 AI 按团队的方式干活。",
+      pain: "AI 只停留在个人的一次性聊天：各用各的、没有统一流程，做过的经验沉淀不下来，团队也没法复用。",
+      challenges: [
+        "隐性的研发流程要拆成 AI 能照着执行的**模板**，每一步还要有验收方式",
+        "AI 不了解项目：缺**结构索引、依赖与调用链**，生成的代码容易脱离上下文",
+        "多端差异、支付失败、弱网与权限这类场景**靠人工很难测全**，AI 的改动也难把关",
+      ],
+      highlights: [
+        "**七步链路**：PRD 分析 → 技术方案 → 任务拆解 → AI Coding → 测试补全 → CR 报告 → 发布复盘，前三步落成可执行模板",
+        "**补齐上下文**：引入 Superpowers 与 CodeGraph，给 AI 提供结构索引、依赖与调用链",
+        "**测试与 CR 兜底**：AI 生成用例覆盖主流程、异常、边界、多端差异、支付失败、弱网与权限；CR 报告按分支对比，列出变更点、影响范围、风险点与遗漏项",
+        "**团队可复用**：延伸到接口两侧，依据接口文档生成请求层、Mock 与联调用例；模板、规则与验收方式沉淀下来，新人按同一套流程上手",
+      ],
+      stack: [
+        "Claude Code",
+        "Codex",
+        "DeepSeek",
+        "Cursor",
+        "Kiro CLI",
+        "Superpowers",
+        "CodeGraph",
+        "GitLab",
+      ],
+      link: null,
     },
     {
-      keyword: "体系化",
-      title: "AI Agent 任务部署",
-      desc: "**环境**：OpenCode + Orca + Magpie 模型网关\n**能力装填**：68 Skills + 18 子代理 + 6 MCP\n**一键复刻**：bootstrap 支持 dry-run、幂等、备份与卸载\n**验收**：verify / selftest\n**文档**：14 章文档 + 7 天上手计划 + 排错手册\n**结果**：环境一致、行为一致、验收一致",
-    },
-    {
-      keyword: "端到端",
-      title: "全栈闭环",
-      desc: "后端 **Node.js / Hono / Spring Boot**，接口契约、参数校验、限流、**Prisma 数据库**与 **ECS 部署**；前端 **React / Next.js / Taro** 与多端是八年的工程底子，**不当作主岗位**。",
-    },
-    {
-      keyword: "端到端",
-      title: "AI 能力上线",
-      desc: "本站的 AI 问答就是一例：接入 **DeepSeek 流式输出**，以**简历为唯一知识来源**防止编造，只透传最终答案，**无 Key 或上游失败时自动降级**。做的是能上线的 AI 功能。",
-    },
-    {
+      name: "一键复刻的 AI Agent 开发机",
+      org: "个人项目",
+      period: "2026 – 至今",
       keyword: "可交付",
-      title: "FDE 式交付",
-      desc: "贴业务现场拆问题，把需求翻译成**可部署的方案**：**环境、账号、流程**一起落地，做**上手培训、验收与复盘**，交付后跟到真正用起来。",
+      summary:
+        "把 Agent 运行时、规则、Skills、子代理、MCP 与模型网关装成**一套 AI 开发环境**，新机器**一条命令**就能开工。",
+      pain: "换一台电脑、换一个 Agent，就要把规则、Skills 和 MCP 重配一遍；每个人装的不一样，Agent 的行为和产出也不一样。",
+      challenges: [
+        "安装脚本要敢在真机上反复跑：**能预演、能重复执行、改坏了能回退**",
+        "多个 Agent 要共用**同一份规则与 Skills**，不能各写一份、各自漂移",
+        "「装好了、行为也对」要能**自动验收**，不能靠肉眼看",
+      ],
+      highlights: [
+        "**一键复刻**：OpenCode V2 + Orca + Magpie 模型网关 + **68 Skills + 18 子代理 + 6 MCP**；bootstrap 支持 **dry-run、幂等、备份与卸载**",
+        "**一份规则多 Agent 共享**：统一 AGENTS.md 约束 Agent 行为、Skills 沉淀可复用能力，各 Agent 软链到同一份源；Orca 用 worktree 隔离并行任务",
+        "**验收自动化**：verify 做四层健康检查，selftest 跑正例与反例，在临时 HOME 里端到端验收安装、幂等与卸载，CI 跑 shellcheck 与 selftest",
+        "**交给别人也能用**：配套分章指南、上手计划与排错手册，做到环境一致、行为一致、验收一致",
+      ],
+      stack: [
+        "OpenCode V2",
+        "Orca",
+        "Magpie",
+        "MCP",
+        "Agent Skills",
+        "AGENTS.md",
+        "Bash",
+        "GitHub Actions",
+      ],
+      link: "https://github.com/webxiongda/ai-workstation",
     },
     {
-      keyword: "可交付",
-      title: "工程质量",
-      desc: "**测试即验收**、**CI/CD**、**ESLint 与 Git Hook 规范**、**Server-Timing 可观测**与 **ECS 部署运维**：先有验证，再说完成。",
+      name: "小哈换电 C 端多端合一业务",
+      org: "哈啰出行",
+      period: "2025.06 – 至今",
+      keyword: "端到端",
+      summary:
+        "扫码换电、下单支付、套餐权益、站点与订单等核心链路，**一套代码**跑在**微信小程序、支付宝小程序、mPaaS 小程序、H5 与鸿蒙 App 五端**。",
+      pain: "同一套业务要同时上五端：分开写就是五份代码、五份维护，五端的行为还容易不一致。",
+      challenges: [
+        "五端在 **API 能力、支付、路由、导航栏、TabBar、授权与生命周期**上各不相同，鸿蒙容器的返回行为也有差异",
+        "支付链路每端都不同：**调起、回调、状态查询与异常兜底**都要覆盖到",
+        "支付回调、订单状态流转与错误码要和后端**口径一致**，否则联调反复返工",
+      ],
+      highlights: [
+        "**统一多端适配层**：端差异收敛在底层，**业务代码只写一次**；支付、登录、授权、埋点、端能力判断沉淀为通用 Hooks 与组件",
+        "**支付统一封装**：微信、支付宝、App 内与 H5 支付走同一套调起、回调、状态查询与兜底流程",
+        "**契约先行**：与后端对齐回调、状态流转与错误码，前后端**共用状态枚举**，减少联调返工",
+        "**线上稳定**：分包、懒加载、接口合并、缓存与骨架屏优化性能；日志、埋点与异常监控定位问题，补齐兜底、重试与降级",
+      ],
+      stack: [
+        "React 18",
+        "TypeScript",
+        "Taro",
+        "Redux Toolkit",
+        "微信小程序",
+        "支付宝小程序",
+        "mPaaS 小程序",
+        "H5",
+        "鸿蒙 App",
+      ],
+      link: null,
+    },
+    {
+      name: "武汉市民热线平台（后台管理 + 市民端）",
+      org: "吉奥时空股份有限公司",
+      period: "2022.07 – 2025.06",
+      keyword: "端到端",
+      summary:
+        "面向**政府部门、区级单位、委办局与街道办**的政务热线：后台覆盖**工单全生命周期、派发、话务、统计与考核**；市民端基于 Taro，一套代码输出 **H5 与微信小程序**。",
+      pain: "一张工单要经过创建、流转、派发、处理、反馈、评价到考核，跨多级单位、多种角色；市民端要让人随时随地提交和跟进诉求。",
+      challenges: [
+        "多级单位、多角色的**权限模型与工单状态流转**，前后端要同一套口径",
+        "**大数据量列表**下的渲染与交互响应",
+        "市民端在**弱网或中断**时不能丢输入，H5 与小程序的**文件选择与上传**也各不相同",
+      ],
+      highlights: [
+        "**状态与权限共建**：与 Java 后端共同设计工单状态流转接口与权限字段，前端按角色渲染操作项",
+        "**大列表提速**：从组件拆分、状态粒度与 useSelector 比较方式入手，结合 React 18 并发特性保持交互流畅",
+        "**弱网不丢数据**：表单离线缓存；统一请求层负责 Token 注入、错误码映射、登录态失效重定向与重试",
+        "**问题早发现**：前端异常监控接入企业微信告警；GitLab CI 自动构建部署",
+      ],
+      stack: [
+        "React 18",
+        "Redux Toolkit",
+        "Ant Design",
+        "Taro",
+        "H5",
+        "微信小程序",
+        "JWT",
+        "GitLab CI",
+      ],
+      link: null,
     },
   ],
 } as const;
@@ -286,5 +264,4 @@ type Widen<T> = T extends string
 
 export type Resume = Widen<typeof resume>;
 export type Experience = Resume["experience"][number];
-export type Project = Experience["projects"][number];
-export type Strength = Resume["strengths"][number];
+export type Project = Resume["projects"][number];

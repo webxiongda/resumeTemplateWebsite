@@ -346,9 +346,6 @@ html[lang="en"] .section-title {
   padding-block: 36px;
   border-bottom: 1px solid var(--rule);
 }
-.ledger-row--tight {
-  padding-block: 24px;
-}
 /* 末行不画底线：下一区块顶部已有分隔线，否则两条线叠在一起（手机上间距小，尤其明显） */
 .ledger > :last-child {
   border-bottom: 0;
@@ -357,9 +354,6 @@ html[lang="en"] .section-title {
   .ledger-row {
     grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
     padding-block: 48px;
-  }
-  .ledger-row--tight {
-    padding-block: 28px;
   }
 }
 .ledger-aside {
@@ -375,7 +369,7 @@ html[lang="en"] .section-title {
   font-weight: 500;
   color: var(--ink-strong);
 }
-/* 作品行 hover：标题轻微右移，下方朱砂细线自左展开。
+/* 项目行 hover：标题轻微右移，下方朱砂细线自左展开。
    伪元素绝对定位不占文档流，hover 前后无布局跳动；仅指针设备生效 */
 @media (hover: hover) {
   .ledger-row .item-title {
@@ -408,11 +402,6 @@ html[lang="en"] .section-title {
     transition: none;
   }
 }
-.item-sub {
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
 .item-body {
   font-size: 1.0625rem;
   line-height: 1.85;
@@ -427,7 +416,7 @@ html[lang="en"] .section-title {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-/* 小号状态：现任 / 主线 */
+/* 小号标记：项目印证的关键词（圆点 + 词） */
 .status-mark {
   display: inline-flex;
   align-items: center;
@@ -740,6 +729,16 @@ html[lang="en"] .colophon-row {
 .colophon-row dd {
   color: var(--ink);
 }
+/* 名片里的履历：公司一行，职位与时间一行小字 */
+.career-list {
+  display: grid;
+  gap: 10px;
+}
+.career-meta {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
 
 /* 首屏入场：纯 CSS，不依赖 JS 水合 */
 @keyframes rise {
@@ -788,119 +787,27 @@ html[lang="en"] .colophon-row {
 /* ============================================================
    内容组件
    ============================================================ */
-/* 关于区速览：一行一条，行首短横线，重点词由 <strong> 加粗 */
-.about-points {
-  display: grid;
-  gap: 12px;
-  max-width: 44em;
-}
-.about-points > li {
-  position: relative;
-  padding-left: 1.5em;
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
-  line-height: 1.85;
-  color: var(--ink);
-}
-.about-points > li::before {
-  content: "";
-  position: absolute;
-  left: 0.15em;
-  top: 0.9em;
-  width: 0.6em;
-  height: 1px;
-  background: var(--ink-faint);
-}
-
-/* 项目概述逐行列举；字号继承 .item-body */
-.point-list {
-  display: grid;
-  gap: 8px;
-  max-width: 42em;
-}
-.point-list > li {
-  position: relative;
-  padding-left: 1.35em;
-}
-.point-list > li::before {
-  content: "";
-  position: absolute;
-  left: 0.1em;
-  top: 0.85em;
-  width: 0.5em;
-  height: 1px;
-  background: var(--ink-faint);
-}
-
-.keyword-groups {
-  display: flex;
-  flex-direction: column;
-}
-.keyword-group {
-  display: grid;
-  gap: 20px 56px;
-  padding-block: 32px 40px;
-  border-top: 1px solid var(--rule);
-}
-@media (min-width: 1024px) {
-  .keyword-group {
-    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
-  }
-}
-.keyword-group-word {
-  margin-top: 10px;
-  font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
-  line-height: 1.3;
-  letter-spacing: 0.06em;
-  color: var(--ink-strong);
-}
-html[lang="en"] .keyword-group-word {
-  letter-spacing: 0;
-}
-.keyword-group-thesis {
-  margin-top: 10px;
-  font-size: 14.5px;
-  line-height: 1.8;
-  color: var(--ink-soft);
-}
-.keyword-group-points {
-  display: grid;
-  gap: 26px 40px;
-}
-@media (min-width: 768px) {
-  .keyword-group-points {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.keyword-point-title {
-  font-size: 1.125rem;
-  line-height: 1.45;
-  color: var(--ink-strong);
-}
-.keyword-point-desc {
-  margin-top: 10px;
-  font-size: 15.5px;
-  line-height: 1.85;
-  color: var(--ink-soft);
-  white-space: pre-line;
-}
-
 /* 分隔号列表：每项前都放一个定宽分隔号，整行左移一个分隔号宽度再裁掉左侧，
-   这样折行后新一行不会以「·」「/」「→」开头 */
+   这样折行后新一行不会以「·」「/」开头。分隔号绝对定位在每项左侧的留白里：
+   某一项自己折成两行时，第二行与首行文字对齐，不会落进被裁掉的区域（曾把 "and" 裁成 "d"） */
 .sep-list,
-.flow,
-.stack-line,
-.skill-list {
+.stack-line {
   display: flex;
   flex-wrap: wrap;
   margin-left: calc(-1 * var(--sep-w));
   clip-path: inset(0 0 0 var(--sep-w));
 }
+.sep-list > *,
+.stack-line > li {
+  position: relative;
+  padding-left: var(--sep-w);
+}
 .sep-list > *::before,
-.flow > li::before,
-.stack-line > li::before,
-.skill-list > li::before {
+.stack-line > li::before {
   content: var(--sep);
-  display: inline-block;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: var(--sep-w);
   text-align: center;
   color: var(--sep-color);
@@ -916,18 +823,7 @@ html[lang="en"] .keyword-group-word {
   --sep-color: var(--ink-faint);
 }
 
-/* 业务链路：A → B → C */
-.flow {
-  --sep: "→";
-  --sep-w: 1.9em;
-  --sep-color: color-mix(in srgb, var(--ink-faint) 70%, transparent);
-  row-gap: 2px;
-  font-size: 14px;
-  line-height: 1.8;
-  color: var(--ink-faint);
-}
-
-/* 技术栈 / 技能：用分隔号排成一行文字，而不是一排徽章 */
+/* 技术栈：用分隔号排成一行文字，而不是一排徽章 */
 .stack-line {
   --sep: "/";
   --sep-w: 1.7em;
@@ -939,17 +835,8 @@ html[lang="en"] .keyword-group-word {
   letter-spacing: 0;
   color: var(--ink-faint);
 }
-.skill-list {
-  --sep: "·";
-  --sep-w: 1.5em;
-  --sep-color: var(--ink-faint);
-  row-gap: 4px;
-  font-size: 1.0625rem;
-  line-height: 1.8;
-  color: var(--ink);
-}
 
-/* 贡献清单：短横线起头 */
+/* 难点 / 亮点清单：短横线起头 */
 .ink-list {
   display: grid;
   gap: 10px;
@@ -971,163 +858,54 @@ html[lang="en"] .keyword-group-word {
   background: var(--ink-faint);
 }
 
-/* 原生 details 折叠；支持 ::details-content 的浏览器有高度过渡，其余直接展开 */
-.fold {
-  border-top: 1px solid var(--rule);
-  interpolate-size: allow-keywords;
-}
-.fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 14px;
-  list-style: none;
-  cursor: pointer;
-  font-size: 15px;
-  color: var(--ink-soft);
-  transition: color 0.15s;
-}
-.fold > summary::-webkit-details-marker {
-  display: none;
-}
-.fold > summary:hover {
-  color: var(--ink-strong);
-}
-.fold-icon {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-}
-.fold-icon::before,
-.fold-icon::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1px;
-  background: currentColor;
-  transition: transform 0.3s var(--ease-out);
-}
-.fold-icon::after {
-  transform: rotate(90deg);
-}
-.fold[open] .fold-icon::after {
-  transform: rotate(0deg);
-}
-.fold::details-content {
-  block-size: 0;
-  overflow: clip;
-  transition: block-size 0.4s var(--ease-out),
-    content-visibility 0.4s allow-discrete;
-}
-.fold[open]::details-content {
-  block-size: auto;
-}
-
-/* 纸面卡片：问答区用 */
-.paper-card {
-  background: var(--paper-raised);
-  border: 1px solid var(--rule);
-  border-radius: 20px;
-}
-
-/* 输入框：问答区的提问框 */
-.field {
-  width: 100%;
-  padding: 12px 16px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 12px;
-  background: var(--paper-raised);
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--ink-strong);
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.field::placeholder {
-  color: color-mix(in srgb, var(--ink-faint) 85%, transparent);
-}
-.field:focus {
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
-}
-
-/* 问答：访谈体「问 / 答」 */
-.qa-row {
+/* 项目三段：痛点 / 难点 / 亮点。dt / dd 直接作为网格项：手机上标签在上，
+   640px 以上标签在左（列宽取最长标签），按首行基线对齐；亮点标签用朱砂色 */
+.case {
   display: grid;
-  grid-template-columns: 2.2em minmax(0, 1fr);
-  gap: 12px;
-  padding-block: 16px;
-}
-.qa-row + .qa-row {
+  gap: 6px 24px;
+  align-items: baseline;
+  padding-top: 22px;
   border-top: 1px solid var(--rule);
+  max-width: 44em;
 }
-.qa-mark {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.85;
+.case > dd + dt {
+  margin-top: 14px;
 }
-.qa-mark--q {
-  color: var(--brand);
+@media (min-width: 640px) {
+  .case {
+    grid-template-columns: max-content minmax(0, 1fr);
+    row-gap: 18px;
+  }
+  .case > dd + dt {
+    margin-top: 0;
+  }
 }
-.qa-mark--a {
+.case-label {
+  font-size: 13.5px;
+  line-height: 1.8;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+html[lang="en"] .case-label {
+  letter-spacing: 0.02em;
+}
+.case-label--accent {
   color: var(--seal);
 }
-.qa-text {
-  font-size: 16.5px;
-  line-height: 1.85;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.qa-text--q {
-  color: var(--ink-strong);
-}
-.qa-text--a {
+.case-text {
+  font-size: 16px;
+  line-height: 1.8;
   color: var(--ink);
 }
-.qa-suggest {
-  /* 上下各留 7px，点按区域约 41px 高，手指点得准 */
-  display: inline-block;
-  padding-block: 7px;
-  text-align: left;
-  font-size: 16px;
+/* 个人项目的公开仓库：标签 + 链接，窄屏时链接整体换行 */
+.project-link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 14.5px;
   line-height: 1.7;
-  color: var(--brand);
-  transition: color 0.15s;
-}
-.qa-suggest:hover {
-  color: var(--brand-hover);
-  text-decoration: underline;
-  text-underline-offset: 0.28em;
-  text-decoration-thickness: 1px;
-}
-
-@keyframes ink-blink {
-  0%,
-  100% {
-    opacity: 0.25;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.typing-dot {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  margin-right: 5px;
-  border-radius: 50%;
-  background: var(--ink-faint);
-  animation: ink-blink 1.2s ease-in-out infinite;
-}
-.typing-dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.typing-dot:nth-child(3) {
-  animation-delay: 0.4s;
+  overflow-wrap: anywhere;
 }
 
 /* 联系：邮箱与电话两项，大号衬线链接 */

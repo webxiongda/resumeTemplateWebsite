@@ -212,25 +212,38 @@ const post = (base, path, body, headers = {}) =>
   });
 
 describe("页面与元信息", () => {
-  test("首页 SSR 输出全部区块、结构化数据与语言标记", async () => {
+  test("首页 SSR 只输出首屏 / 项目 / 联系三块，每个项目都有痛点 / 难点 / 亮点", async () => {
     const res = await fetch(`${live.base}/`);
     assert.equal(res.status, 200);
     const html = await res.text();
 
-    for (const id of ["hero", "about", "timeline", "projects", "skills", "ask", "contact"]) {
+    for (const id of ["hero", "projects", "contact"]) {
       assert.match(html, new RegExp(`id="${id}"`), `缺少区块 #${id}`);
     }
 
     // 内容唯一数据源：项目名来自 content/resume.ts
-    for (const name of [
-      "小哈换电 C 端多端合一业务",
+    const projectNames = [
       "AI + Agent 研发工作流落地",
-      "武汉市民热线后台管理系统",
-      "武汉市民热线多端移动平台",
-      "水利开发后台与年报系统",
-    ]) {
+      "一键复刻的 AI Agent 开发机",
+      "小哈换电 C 端多端合一业务",
+      "武汉市民热线平台（后台管理 + 市民端）",
+    ];
+    for (const name of projectNames) {
       assert.ok(html.includes(name), `首页未渲染项目：${name}`);
     }
+    for (const label of ["痛点", "难点", "亮点"]) {
+      const count = html.split(`>${label}</dt>`).length - 1;
+      assert.equal(count, projectNames.length, `「${label}」应在每个项目各出现一次，实际 ${count} 次`);
+    }
+    // 个人项目附公开仓库，访客可直接核验
+    assert.match(html, /href="https:\/\/github\.com\/webxiongda\/ai-workstation"/);
+    // 首屏名片列出全部三段经历（履历区块删去后，经历只在这里出现）
+    for (const company of ["哈啰出行", "吉奥时空股份有限公司", "东深智水科技（深圳）股份有限公司"]) {
+      assert.ok(html.includes(company), `首屏名片缺少经历：${company}`);
+    }
+    // 加粗标记必须全部渲染成 <strong>，页面上不能残留裸 **（回归：句尾加粗曾漏渲染）
+    const visible = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
+    assert.ok(!visible.includes("**"), "页面残留未渲染的 ** 加粗标记");
 
     assert.match(html, /<html lang="zh-CN"/);
     assert.match(html, /application\/ld\+json/);
@@ -598,10 +611,20 @@ describe("AI 问答 /api/chat", () => {
 describe("可选能力的降级", () => {
   test("已移除的区块与经历不再出现在首页", async () => {
     const html = await (await fetch(`${live.base}/`)).text();
-    for (const id of ["stack", "panel", "playground"]) {
+    // 2026-12-22 精简：关于 / 履历 / 能力 / 问答四块移出页面（/api/chat 接口保留）
+    for (const id of ["stack", "panel", "playground", "about", "timeline", "skills", "ask"]) {
       assert.doesNotMatch(html, new RegExp(`id="${id}"`), `不应再有区块 #${id}`);
+      assert.doesNotMatch(html, new RegExp(`href="#${id}"`), `不应再有指向 #${id} 的链接`);
     }
-    for (const text of ["白熊数字科技", "reqflow", "同一个请求，前后端各做了什么", "留下一句话"]) {
+    for (const text of [
+      "白熊数字科技",
+      "reqflow",
+      "同一个请求，前后端各做了什么",
+      "留下一句话",
+      "关于我，可以直接问",
+      "常用的技术与工具",
+      "水利开发后台与年报系统",
+    ]) {
       assert.ok(!html.includes(text), `首页不应再出现：${text}`);
     }
   });

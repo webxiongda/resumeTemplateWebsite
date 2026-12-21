@@ -214,29 +214,26 @@ public class ChatService {
         });
         sb.append('\n');
 
-        sb.append("【工作经历与项目】\n");
+        sb.append("【工作经历】\n");
         for (JsonNode exp : root.path("experience")) {
             sb.append("- ").append(exp.path("company").asText(""))
               .append("｜").append(exp.path("role").asText(""))
               .append("｜").append(exp.path("period").asText(""))
               .append("｜方向：").append(exp.path("focus").asText("")).append('\n');
-            for (JsonNode project : exp.path("projects")) {
-                List<String> stack = new ArrayList<>();
-                project.path("stack").forEach(node -> stack.add(node.asText()));
-                List<String> contributions = new ArrayList<>();
-                project.path("contributions").forEach(node -> contributions.add(node.asText()));
-                sb.append("    · ").append(project.path("name").asText(""))
-                  .append("（").append(String.join("、", stack)).append("）：")
-                  .append(project.path("summary").asText(""))
-                  .append(" 主要工作：").append(String.join("；", contributions)).append('\n');
-            }
         }
         sb.append('\n');
 
-        sb.append("【核心亮点】\n");
-        for (JsonNode strength : root.path("strengths")) {
-            sb.append("- ").append(strength.path("title").asText(""))
-              .append("：").append(strength.path("desc").asText("")).append('\n');
+        // 项目按「痛点 / 难点 / 亮点」三段展开，与 Next.js 版 lib/ai-context.ts 的口径一致
+        sb.append("【代表项目（痛点 / 难点 / 亮点）】\n");
+        for (JsonNode project : root.path("projects")) {
+            sb.append("- ").append(project.path("name").asText(""))
+              .append("（").append(project.path("org").asText(""))
+              .append("｜").append(project.path("period").asText(""))
+              .append("｜技术栈：").append(joinText(project.path("stack"), "、")).append("）：")
+              .append(project.path("summary").asText("")).append('\n')
+              .append("    痛点：").append(project.path("pain").asText("")).append('\n')
+              .append("    难点：").append(joinText(project.path("challenges"), "；")).append('\n')
+              .append("    亮点：").append(joinText(project.path("highlights"), "；")).append('\n');
         }
 
         sb.append("""
@@ -248,6 +245,13 @@ public class ChatService {
                 4. 以第三人称或客观口吻介绍，语气自信但不浮夸。
                 """);
         return sb.toString();
+    }
+
+    /** 把 JSON 字符串数组拼成一段文本；字段缺失时返回空串。 */
+    private static String joinText(JsonNode array, String separator) {
+        List<String> items = new ArrayList<>();
+        array.forEach(node -> items.add(node.asText()));
+        return String.join(separator, items);
     }
 
     /** 读取并缓存 resume.json；缺失或解析失败时返回 null（调用方走兜底提示词）。 */
@@ -300,13 +304,11 @@ public class ChatService {
             JsonNode root = loadResume();
             if (root != null) {
                 StringBuilder sb = new StringBuilder("他的代表项目包括：\n");
-                for (JsonNode exp : root.path("experience")) {
-                    for (JsonNode project : exp.path("projects")) {
-                        sb.append("- ").append(project.path("name").asText(""))
-                          .append("（").append(exp.path("company").asText("")).append("）\n");
-                    }
+                for (JsonNode project : root.path("projects")) {
+                    sb.append("- ").append(project.path("name").asText(""))
+                      .append("（").append(project.path("org").asText("")).append("）\n");
                 }
-                return sb.append("\n详细内容可以看页面上的「作品」板块。").toString();
+                return sb.append("\n每个项目的痛点、难点与亮点可以看页面上的「项目」板块。").toString();
             }
         }
         return "当前为演示模式（未配置 AI 服务）。你可以点击上方示例问题查看预设回答，或直接通过页面底部的方式联系熊阔彪本人。";

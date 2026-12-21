@@ -36,6 +36,10 @@ class ChatServiceResumeTest {
         assertTrue(prompt.contains("小哈换电"), "应包含真实项目");
         assertTrue(prompt.contains("鸿蒙"), "应包含真实技术栈");
         assertTrue(prompt.contains("8 年+"), "应包含真实经验年限");
+        assertTrue(prompt.contains("痛点：") && prompt.contains("难点：") && prompt.contains("亮点："),
+                "项目应按痛点 / 难点 / 亮点三段展开");
+        assertTrue(prompt.contains("一键复刻的 AI Agent 开发机"), "应包含顶层 projects 里的项目");
+        assertFalse(prompt.contains("【核心亮点】"), "六项亮点已并入项目，不应再单列");
 
         // 旧的虚构内容必须彻底消失
         assertFalse(prompt.contains("5+ years"), "不应保留虚构年限");
@@ -50,9 +54,10 @@ class ChatServiceResumeTest {
         assertFalse(harmony.contains("AWS"));
 
         String projects = invoke("demoAnswerFor", "他做过哪些项目？");
-        assertTrue(projects.contains("小哈换电 C 端多端合一业务"), projects);
-        assertTrue(projects.contains("水利开发后台与年报系统"), projects);
-        assertTrue(projects.contains("武汉市民热线多端移动平台"), projects);
+        assertTrue(projects.contains("小哈换电 C 端多端合一业务（哈啰出行）"), projects);
+        assertTrue(projects.contains("一键复刻的 AI Agent 开发机（个人项目）"), projects);
+        assertTrue(projects.contains("武汉市民热线平台（后台管理 + 市民端）（吉奥时空股份有限公司）"), projects);
+        assertFalse(projects.contains("水利开发后台与年报系统"), "水利项目已不再单列");
         assertFalse(projects.contains("实时协作白板"), "不应出现虚构项目");
         assertFalse(projects.contains("白熊数字科技"), "已移除的独立开发经历不应出现");
 

@@ -1,23 +1,15 @@
-import { About } from "@/components/sections/About";
-import { Chat } from "@/components/sections/Chat";
 import { Contact } from "@/components/sections/Contact";
 import { Hero } from "@/components/sections/Hero";
 import { Projects } from "@/components/sections/Projects";
 import { SiteFooter } from "@/components/sections/SiteFooter";
-import { Skills } from "@/components/sections/Skills";
-import { Timeline } from "@/components/sections/Timeline";
 
-// 阅读顺序：首屏 → 关于 → 履历 → 作品 → 能力 → 问答 → 联系
+// 阅读顺序：首屏（姓名、三个关键词、履历名片）→ 项目（痛点 / 难点 / 亮点）→ 联系
 export default function Home() {
   return (
     <>
       <main>
         <Hero />
-        <About />
-        <Timeline />
         <Projects />
-        <Skills />
-        <Chat />
         <Contact />
       </main>
       <SiteFooter />

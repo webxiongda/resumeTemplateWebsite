@@ -14,25 +14,25 @@ export function Hero() {
   const { resume, t } = useLanguage();
   const { name, titles, tagline, location, yearsOfExperience, education, email } =
     resume.profile;
-  const keywords = resume.profile.keywords;
-  const current = resume.experience[0]!;
+  const { keywords } = resume.profile;
+  const { experience } = resume;
   // 英文名「Xiong Kuobiao」拆成「Xiong 」+「Kuobiao」；中文名没有空格，整体作为末词
   const cut = name.lastIndexOf(" ") + 1;
   const nameHead = name.slice(0, cut);
   const nameTail = name.slice(cut);
 
-  // 右侧「履历名片」：全部取自简历数据，不在组件里另写事实
+  // 右侧「履历名片」：全部取自简历数据，不在组件里另写事实。履历区块删去后，三段经历只在这里列出
   const facts: { label: string; value: readonly string[] }[] = [
-    { label: t("现任", "Now"), value: [current.company, current.role] },
     { label: t("经验", "Experience"), value: [yearsOfExperience] },
-    { label: t("擅长", "Strengths"), value: (titles[2] ?? "").split(" · ") },
     { label: t("学历", "Education"), value: education.split(" · ").slice(0, 3) },
     { label: t("城市", "Based in"), value: [location] },
   ];
 
   return (
     <section id="hero" className="page-wrap hero">
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,320px)] lg:items-end lg:gap-20">
+      {/* 名片栏 344px：最长的公司名「东深智水科技（深圳）股份有限公司」能排在一行；
+          栏间距 56px，左栏宽度与改版前（320px + 80px）保持一致，关键词释义不会被挤到两行 */}
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,344px)] lg:items-end">
         <div>
           <p className="rise section-index" style={delay(DELAY.eyebrow)}>
             <span>{t("个人履历", "Curriculum Vitae")}</span>
@@ -83,7 +83,7 @@ export function Hero() {
             {tagline}
           </p>
 
-          {/* 三个关键词：首屏亮出，01 关于逐词展开，页脚回扣主题 */}
+          {/* 三个关键词：首屏亮出，项目区逐个标出印证的词，页脚回扣主题 */}
           <div className="rise keyword-block mt-9" style={delay(DELAY.keywords)}>
             <p className="keyword-block-label">{t("三个关键词", "In three words")}</p>
             <ul className="keyword-strip">
@@ -105,13 +105,30 @@ export function Hero() {
             <a href="#contact" className="btn btn-primary">
               {t("联系我", "Contact me")}
             </a>
-            <a href="#timeline" className="btn btn-ghost">
-              {t("阅读履历", "Read my career")}
+            <a href="#projects" className="btn btn-ghost">
+              {t("看项目", "View projects")}
             </a>
           </div>
         </div>
 
         <dl className="rise colophon" style={delay(DELAY.facts)}>
+          <div className="colophon-row">
+            <dt>{t("履历", "Career")}</dt>
+            <dd>
+              <ol className="career-list">
+                {experience.map((e) => (
+                  <li key={e.company}>
+                    <p>{e.company}</p>
+                    {/* 分隔号列表：放不下时时间段整体换行，行首的「·」被裁掉 */}
+                    <p className="career-meta sep-list">
+                      <span>{e.role}</span>
+                      <span className="tabular whitespace-nowrap">{e.period}</span>
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </dd>
+          </div>
           {facts.map((f) => (
             <div key={f.label} className="colophon-row">
               <dt>{f.label}</dt>

@@ -46,3 +46,22 @@
 - [x] 体验优化：`lib/ai-context.ts` 增加纯文本输出约束；`Chat.tsx` 新增 `RichText` 把 `**加粗**` 安全渲染为真实 `<strong>`（纯 React 节点，不注入 HTML）
 - [x] 验证：`npm run verify`（100 单测全过）、`npm run build` 成功；浏览器两轮提问均无裸星号
 - 备注：本轮模型按约束输出纯文本，加粗渲染分支未被实际触发，作为防御性代码保留
+
+## 简历聚焦版（2026-12-22）
+
+目标：页面只留「首屏 → 项目 → 联系」三块。每个项目按**痛点 / 难点 / 亮点**三段写，只保留有难度的项目；首屏的三个关键词（体系化 / 端到端 / 可交付）保留，每个项目标出它印证的关键词。问答区从页面移除，联系区保留。
+
+留存点：`backup/pre-focus-20261222`（指向改动前 HEAD `929f926`）。回滚：`git checkout backup/pre-focus-20261222 -- <文件>`。
+
+- [x] **1. 先改测试（红）**：content / projects / ai-context / 页面契约 / e2e 改成新结构，对旧数据跑应失败。
+  验证：对旧数据跑 72 个用例，14 个按预期失败（新字段缺失、旧区块仍在），58 个未改动用例照常通过。
+- [x] **2. 数据重组**：`experience` 只留公司、职位、时间与方向；新增顶层 `projects`（org / period / keyword / summary / pain / challenges / highlights / stack / link）；删 `summaryPoints`、`strengths`。项目收敛为 4 个：AI + Agent 研发工作流、AI Agent 开发机（个人项目，附公开仓库）、小哈换电多端合一、武汉市民热线（后台 + 市民端合并）；水利项目不再单列，公司保留在履历里。
+  验证：单测 70/70；形状检查的反例（7 条亮点、未知公司、未知关键词、缺痛点、http 链接）全部检出。
+- [x] **3. 页面**：删 About / Timeline / Skills / Chat 区块与 AgentTrace；Projects 改为三段式；Hero 名片改为「履历」三段经历；导航、终端 goto、页脚文案同步。
+  验证：SSR 只有 hero / projects / contact；痛点 / 难点 / 亮点各 4 处；`npm run build` 成功（仅既有 prisma 追踪警告）。
+  实测中发现并修复两处：句尾加粗 `**…**` 被旧的流式兜底误删成裸星号（抽出 `lib/rich-text.ts` 并加回归用例）；分隔号列表里单项折行时首字母被裁（英文学历显示成 "d Technology"，分隔号改为绝对定位）。
+- [x] **4. 下游同步**：AI 提示词（TS 与 Java）改读 projects；`resume.json` 重新导出；README 更新区块与接口说明。
+  验证：`npm run verify` 110/110（含真实构建 + 双实例 e2e）；`mvn test`（JDK 21）7/7。
+- [x] **5. 浏览器实测**：桌面 / 平板 / 手机三档视口，浅色 / 深色，中 / 英切换，导航锚点，控制台无报错。
+  验证：ego-browser（Profile 1 独立窗口）1440 / 768 / 390 三档无横向溢出、无文字被裁、控制台 0 报错；导航连点 3 次停在项目区；「联系我」与终端 `goto contact` 把邮箱带进视口；`goto about` 提示未知区块；截图存 `.research/focus-*.png`。
+- [x] **6. 提交推送**：只暂存本次文件，推送后比对 `git ls-remote` 与 `git rev-parse HEAD`。

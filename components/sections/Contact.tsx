@@ -15,18 +15,18 @@ function formatPhone(phone: string) {
  */
 export function Contact() {
   const { resume, t } = useLanguage();
-  const { email, phone } = resume.profile;
+  const { email, phone, objective, location } = resume.profile;
   const subject = encodeURIComponent(t("你好，来自你的个人履历站", "Hello from your website"));
 
   return (
     <section id="contact" className="page-wrap section">
       <SectionHeader
-        index="06"
+        index="02"
         label={t("联系", "Contact")}
-        title={t("期待与你聊聊", "Let's talk")}
+        title={t("合适的话，直接联系我", "If it's a fit, get in touch")}
         lede={t(
-          "工作机会、项目合作或技术交流，欢迎直接发邮件或打电话。",
-          "For job opportunities, collaborations, or a technical conversation, email or call me directly.",
+          `求职方向：${objective}，人在${location}。发邮件或直接打电话都可以。`,
+          `Looking for ${objective} roles, based in ${location}. Email or call, whichever is easier.`,
         )}
       />
 
