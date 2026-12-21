@@ -7,6 +7,7 @@ export type Theme = "dark" | "light";
 const THEME_KEY = "theme";
 const MUSIC_ENABLED_KEY = "site-music-enabled";
 const MUSIC_VOLUME_KEY = "site-music-volume";
+const DEFAULT_MUSIC_VOLUME = 0.4;
 
 /**
  * 全站 UI 状态（zustand）。
@@ -31,19 +32,20 @@ type UiState = {
 function readStoredVolume() {
   try {
     const stored = localStorage.getItem(MUSIC_VOLUME_KEY);
-    if (stored === null) return 0.6;
+    if (stored === null) return DEFAULT_MUSIC_VOLUME;
     const raw = Number(stored);
-    return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : 0.6;
+    return Number.isFinite(raw) && raw >= 0 && raw <= 1 ? raw : DEFAULT_MUSIC_VOLUME;
   } catch {
-    return 0.6;
+    return DEFAULT_MUSIC_VOLUME;
   }
 }
 
 export const useUiStore = create<UiState>((set, get) => ({
   theme: "light",
   hydrated: false,
-  musicPlaying: false,
-  musicVolume: 0.6,
+  // 默认开启背景音乐；只有访客明确暂停过（本地存 "0"）才保持关闭
+  musicPlaying: true,
+  musicVolume: DEFAULT_MUSIC_VOLUME,
   paletteOpen: false,
 
   hydrate: () => {
@@ -51,9 +53,9 @@ export const useUiStore = create<UiState>((set, get) => ({
       document.documentElement.getAttribute("data-theme") === "dark"
         ? "dark"
         : "light";
-    let playing = false;
+    let playing = true;
     try {
-      playing = localStorage.getItem(MUSIC_ENABLED_KEY) === "1";
+      playing = localStorage.getItem(MUSIC_ENABLED_KEY) !== "0";
     } catch {}
     set({
       theme,
@@ -78,8 +80,7 @@ export const useUiStore = create<UiState>((set, get) => ({
 
   setMusicPlaying: (playing) => {
     try {
-      if (playing) localStorage.setItem(MUSIC_ENABLED_KEY, "1");
-      else localStorage.removeItem(MUSIC_ENABLED_KEY);
+      localStorage.setItem(MUSIC_ENABLED_KEY, playing ? "1" : "0");
     } catch {}
     set({ musicPlaying: playing });
   },

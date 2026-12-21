@@ -30,7 +30,7 @@
 - **性能**：动画只用 transform/opacity；汉字字体不 preload，按页面实际用到的字形切片加载；OG 图用随仓库提交的字形子集（`assets/noto-serif-sc-og.ttf`，重新生成命令见 `app/opengraph-image.tsx`）。
 - **写接口防护**：内存限流（`lib/ratelimit.ts`）+ zod 入参校验（`lib/validation.ts`）+ 统一错误响应。
 - **后端可观测**：API 统一写 `Server-Timing`（`lib/server-timing.ts`，desc 只保留 ASCII 防止 Headers 抛错）；问答区的执行记录直接读取 `/api/chat` 的这个响应头；只读体检接口 `GET /api/stack` 汇总限流 / 数据库 / AI 上下文三段耗时。
-- **背景音乐**：`public/audio/bach-goldberg-aria.mp3`，巴赫《哥德堡变奏曲》BWV 988 咏叹调，Kimiko Ishizaka 演奏（[Open Goldberg Variations](https://opengoldbergvariations.org)，演奏录音以 CC0 1.0 释出，作品本身属公有领域），取自 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Goldberg_Variations_01_Aria.ogg)。处理：去掉开头 1.2 秒静音、截到 298 秒，两遍 `loudnorm` 线性归一到 −20 LUFS（不压缩动态），首尾淡入淡出便于循环，LAME V4 编码（约 126 kbps、4.7 MB）。播放器 `preload="none"`，点播放前不下载；iOS Safari 无法用 JS 调音量，那里不显示音量按钮。
+- **背景音乐**：`public/audio/bach-goldberg-aria.mp3`，巴赫《哥德堡变奏曲》BWV 988 咏叹调，Kimiko Ishizaka 演奏（[Open Goldberg Variations](https://opengoldbergvariations.org)，演奏录音以 CC0 1.0 释出，作品本身属公有领域），取自 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Goldberg_Variations_01_Aria.ogg)。处理：去掉开头 1.2 秒静音、截到 298 秒，两遍 `loudnorm` 线性归一到 −20 LUFS（不压缩动态），首尾淡入淡出便于循环，LAME V4 编码（约 126 kbps、4.7 MB）。默认开启并尝试自动播放，被浏览器拦截时首次点击 / 按键补播；访客主动暂停后记住偏好。默认音量 40%。播放器 `preload="none"`，开始播放前不下载；iOS Safari 无法用 JS 调音量，那里不显示音量按钮。
 - **内容优先的滚动淡入**：`Reveal` 不在服务端 HTML 里写 `opacity:0`，只在挂载后把视口下方的元素标成待淡入。JS 慢、被拦截或报错时页面依然完整可读。
 - **保留但页面不再调用的接口**：`/api/guestbook`、`/api/visitors`、`/api/contact`、`/api/stack` 四个接口与它们的端到端测试原样保留（2026-12-12 页面删去留言簿、实验室与联系表单后），联系方式改为页面上直接给出的 mailto 邮箱与 tel 电话。
 

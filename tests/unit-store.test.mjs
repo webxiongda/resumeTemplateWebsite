@@ -5,8 +5,8 @@ import { useUiStore } from "../lib/store.ts";
 const INITIAL = {
   theme: "light",
   hydrated: false,
-  musicPlaying: false,
-  musicVolume: 0.6,
+  musicPlaying: true,
+  musicVolume: 0.4,
   paletteOpen: false,
 };
 
@@ -42,7 +42,7 @@ function mockBrowser(t) {
 beforeEach(() => useUiStore.setState(INITIAL));
 
 describe("lib/store · 初始状态", () => {
-  test("默认主题为 light、未水合、音量 0.6", () => {
+  test("默认主题为 light、音乐开启、音量 0.4", () => {
     const s = useUiStore.getState();
     assert.deepEqual(
       {
@@ -99,13 +99,14 @@ describe("lib/store · 音乐与终端", () => {
     }
   });
 
-  test("setMusicPlaying 写入 / 移除本地标记", (t) => {
+  test("setMusicPlaying 写入本地标记（1 开启 / 0 暂停）", (t) => {
     const { storage } = mockBrowser(t);
     useUiStore.getState().setMusicPlaying(true);
     assert.equal(storage.get("site-music-enabled"), "1");
     assert.equal(useUiStore.getState().musicPlaying, true);
     useUiStore.getState().setMusicPlaying(false);
-    assert.equal(storage.has("site-music-enabled"), false);
+    assert.equal(storage.get("site-music-enabled"), "0");
+    assert.equal(useUiStore.getState().musicPlaying, false);
   });
 
   test("setPaletteOpen 控制命令终端开关", () => {
@@ -131,12 +132,23 @@ describe("lib/store · hydrate", () => {
     assert.equal(s.musicVolume, 0.35);
   });
 
-  test("非法音量回退默认 0.6", (t) => {
+  test("无本地标记时默认开启音乐；显式暂停标记才保持关闭", (t) => {
+    const { storage } = mockBrowser(t);
+    useUiStore.getState().hydrate();
+    assert.equal(useUiStore.getState().musicPlaying, true);
+    assert.equal(useUiStore.getState().musicVolume, 0.4);
+
+    storage.set("site-music-enabled", "0");
+    useUiStore.getState().hydrate();
+    assert.equal(useUiStore.getState().musicPlaying, false);
+  });
+
+  test("非法音量回退默认 0.4", (t) => {
     const { storage } = mockBrowser(t);
     for (const invalid of ["abc", "-1", "2", "Infinity", "NaN"]) {
       storage.set("site-music-volume", invalid);
       useUiStore.getState().hydrate();
-      assert.equal(useUiStore.getState().musicVolume, 0.6, `非法值 ${invalid} 未回退`);
+      assert.equal(useUiStore.getState().musicVolume, 0.4, `非法值 ${invalid} 未回退`);
     }
   });
 });

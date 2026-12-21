@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AudioLines, EighthNote, Volume2, VolumeX } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -34,8 +34,9 @@ const subscribeNever = () => () => {};
 
 /**
  * 背景音乐：播放状态与音量统一放 zustand（跨组件可读、可被命令面板控制）。
- * 默认安静进入；只有访客主动开启过，下次进入才尝试恢复。
- * preload="none"：访客点播放前不下载音频（约 4.7 MB），手机流量友好。
+ * 默认开启；若浏览器拦截有声自动播放，访客首次点击 / 按键后立即补播，
+ * 且不把拦截误记为访客主动暂停；访客主动暂停后会记住（下次进入保持关闭）。
+ * preload="none"：开始播放前不下载音频（约 4.7 MB），手机流量友好。
  */
 export function MusicPlayer() {
   const { t } = useLanguage();
@@ -45,17 +46,51 @@ export function MusicPlayer() {
   const hydrated = useUiStore((s) => s.hydrated);
   const setPlaying = useUiStore((s) => s.setMusicPlaying);
   const setVolume = useUiStore((s) => s.setMusicVolume);
+  // 音频真正开始播放后才把图标切成「播放中」，避免自动播放被拦截时误报
+  const [started, setStarted] = useState(false);
+  const audible = playing && started;
   // 服务端按「可调」渲染，客户端水合后按实测结果决定是否显示音量按钮
   const showVolume = useSyncExternalStore(subscribeNever, canAdjustVolume, () => true);
 
-  // 水合后：同步初始音量，并在访客上次主动开启过时尝试恢复播放
+  // 水合后：同步初始音量；默认开启时尝试播放，被浏览器策略拦截则等首次手势补播
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !hydrated) return;
-    const state = useUiStore.getState();
-    audio.volume = state.musicVolume;
-    if (state.musicPlaying) void audio.play().catch(() => setPlaying(false));
-  }, [hydrated, setPlaying]);
+    audio.volume = useUiStore.getState().musicVolume;
+    if (!useUiStore.getState().musicPlaying) return;
+
+    let cancelled = false;
+    const gestureEvents = ["pointerdown", "keydown"] as const;
+    const cleanup = () => {
+      for (const event of gestureEvents) {
+        window.removeEventListener(event, handleGesture, { capture: true });
+      }
+    };
+    function handleGesture(event: Event) {
+      if (!useUiStore.getState().musicPlaying) {
+        cleanup();
+        return;
+      }
+      if (!audio || !audio.paused) {
+        cleanup();
+        return;
+      }
+      // 首个手势若正好点播放键，交给按钮自身的 click 处理，避免先播又立刻被暂停
+      if (event.target instanceof Element && event.target.closest("[data-music-toggle]")) return;
+      void audio.play().then(cleanup).catch(() => {});
+    }
+    const armGestureRetry = () => {
+      if (cancelled) return;
+      for (const event of gestureEvents) {
+        window.addEventListener(event, handleGesture, { capture: true });
+      }
+    };
+    void audio.play().then(cleanup).catch(armGestureRetry);
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [hydrated]);
 
   // 音量滑块 -> 实际音频
   useEffect(() => {
@@ -74,12 +109,11 @@ export function MusicPlayer() {
       await audio.play();
       setPlaying(true);
     } catch {
-      // 浏览器可能在用户手势前拒绝播放。
-      setPlaying(false);
+      // 浏览器可能在用户手势前拒绝播放；保持原状态，后续手势可重试。
     }
   }
 
-  const playLabel = playing
+  const playLabel = audible
     ? t("关闭背景音乐", "Pause background music")
     : t("播放背景音乐", "Play background music");
   const trackName = t("巴赫《哥德堡变奏曲》咏叹调", "Bach · Goldberg Variations, Aria");
@@ -92,8 +126,14 @@ export function MusicPlayer() {
         src={TRACK_SRC}
         loop
         preload="none"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
+        onPlay={() => {
+          setStarted(true);
+          setPlaying(true);
+        }}
+        onPause={() => {
+          setStarted(false);
+          setPlaying(false);
+        }}
       />
       <div className="relative flex items-center gap-0.5">
         <Tooltip>
@@ -104,10 +144,11 @@ export function MusicPlayer() {
               size="floating"
               onClick={togglePlayback}
               aria-label={playLabel}
-              aria-pressed={playing}
+              aria-pressed={audible}
+              data-music-toggle
             >
               {/* 播放中显示声波、暂停时显示音符；颜色由 aria-pressed 切到墨蓝 */}
-              {playing ? (
+              {audible ? (
                 <AudioLines className="size-[17px]" strokeWidth={1.6} aria-hidden />
               ) : (
                 <EighthNote className="size-[17px]" strokeWidth={1.6} aria-hidden />
