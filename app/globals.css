@@ -195,6 +195,12 @@ dd {
   text-wrap: pretty;
 }
 
+/* 重点加粗：正文里统一用墨色重字，避免各处默认粗细不一 */
+strong {
+  font-weight: 600;
+  color: var(--ink-strong);
+}
+
 .font-mono {
   font-family: var(--font-mono);
   letter-spacing: 0;
@@ -782,11 +788,47 @@ html[lang="en"] .colophon-row {
 /* ============================================================
    内容组件
    ============================================================ */
-.about-summary {
-  font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3125rem);
-  line-height: 1.95;
+/* 关于区速览：一行一条，行首短横线，重点词由 <strong> 加粗 */
+.about-points {
+  display: grid;
+  gap: 12px;
+  max-width: 44em;
+}
+.about-points > li {
+  position: relative;
+  padding-left: 1.5em;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.1875rem);
+  line-height: 1.85;
   color: var(--ink);
-  max-width: 36em;
+}
+.about-points > li::before {
+  content: "";
+  position: absolute;
+  left: 0.15em;
+  top: 0.9em;
+  width: 0.6em;
+  height: 1px;
+  background: var(--ink-faint);
+}
+
+/* 项目概述逐行列举；字号继承 .item-body */
+.point-list {
+  display: grid;
+  gap: 8px;
+  max-width: 42em;
+}
+.point-list > li {
+  position: relative;
+  padding-left: 1.35em;
+}
+.point-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0.1em;
+  top: 0.85em;
+  width: 0.5em;
+  height: 1px;
+  background: var(--ink-faint);
 }
 
 .keyword-groups {
@@ -839,6 +881,7 @@ html[lang="en"] .keyword-group-word {
   font-size: 15.5px;
   line-height: 1.85;
   color: var(--ink-soft);
+  white-space: pre-line;
 }
 
 /* 分隔号列表：每项前都放一个定宽分隔号，整行左移一个分隔号宽度再裁掉左侧，

@@ -1,6 +1,7 @@
 "use client";
 
 import { Reveal } from "@/components/effects/Reveal";
+import { RichText } from "@/components/ui/RichText";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { projectAnchor } from "@/lib/projects";
@@ -25,10 +26,14 @@ export function Timeline() {
         index="02"
         label={t("履历", "Career")}
         title={t("从中后台到 C\u00a0端，再到 AI\u00a0Agent 与交付", "From admin systems to consumer apps, and on to AI\u00a0agents and delivery")}
-        lede={t(
-          `${yearsOfExperience} 研发经历，横跨水利数据、政务热线与出行换电，近两年把 AI Agent 工作流与任务部署带进真实的研发流程。做的始终是同一件事：把复杂的业务，做成稳定可用、能交付的东西。`,
-          `${yearsOfExperience} across water data, government hotlines, and battery-swap mobility, and for the past two years, bringing AI agent workflows and task deployment into real engineering. The job has always been the same: turn complex business into something stable, usable, and deliverable.`,
-        )}
+        lede={
+          <RichText
+            text={t(
+              `**${yearsOfExperience} 研发经历**，横跨水利数据、政务热线与出行换电，近两年把 **AI Agent 工作流与任务部署**带进真实的研发流程。做的始终是同一件事：把复杂的业务，做成**稳定可用、能交付**的东西。`,
+              `**${yearsOfExperience}** across water data, government hotlines, and battery-swap mobility, and for the past two years, bringing **AI agent workflows and task deployment** into real engineering. The job has always been the same: turn complex business into something **stable, usable, and deliverable**.`,
+            )}
+          />
+        }
       />
 
       <ol className="ledger">
@@ -42,7 +47,9 @@ export function Timeline() {
             <div>
               <h3 className="item-title">{exp.company}</h3>
               <p className="item-sub mt-1">{exp.role}</p>
-              <p className="item-body mt-5">{exp.focus}</p>
+              <p className="item-body mt-5">
+                <RichText text={exp.focus} />
+              </p>
 
               <div className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[15px]">
                 <span className="text-ink-faint">{t("代表项目", "Key projects")}</span>

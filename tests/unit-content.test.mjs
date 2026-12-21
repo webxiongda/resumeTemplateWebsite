@@ -41,11 +41,38 @@ describe("content · 中文简历数据完整性", () => {
       "objective",
       "keywords",
       "summary",
+      "summaryPoints",
     ]) {
       assert.ok(profile[key], `profile.${key} 为空`);
     }
     assert.equal(profile.name, "熊阔彪");
     assert.ok(profile.titles.length >= 3);
+  });
+
+  test("关于区速览一行一条，且每行都有重点加粗", () => {
+    const points = resume.profile.summaryPoints;
+    assert.ok(points.length >= 5, "速览应至少 5 行");
+    for (const point of points) {
+      assert.ok(!point.includes("\n"), `速览应一行一条：${point}`);
+      assert.match(point, /\*\*[^*]+\*\*/, `速览缺少加粗重点：${point}`);
+    }
+  });
+
+  test("经历 / 项目 / 亮点文案都带加粗重点", () => {
+    for (const [label, data] of [
+      ["中文", resume],
+      ["英文", resumeEn],
+    ]) {
+      for (const exp of data.experience) {
+        assert.match(exp.focus, /\*\*[^*]+\*\*/, `${label}经历缺少加粗：${exp.company}`);
+        for (const project of exp.projects) {
+          assert.match(project.summary, /\*\*[^*]+\*\*/, `${label}项目缺少加粗：${project.name}`);
+        }
+      }
+      for (const strength of data.strengths) {
+        assert.match(strength.desc, /\*\*[^*]+\*\*/, `${label}亮点缺少加粗：${strength.title}`);
+      }
+    }
   });
 
   test("三个关键词各自非空，且覆盖全部六项亮点（2+2+2）", () => {

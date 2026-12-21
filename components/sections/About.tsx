@@ -1,12 +1,13 @@
 "use client";
 
 import { Reveal } from "@/components/effects/Reveal";
+import { RichText } from "@/components/ui/RichText";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 export function About() {
   const { resume, t } = useLanguage();
-  const { summary, keywords } = resume.profile;
+  const { summaryPoints, keywords } = resume.profile;
   const { strengths } = resume;
   // 六项亮点按关键词归组（2+2+2）：每个关键词先亮论点，再给两条证据
   const groups = keywords.map((k) => ({
@@ -23,7 +24,13 @@ export function About() {
       />
 
       <Reveal>
-        <p className="about-summary">{summary}</p>
+        <ul className="about-points">
+          {summaryPoints.map((point) => (
+            <li key={point}>
+              <RichText text={point} />
+            </li>
+          ))}
+        </ul>
       </Reveal>
 
       {/* 三个关键词逐词展开：每个词领两条亮点，最后在页脚回扣主题 */}
@@ -39,7 +46,9 @@ export function About() {
               {g.points.map((s, i) => (
                 <Reveal as="li" key={s.title} delay={i * 0.06} className="keyword-point">
                   <h4 className="keyword-point-title">{s.title}</h4>
-                  <p className="keyword-point-desc">{s.desc}</p>
+                  <p className="keyword-point-desc">
+                    <RichText text={s.desc} />
+                  </p>
                 </Reveal>
               ))}
             </ol>

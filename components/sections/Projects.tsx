@@ -1,6 +1,7 @@
 "use client";
 
 import { Reveal } from "@/components/effects/Reveal";
+import { RichLines, RichText } from "@/components/ui/RichText";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { flattenProjects } from "@/lib/projects";
@@ -20,10 +21,14 @@ export function Projects() {
         index="03"
         label={t("作品", "Work")}
         title={t("代表项目", "Selected projects")}
-        lede={t(
-          `${projects.length} 个项目，写清楚做了什么、怎么做、解决了什么问题。展开可查看完整的贡献清单。`,
-          `${projects.length} projects, each with what was built, how, and which problem it solved. Expand any of them for the full list of contributions.`,
-        )}
+        lede={
+          <RichText
+            text={t(
+              `**${projects.length} 个项目**，写清楚做了什么、怎么做、解决了什么问题。展开可查看完整的贡献清单。`,
+              `**${projects.length} projects**, each with what was built, how, and which problem it solved. Expand any of them for the full list of contributions.`,
+            )}
+          />
+        }
       />
 
       <ol className="ledger">
@@ -39,7 +44,7 @@ export function Projects() {
 
             <div className="min-w-0">
               <h3 className="item-title">{p.name}</h3>
-              <p className="item-body mt-4">{p.summary}</p>
+              <RichLines text={p.summary} className="point-list item-body mt-4" />
 
               <ol className="flow mt-5" aria-label={t("业务链路", "Flow")}>
                 {p.flow.map((step, k) => (
@@ -59,7 +64,9 @@ export function Projects() {
                 </summary>
                 <ul className="ink-list pb-4">
                   {p.contributions.map((c, k) => (
-                    <li key={k}>{c}</li>
+                    <li key={k}>
+                      <RichText text={c} />
+                    </li>
                   ))}
                 </ul>
               </details>

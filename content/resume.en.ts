@@ -33,6 +33,15 @@ export const resumeEn: Resume = {
       "Eight years of engineering fundamentals; the last two spent turning AI agents into something that can be deployed, verified, and handed over.",
     summary:
       "AI agent engineer and forward deployed engineer with 8+ years of experience. For the past two years I have focused on agent engineering and delivery: at HelloRide I drove an AI + agent engineering workflow that connects PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives into one chain with templates and review practices; I also built a one-command AI workstation that can be replicated from scratch (OpenCode + Orca + Magpie + 68 skills + 18 subagents + 6 MCP), with dry-run, idempotent installs, backups, uninstall, verification through verify and selftest, 14 chapters of documentation, a seven-day onboarding plan, and a troubleshooting handbook. I work the way an FDE does: sit with the business, break the problem down, land the solution on real machines, accounts, and processes, then train, verify, and review. The engineering foundation comes from eight years of full-stack and multi-platform delivery: Node.js (Next.js Route Handlers, Hono) and Java Spring Boot, API contracts, validation, rate limiting and fallbacks, Prisma / MySQL, Nginx + PM2 + Alibaba Cloud ECS. Frontend work in React, TypeScript, and Taro is a delivery capability, no longer the main role. The streaming AI chat on this site is also my work.",
+    summaryPoints: [
+      "**Positioning**: AI Agent Engineer / Forward Deployed Engineer (FDE) with **8+ years** in engineering and the last two years focused on **agent engineering and delivery**.",
+      "**HelloRide · AI + agent engineering workflow**: connected **PRD analysis → technical design → task breakdown → AI coding → test completion → code review reports → release retrospectives** into one chain with templates and review practices.",
+      "**Self-built AI workstation**: **OpenCode + Orca + Magpie + 68 skills + 18 subagents + 6 MCP**, replicable with one command.",
+      "**Install and acceptance**: bootstrap supports **dry runs, idempotent installs, backups, and uninstall**; verify and selftest handle acceptance; **14 chapters, a seven-day onboarding plan, and a troubleshooting handbook**.",
+      "**FDE delivery**: sit with the business, break the problem down, land the solution on **real machines, accounts, and processes**, then train, verify, and review.",
+      "**Engineering foundation**: **Node.js (Next.js Route Handlers, Hono) and Java Spring Boot**; API contracts, validation, rate limiting and fallbacks, **Prisma / MySQL**, **Nginx + PM2 + Alibaba Cloud ECS**.",
+      "**Delivery-side frontend**: **React, TypeScript, and Taro** come from eight years of full-stack work and are **not the main role**; the **streaming AI chat on this site** is also my work.",
+    ],
   },
   skills: {
     "AI Agent 工程": [
@@ -98,7 +107,7 @@ export const resumeEn: Resume = {
       role: "Senior Frontend Engineer",
       period: "2025.06 – Present",
       focus:
-        "Own end-to-end delivery and multi-platform architecture for the core Xiaoha Battery Swap consumer flows, drive an AI + agent engineering workflow in the team, and co-design API contracts with the backend.",
+        "Own **end-to-end delivery and multi-platform architecture** for the core **Xiaoha Battery Swap consumer flows**, drive an **AI + agent engineering workflow** in the team, and co-design **API contracts** with the backend.",
       highlight: true,
       projects: [
         {
@@ -116,7 +125,7 @@ export const resumeEn: Resume = {
             "HarmonyOS App",
           ],
           summary:
-            "One codebase runs on WeChat Mini Program, Alipay Mini Program, the HelloRide app's mPaaS Mini Program, H5, and the HarmonyOS app. The five platforms differ in APIs, payments, routing, navigation bars, tab bars, authorization, and lifecycle; a shared adapter layer absorbs those differences so business code is written once.",
+            "One codebase runs on **WeChat Mini Program, Alipay Mini Program, the HelloRide app's mPaaS Mini Program, H5, and the HarmonyOS app**.\nThe five platforms differ in **APIs, payments, routing, navigation bars, tab bars, authorization, and lifecycle**.\nA shared **multi-platform adapter layer** absorbs those differences so **business code is written once**.",
           contributions: [
             "Delivered and iterated on the core flows: battery-swap scanning, payments, package purchase, station search, user benefits, order management, and issue reporting, with one codebase covering five platforms",
             "Aligned payment callbacks, order state transitions, and error codes with the backend, sharing state enums across both sides to cut integration rework",
@@ -141,7 +150,7 @@ export const resumeEn: Resume = {
             "GitLab",
           ],
           summary:
-            "Drove AI-assisted development in the team, connecting PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives into one chain, captured as reusable templates and practices.",
+            "Drove **AI-assisted development** in the team, connecting **PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives** into one **complete chain**.\nCaptured it as **reusable templates and practices**, so agents work the team's way instead of one-off chats.",
           contributions: [
             "Mapped the AI-assisted development process into three executable templates: PRD analysis, technical design, and task breakdown",
             "Used Claude Code, Codex, and DeepSeek for code generation, component design, refactoring, and debugging",
@@ -159,7 +168,7 @@ export const resumeEn: Resume = {
       role: "Senior Frontend Engineer",
       period: "2022.07 – 2025.06",
       focus:
-        "Owned delivery of the Wuhan Citizen Hotline admin system and the citizen-facing multi-platform app, from API contracts and permission models to the implementation, serving government departments, district units, commissions, and sub-district offices.",
+        "Owned delivery of the **Wuhan Citizen Hotline admin system** and the **citizen-facing multi-platform app**, end to end from **API contracts and permission models to implementation**, serving government departments, district units, commissions, and sub-district offices.",
       highlight: false,
       projects: [
         {
@@ -175,7 +184,7 @@ export const resumeEn: Resume = {
             "GitLab CI",
           ],
           summary:
-            "A hotline platform for government departments, district units, commissions, and sub-district offices, covering the full ticket lifecycle, dispatching, telephony, analytics, and performance evaluation.",
+            "A **government hotline platform** for **departments, district units, commissions, and sub-district offices**.\nCovers the **full ticket lifecycle, dispatching, telephony, analytics, and performance evaluation**.",
           contributions: [
             "Delivered the full ticket flow: creation, routing, dispatching, handling, feedback, evaluation, and assessment",
             "Designed ticket state-transition APIs and permission fields with the Java backend team, rendering actions by role on the frontend",
@@ -191,7 +200,7 @@ export const resumeEn: Resume = {
           flow: ["Verify", "Report", "Track", "Feedback", "Ticket Handle", "Query", "Info"],
           stack: ["Taro", "React", "Redux Toolkit", "H5", "WeChat Mini Program", "JWT", "CDN"],
           summary:
-            "A citizen-facing multi-platform app built with Taro: one codebase covers H5 and WeChat Mini Program for issue reporting, case tracking, feedback, and public information, so citizens can file requests anywhere.",
+            "A **citizen-facing multi-platform app** built with **Taro**: one codebase covers **H5 and WeChat Mini Program**.\nIt carries **issue reporting, case tracking, feedback, and public information**, so citizens can file requests anywhere.",
           contributions: [
             "Built a shared request layer: token injection, error-code mapping, auto-redirect on session expiry, and retries",
             "Built WeChat authorization, real-name verification, and JWT-based permission control",
@@ -209,7 +218,7 @@ export const resumeEn: Resume = {
       role: "Frontend Engineer",
       period: "2020.03 – 2022.07",
       focus:
-        "Built business modules and system integrations for a water-data platform and annual reporting system: data collection, audit reporting, and visualization.",
+        "Built business modules and system integrations for a **water-data platform and annual reporting system**: **data collection, audit reporting, and visualization**.",
       highlight: false,
       projects: [
         {
@@ -217,7 +226,7 @@ export const resumeEn: Resume = {
           flow: ["Collect", "Monitor", "Audit & Report", "Stats", "Alerts", "Visualize"],
           stack: ["Vue 3", "Pinia", "Vite", "iframe", "postMessage", "Element Plus"],
           summary:
-            "Supports collection, monitoring, audit reporting, annual statistics, anomaly alerts, and visual analysis of water-resource data.",
+            "Supports **water-resource data** across **collection, monitoring, audit reporting, annual statistics, anomaly alerts, and visual analysis**.",
           contributions: [
             "Delivered business modules for collection, monitoring, audit reporting, annual statistics, and anomaly alerts",
             "Designed an API compatibility layer so the old and new systems could migrate without touching existing pages",
@@ -234,32 +243,32 @@ export const resumeEn: Resume = {
     {
       keyword: "Systematic",
       title: "AI Agent Workflows",
-      desc: "Drove an AI + agent engineering workflow in the team: PRD analysis, technical design, task breakdown, AI coding, test completion, code review reports, and release retrospectives, each backed by executable templates and practices so agents work the team's way instead of one-off chats.",
+      desc: "Drove an **AI + agent engineering workflow** in the team: **PRD analysis → technical design → task breakdown → AI coding → test completion → code review reports → release retrospectives**, each backed by executable templates and practices, so agents work the team's way instead of one-off chats.",
     },
     {
       keyword: "Systematic",
       title: "AI Agent Task Deployment",
-      desc: "Built a one-command AI workstation: OpenCode + Orca + Magpie model gateway + 68 skills + 18 subagents + 6 MCP. Bootstrap supports dry runs, idempotent installs, backups, and uninstall; verify and selftest handle acceptance; 14 chapters of documentation and a seven-day onboarding plan keep environment, behavior, and acceptance consistent.",
+      desc: "**Environment**: OpenCode + Orca + Magpie model gateway\n**Capabilities**: 68 skills + 18 subagents + 6 MCP\n**One-command setup**: bootstrap supports dry runs, idempotent installs, backups, and uninstall\n**Acceptance**: verify / selftest\n**Documentation**: 14 chapters + a seven-day onboarding plan + a troubleshooting handbook\n**Outcome**: consistent environment, behavior, and acceptance",
     },
     {
       keyword: "End-to-End",
       title: "End-to-end Delivery",
-      desc: "Backend in Node.js, Hono, and Spring Boot: API contracts, validation, rate limiting, Prisma databases, and ECS deployment. Frontend in React, Next.js, and Taro with multi-platform experience is the eight-year foundation, not the role I am applying for.",
+      desc: "Backend in **Node.js / Hono / Spring Boot**: API contracts, validation, rate limiting, **Prisma databases**, and **ECS deployment**. Frontend in **React / Next.js / Taro** with multi-platform experience is the eight-year foundation, **not the main role**.",
     },
     {
       keyword: "End-to-End",
       title: "Shipping AI Features",
-      desc: "The AI chat on this site is one example: DeepSeek streaming grounded only in my resume, forwarding final answers only, with automatic fallbacks when the key is missing or the upstream fails. AI features that actually ship.",
+      desc: "The AI chat on this site is one example: **DeepSeek streaming** grounded only in **my resume**, forwarding final answers only, with **automatic fallbacks when the key is missing or the upstream fails**. AI features that actually ship.",
     },
     {
       keyword: "Ship-ready",
       title: "FDE-style Delivery",
-      desc: "Sit with the business, break the problem down, and translate it into a deployable plan: machines, accounts, and processes set up together, then training, acceptance, and review, following through until people actually use it.",
+      desc: "Sit with the business, break the problem down, and translate it into a **deployable plan**: **machines, accounts, and processes** set up together, then **training, acceptance, and review**, following through until people actually use it.",
     },
     {
       keyword: "Ship-ready",
       title: "Engineering Rigor",
-      desc: "Tests as acceptance, CI/CD, ESLint and Git Hook conventions, Server-Timing observability, and ECS deployment and operations. Verified first, called done second.",
+      desc: "**Tests as acceptance**, **CI/CD**, **ESLint and Git Hook conventions**, **Server-Timing observability**, and **ECS deployment and operations**. Verified first, called done second.",
     },
   ],
 };

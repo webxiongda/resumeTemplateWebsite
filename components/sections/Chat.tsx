@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import { SUGGESTED_QUESTIONS } from "@/lib/ai-context";
 import { parseServerTiming } from "@/lib/server-timing";
 import { AgentTrace, formatMs, stageLabel, type TraceStep } from "@/components/effects/AgentTrace";
 import { Reveal } from "@/components/effects/Reveal";
+import { RichText } from "@/components/ui/RichText";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useReducedMotionPref } from "@/components/providers/ReducedMotionProvider";
 import { useLanguage } from "@/components/providers/LanguageProvider";
@@ -17,23 +18,6 @@ const EN_SUGGESTED_QUESTIONS = [
 ];
 
 type Msg = { role: "user" | "assistant"; content: string };
-
-/** 把模型文本里的 **加粗** 渲染成真实加粗；全程 React 节点，不注入 HTML。 */
-function RichText({ text }: { text: string }) {
-  // 流式未结束时会残留单个未闭合的 **，先去掉，避免闪烁出裸星号
-  const clean = text.replace(/\*\*$/, "");
-  return (
-    <>
-      {clean.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-        part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-          <strong key={i}>{part.slice(2, -2)}</strong>
-        ) : (
-          <Fragment key={i}>{part}</Fragment>
-        ),
-      )}
-    </>
-  );
-}
 
 export function Chat() {
   const [messages, setMessages] = useState<Msg[]>([]);

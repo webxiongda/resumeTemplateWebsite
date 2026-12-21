@@ -1,6 +1,7 @@
 "use client";
 
 import { Reveal } from "@/components/effects/Reveal";
+import { RichText } from "@/components/ui/RichText";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -23,10 +24,14 @@ export function Skills() {
         index="04"
         label={t("能力", "Skills")}
         title={t("常用的技术与工具", "Tools of the trade")}
-        lede={t(
-          "AI Agent 工程与交付是主线，后端与数据保证能落地，前端与多端是八年的工程底子。",
-          "AI agent engineering and delivery are the main line, backend and data make it land, and frontend and multi-platform work is the eight-year foundation.",
-        )}
+        lede={
+          <RichText
+            text={t(
+              "**AI Agent 工程与交付是主线**，后端与数据保证能落地，前端与多端是八年的工程底子。",
+              "**AI agent engineering and delivery are the main line**, backend and data make it land, and frontend and multi-platform work is the eight-year foundation.",
+            )}
+          />
+        }
       />
 
       <dl className="ledger">
