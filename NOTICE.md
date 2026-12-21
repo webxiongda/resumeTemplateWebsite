@@ -2,7 +2,7 @@
 
 本仓库代码按 [MIT](LICENSE) 开源，以下内容不在 MIT 授权范围内。
 
-The MIT License above covers the source code of this repository. It does NOT
+The MIT License in `LICENSE` covers the source code of this repository. It does NOT
 cover the following, which remain "All Rights Reserved" by the copyright holder:
 
 - Personal resume content in `content/` (`resume.ts`, `resume.en.ts`): name,
@@ -12,7 +12,7 @@ cover the following, which remain "All Rights Reserved" by the copyright holder:
 You may reuse the code as a template, but replace the personal content with
 your own before publishing.
 
-上方 MIT 协议只覆盖本仓库的源代码。`content/` 目录下的个人履历内容
+`LICENSE` 中的 MIT 协议只覆盖本仓库的源代码。`content/` 目录下的个人履历内容
 （姓名、经历、项目描述、联系方式及由其生成的 AI 提示词）保留所有权利，
 不随 MIT 授权；可以把代码当模板用，发布前请换成你自己的内容。
 
